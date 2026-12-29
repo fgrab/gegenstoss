@@ -1,4 +1,6 @@
-# Handball Manager (Prototyp 2: Saison)
+# Gegenstoß
+
+Der Handball-Manager: Verein gründen, Spiele coachen, durch drei Ligen aufsteigen.
 
 Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigkeiten, kein Build.
 
@@ -10,6 +12,10 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/commentary.js` | Radio-, Ticker- und Zeitungstexte |
 | `js/season.js` | Saison: Spielplan, Tabelle, Training, Form, Verletzungen, Geld, Zeitung; Stellschrauben in `RULES` |
 | `js/office.js` | Büro zwischen den Spieltagen |
+| `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel |
+| `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
+| `js/editor.js` | Vereinsgründung und Editor |
+| `tools/career.mjs` | rechnet Karrieren eines gegründeten Vereins durch: `node tools/career.mjs 3 6 normal mix` |
 | `js/save.js` | Spielstand im Browser und in der Datenbank der Seite |
 | `tools/seasons.mjs` | rechnet ganze Spielzeiten durch: `node tools/seasons.mjs 8` |
 | `js/pace.js` | Zeitbudget eines Spiels |

@@ -19,7 +19,7 @@ export function setHalf(half) { swapped = half === 2; }
 // Schild am eigenen Tor jeder Mannschaft
 function plates(m) {
   document.getElementById('plates').innerHTML = ['home', 'away'].map(k => `<g transform="translate(${toRight(k) ? 60 : 340} 191)"><circle cx="${toRight(k) ? 0 : -1}" cy="-3.5" r="4.5" stroke="#fff"/><text x="${toRight(k) ? 9 : -10}" text-anchor="${toRight(k) ? 'start' : 'end'}" fill="#fff" style="font:600 11px Barlow,sans-serif"></text></g>`).join('');
-  ['home', 'away'].forEach((k, i) => { const g = document.getElementById('plates').children[i]; g.children[0].setAttribute('fill', m[k].team.color); g.children[1].textContent = m[k].team.short; });
+  ['home', 'away'].forEach((k, i) => { const g = document.getElementById('plates').children[i]; g.children[0].setAttribute('fill', (m[k].look || m[k].team).color); g.children[1].textContent = m[k].team.short; });
 }
 function dot(key, p, team, [x, y], names, wing) {
   let g = made[key];
@@ -39,10 +39,10 @@ function dot(key, p, team, [x, y], names, wing) {
 export function drawCourt(m, side, names) {
   document.getElementById('dots').dataset.user = m.user; plates(m);
   const d = side === 'home' ? 'away' : 'home', A = m[side], D = m[d], af = Object.fromEntries(m.field(A)), df = m.defenders(D);
-  for (const s of Object.keys(ATT)) dot(side + s, af[s], A.team, flip(ATT[s], side), names && side === m.user, s[1] === 'A');
-  Object.keys(ATT).forEach((s, i) => { const e = df[i]; dot(d + s, e && e[1], D.team, flip(DEF[D.tac.def][i], side), false); });
-  dot(side + 'TW', m.keeper(A), A.team, flip(A.tac.seven ? [300, 74] : [12, 100], side), names && side === m.user);
-  dot(d + 'TW', m.keeper(D), D.team, flip([389, 100], side), names && d === m.user);
+  for (const s of Object.keys(ATT)) dot(side + s, af[s], A.look || A.team, flip(ATT[s], side), names && side === m.user, s[1] === 'A');
+  Object.keys(ATT).forEach((s, i) => { const e = df[i]; dot(d + s, e && e[1], D.look || D.team, flip(DEF[D.tac.def][i], side), false); });
+  dot(side + 'TW', m.keeper(A), A.look || A.team, flip(A.tac.seven ? [300, 74] : [12, 100], side), names && side === m.user);
+  dot(d + 'TW', m.keeper(D), D.look || D.team, flip([389, 100], side), names && d === m.user);
 }
 export function ballTo(side, slot, result) {
   const b = document.getElementById('ball'); if (!b) return;

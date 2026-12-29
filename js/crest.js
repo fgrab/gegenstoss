@@ -1,0 +1,41 @@
+// Wappen und Trikots als SVG. Alles kommt aus Farben und wenigen Bausteinen.
+export const SHAPES = { schild: 'Schild', kreis: 'Kreis', raute: 'Raute', banner: 'Banner' };
+export const PATS = { uni: 'Einfarbig', halb: 'Halbiert', streifen: 'Streifen', quer: 'Querbalken', diagonal: 'Schräg' };
+export const SYMS = { '': 'Buchstabe', ball: 'Ball', stern: 'Stern', blitz: 'Blitz', krone: 'Krone', welle: 'Welle', baum: 'Baum' };
+export const KITS = { uni: 'Einfarbig', streifen: 'Längsstreifen', quer: 'Brustring', halb: 'Halbiert', aermel: 'Farbige Ärmel' };
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+export const readable = (bg, want) => (want && contrast(bg, want) >= 2.6 ? want : contrast(bg, '#ffffff') > contrast(bg, '#10202e') ? '#ffffff' : '#10202e');
+const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => (v - rgb(b)[i]) * [1, 1.35, .9][i]));
+export const kitOf = t => ({ pat: 'uni', a: t.color, b: t.ink, ...t.kit });
+// Trikotfarben für ein Spiel: Der Gast weicht aus, wenn sich beide zu ähnlich sehen
+export function matchColors(home, away) {
+  const h = kitOf(home), a = kitOf(away), H = { color: h.a, ink: readable(h.a, h.b) }; let c = a.a;
+  if (dist(h.a, c) < 110) c = [a.b, '#ffffff', '#1b1d22', '#ffd84d'].find(x => dist(h.a, x) >= 110) || c;
+  return [H, { color: c, ink: readable(c, c === a.a ? a.b : a.a) }];
+}
+const PATH = { schild: 'M2 2H32V22Q32 33 17 39Q2 33 2 22Z', kreis: 'M17 5A15.500 15.500 0 1 1 16.990 5Z', raute: 'M17 1L33 20L17 39L1 20Z', banner: 'M3 2H31V38L17 31L3 38Z' };
+const CY = { schild: 18, kreis: 20.5, raute: 20, banner: 16 };
+const SYM = {
+  ball: '<circle r="7.500"/><path d="M-7 -2Q0 2 7 -2M-2 -7Q2 0 -2 7M3 -6.500Q6 0 3 6.500" fill="none" class="cut"/>',
+  stern: '<path d="M0 -8.500L2.500 -2.700L8.500 -2.300L3.900 1.700L5.300 7.800L0 4.500L-5.300 7.800L-3.900 1.700L-8.500 -2.300L-2.500 -2.700Z"/>',
+  blitz: '<path d="M2 -9L-6 1.500H-.5L-2.500 9L6 -2.500H.5Z"/>', krone: '<path d="M-8 5.500V-4L-4 0L0 -6.500L4 0L8 -4V5.500Z"/>',
+  welle: '<path d="M-9 -2Q-4.500 -7 0 -2T9 -2V1Q4.500 -4 0 1T-9 1ZM-9 4Q-4.500 -1 0 4T9 4V7Q4.500 2 0 7T-9 7Z"/>', baum: '<path d="M0 -9L6 -1H3.500L7.500 5H1.500V9H-1.500V5H-7.500L-3.500 -1H-6Z"/>',
+};
+let n = 0;
+export function crest(t) {
+  const { shape = 'schild', pat = 'uni', sym = '' } = t.crest || {}, d = PATH[shape] || PATH.schild, y = CY[shape] || 18, id = `w${++n}`, a = esc(t.color), b = esc(t.ink), plain = pat === 'uni';
+  const deco = { halb: '<path d="M17 0H34V40H17Z"/>', streifen: '<path d="M6 0H11V40H6ZM23 0H28V40H23Z"/>', quer: `<path d="M0 ${y - 9}H34V${y + 9}H0Z"/>`, diagonal: '<path d="M-2 30L30 -4H40V6L6 42H-2Z"/>' }[pat] || '';
+  // Auf gemusterten Wappen bekommt das Zeichen eine ruhige Scheibe als Untergrund
+  const disc = plain ? '' : `<circle cx="17" cy="${y}" r="10" fill="${a}" stroke="${b}" stroke-width="1.200"/>`, ink = plain ? b : esc(readable(t.color, t.ink));
+  const mark = SYM[sym] ? `<g transform="translate(17 ${y})${plain ? ' scale(1.150)' : ' scale(.8)'}" fill="${ink}" stroke="none"><g style="--cut:${a}">${SYM[sym]}</g></g>` : `<text x="17" y="${y + (plain ? 6.5 : 5)}" text-anchor="middle" fill="${ink}" style="font:700 ${plain ? 19 : 14}px 'Barlow Condensed',sans-serif">${esc((t.short || '?')[0].toUpperCase())}</text>`;
+  return `<svg class="crest" viewBox="0 0 34 40" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="${a}"/><g fill="${b}">${deco}</g>${disc}${mark}</g><path class="rim" d="${d}" fill="none" stroke="light-dark(#10202e,#eef4f8)" stroke-width="2"/></svg>`;
+}
+export function jersey(t, nr = 7) {
+  const k = kitOf(t), id = `t${++n}`, a = esc(k.a), b = esc(k.b), body = 'M20 6Q30 14 40 6L56 14L50 28L44 25V58H16V25L10 28L4 14Z';
+  const deco = { streifen: '<path d="M20 0H24V60H20ZM28 0H32V60H28ZM36 0H40V60H36Z"/>', quer: '<path d="M0 24H60V42H0Z"/>', halb: '<path d="M30 0H60V60H30Z"/>', aermel: '<path d="M0 0H16V60H0ZM44 0H60V60H44Z"/>' }[k.pat] || '';
+  const ink = k.pat === 'quer' ? readable(k.b, k.a) : readable(k.a, k.b), halo = k.pat === 'quer' ? b : a;
+  return `<svg class="jersey" viewBox="0 0 60 62" aria-hidden="true"><clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><path d="${body}" fill="${a}"/><g fill="${b}">${deco}</g></g><path d="${body}" fill="none" stroke="light-dark(#10202e,#eef4f8)" stroke-width="1.800" stroke-linejoin="round"/><text x="30" y="40" text-anchor="middle" fill="${esc(ink)}" stroke="${halo}" stroke-width="${k.pat === 'uni' || k.pat === 'aermel' ? 0 : 4}" paint-order="stroke" style="font:700 19px 'Barlow Condensed',sans-serif">${esc(nr)}</text></svg>`;
+}

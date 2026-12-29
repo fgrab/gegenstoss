@@ -1,2 +1,2 @@
-{ "name": "handball-manager", "private": true, "type": "module",
+{ "name": "gegenstoss", "private": true, "type": "module",
   "scripts": { "teams": "node tools/make-teams.mjs", "sim": "node tools/simulate.mjs", "start": "python3 -m http.server 8080" } }

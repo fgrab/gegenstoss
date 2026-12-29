@@ -29,7 +29,8 @@ const cdf = x => 1 / (1 + Math.exp(-1.7 * x));
 const other = s => (s === 'home' ? 'away' : 'home');
 
 export class Match {
-  constructor({ home, away, user = 'home', seed = 1, maxDecisions = 3, crowd = 1 }) {
+  constructor({ home, away, user = 'home', seed = 1, maxDecisions = 3, crowd = 1, edge = 0 }) {
+    this.edge = edge; // Schwierigkeitsgrad: Bonus für den Gegner des Menschen
     this.crowd = crowd; // volle Halle stärkt den Heimvorteil
     this.r = makeRng(seed); this.user = user; this.t = 0; this.half = 1;
     this.log = []; this.cur = null; // ein Eintrag je Angriff: womit gespielt wurde und was dabei herauskam
@@ -38,7 +39,7 @@ export class Match {
   }
   side(team, key) {
     // In der Saison bringen Spieler Frische und Form mit, Verletzte und Gesperrte fehlen
-    const players = team.players.filter(p => !p.inj && !p.ban).map(p => ({ ...p, energy: p.fresh ?? 100, form: clamp((p.mood ?? 0) + this.r.norm() * (p.mood === undefined ? 3.5 : 2.2), -9, 9), wear: clamp(1 + this.r.norm() * .1, .8, 1.25), ast: 0, goals7: 0, goals: 0, shots: 0, saves: 0, faced: 0, saves7: 0, faced7: 0, two: 0, yellow: 0, red: false, outUntil: 0, sec: 0, lost: 0, won: 0, streak: 0 }));
+    const players = team.players.filter(p => !p.inj && !p.ban).map(p => ({ ...p, energy: p.fresh ?? 100, form: clamp((p.mood ?? 0) + this.r.norm() * (p.mood === undefined ? 3.5 : 2.2), -9, 9) + (this.user && key !== this.user ? this.edge : 0), wear: clamp(1 + this.r.norm() * .1, .8, 1.25), ast: 0, goals7: 0, goals: 0, shots: 0, saves: 0, faced: 0, saves7: 0, faced7: 0, two: 0, yellow: 0, red: false, outUntil: 0, sec: 0, lost: 0, won: 0, streak: 0 }));
     const S = { key, team, players, by: Object.fromEntries(players.map(p => [p.id, p])), line: {}, duo: {}, base: null, lock: {}, score: 0, run: 0, timeouts: 3, toHalf: 0, wantTO: false, pens: [], buffs: [], yellows: 0,
       tac: { def: '6-0', focus: 'alle', tempo: 'normal', hard: 'normal', seven: false, sevenMode: 'aus', auto: true },
       st: { poss: 0, shots: 0, turnovers: 0, saves: 0, two: 0, konter: 0, seven: 0, sevenGoals: 0, power: 0 } };

@@ -1,7 +1,10 @@
 import { Match, SLOTS, grade } from './engine.js';
-import { strength, newSeason } from './season.js';
+import { strength, newSeason, migrate, leagueName, DIFF } from './season.js';
+import { crest, matchColors } from './crest.js';
+import { merge } from './clubs.js';
+import { found, editor } from './editor.js';
 import { office } from './office.js';
-import { save } from './save.js';
+import { save, clubs } from './save.js';
 import { Director } from './director.js';
 import { makeRng } from './rng.js';
 import { sceneLines, tickerLine, headline } from './commentary.js';
@@ -14,35 +17,40 @@ const app = document.getElementById('app'), $ = id => document.getElementById(id
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const store = { get() { try { return JSON.parse(localStorage.getItem('hm-wahl')) || {}; } catch { return {}; } }, set(v) { try { localStorage.setItem('hm-wahl', JSON.stringify(v)); } catch { /* ohne Speicher geht es auch */ } } };
 const clock = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-const crest = t => `<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M2 2H32V22Q32 33 17 39Q2 33 2 22Z" fill="${esc(t.color)}" stroke="light-dark(#10202e,#eef4f8)" stroke-width="2"/><text x="17" y="24" text-anchor="middle" fill="${esc(t.ink)}" style="font:700 18px 'Barlow Condensed',sans-serif">${esc(t.short[0])}</text></svg>`;
-let teams, G = null;
+let raw, teams, G = null;
+const refresh = () => { teams = merge(raw, clubs.current); };
 
 // ---------- Startbildschirm ----------
 function start() {
-  G = null; document.onkeydown = null;
-  const w = { me: 'moosach', op: 'eisenbrueck', venue: 'home', mode: 'season', ...store.get() };
+  G = null; document.onkeydown = null; app.onclick = app.onpointermove = app.onpointerdown = null;
+  const w = { me: 'moosach', op: 'eisenbrueck', venue: 'home', mode: 'found', l: 1, diff: 'normal', ...store.get() };
   if (!teams.some(t => t.id === w.me)) w.me = teams[0].id;
   let sure = false;
-  const bureau = (S, tab) => office({ app, S, crest, esc, prep, start, tab });
+  const bureau = (S, tab) => { migrate(S, teams); office({ app, S, crest, esc, prep, start, tab }); };
+  const begin = (me, seed, o) => { const S = newSeason(teams, me, seed, { ...o, leagues: clubs.current?.leagues || null }); save.put(S); bureau(S); };
   const draw = () => {
     if (w.op === w.me || !teams.some(t => t.id === w.op)) w.op = teams.find(t => t.id !== w.me).id;
-    const list = (k, label) => `<h2>${label}</h2><div class="teams">${teams.filter(t => k === 'me' || t.id !== w.me).sort((a, b) => strength(b) - strength(a)).map(t => `<button id="${k}-${esc(t.id)}" data-k="${k}" data-id="${esc(t.id)}" aria-pressed="${w[k] === t.id}">${crest(t)}<b>${esc(t.name)}</b><span class="st">Stärke ${strength(t)}</span><span>${esc(t.style)}</span></button>`).join('')}</div>`;
-    const me = teams.find(t => t.id === w.me), op = teams.find(t => t.id === w.op), home = w.venue === 'home', season = w.mode === 'season', old = save.current, club = old?.teams.find(t => t.id === old.me);
-    app.innerHTML = `<div class="top" id="home"><div class="in pick"><h1>Handball Manager</h1><p>Führe deinen Verein durch die Saison, mit etwa fünf Minuten je Spieltag.</p></div></div>
-      ${old ? `<div class="court"><div class="in cont">${crest(club)}<div><h2>${esc(club.name)}</h2><p>${old.year}. Saison, ${old.over ? 'beendet' : `Spieltag ${old.day + 1} von ${old.fixtures.length}`}</p></div><button id="cont" class="main">Saison fortsetzen</button></div></div>` : `<div class="court">${courtSvg()}</div>`}
-      <div class="in"><div class="bar"><div class="seg" role="group" aria-label="Spielart"><button id="m-season" data-m="season" aria-pressed="${season}">Neue Saison</button><button id="m-single" data-m="single" aria-pressed="${!season}">Einzelspiel</button></div>${season ? '' : `<div class="seg"><button id="v-home" data-v="home" aria-pressed="${home}">Heimspiel</button><button id="v-away" data-v="away" aria-pressed="${!home}">Auswärts</button></div>`}
-      <button id="go" class="main" ${season && !save.known ? 'disabled' : ''}>${season ? (!save.known ? 'Spielstand wird gesucht …' : sure ? 'Ja, alte Saison ersetzen' : `Saison mit ${esc(me.short)} starten`) : `In die Kabine: ${esc(me.short)} gegen ${esc(op.short)}`}</button></div>
+    const names = clubs.current?.leagues, ln = l => esc(leagueName({ leagues: names }, l));
+    const list = (k, label) => `<h2>${label}</h2><div class="teams">${teams.filter(t => t.level === w.l && (k === 'me' || t.id !== w.me)).sort((a, b) => strength(b) - strength(a)).map(t => `<button id="${k}-${esc(t.id)}" data-k="${k}" data-id="${esc(t.id)}" aria-pressed="${w[k] === t.id}">${crest(t)}<b>${esc(t.name)}</b><span class="st">Stärke ${strength(t)}</span><span>${esc(t.style)}</span></button>`).join('')}</div>`;
+    const me = teams.find(t => t.id === w.me), op = teams.find(t => t.id === w.op), home = w.venue === 'home', old = save.current, club = old?.teams.find(t => t.id === old.me), mode = w.mode, wait = !save.known || !clubs.known;
+    const go = wait && mode !== 'single' ? 'Spielstand wird gesucht …' : mode === 'found' ? 'Verein gründen' : mode === 'season' ? (sure ? 'Ja, alte Saison ersetzen' : `${esc(me.short)} übernehmen`) : `In die Kabine: ${esc(me.short)} gegen ${esc(op.short)}`;
+    app.innerHTML = `<div class="top" id="home"><div class="in pick"><h1>Gegenstoß</h1><p>Der Handball-Manager. Führe deinen Verein durch drei Ligen, mit etwa fünf Minuten je Spieltag.</p></div></div>
+      ${old ? `<div class="court"><div class="in cont">${crest(club)}<div><h2>${esc(club.name)}</h2><p>${old.year}. Saison, ${esc(leagueName(old))}, ${old.over ? 'beendet' : `Spieltag ${old.day + 1} von ${old.fixtures.length}`}</p></div><button id="cont" class="main" ${clubs.known ? '' : 'disabled'}>Saison fortsetzen</button></div></div>` : `<div class="court">${courtSvg()}</div>`}
+      <div class="in"><div class="bar"><div class="seg" role="group" aria-label="Spielart">${[['found', 'Verein gründen'], ['season', 'Verein übernehmen'], ['single', 'Einzelspiel']].map(([k, n]) => `<button id="m-${k}" data-m="${k}" aria-pressed="${mode === k}">${n}</button>`).join('')}</div><button id="edit" ${wait ? 'disabled' : ''}>Editor</button>
+      <button id="go" class="main" ${wait && mode !== 'single' ? 'disabled' : ''}>${go}</button></div>
       ${sure ? `<p class="coach" style="margin-top:14px">Deine laufende Saison mit ${esc(club.name)} geht dabei verloren.</p>` : ''}
-      <div style="padding-top:18px">${list('me', season ? 'Welchen Verein übernimmst du?' : 'Dein Team')}${season ? '' : list('op', 'Dein Gegner')}<p class="note" style="padding-bottom:32px">Alle Vereine und Spieler sind erfunden. ${esc(save.where)}</p></div></div>`;
-    if (!old) { resetCourt(); const m = new Match({ home: season || home ? me : op, away: season || home ? op : me, user: season ? 'home' : w.venue, seed: 1 }); drawCourt(m, m.user, true); ballTo(m.user, 'RM'); }
-    app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { w[b.dataset.k] = b.dataset.id; sure = false; again(b.id); });
-    app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { w.venue = b.dataset.v; again(b.id); });
-    app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { w.mode = b.dataset.m; sure = false; again(b.id); });
+      <div style="padding-top:18px">${mode === 'found' ? `<div class="cols" style="padding-top:0"><section><h2>Von ganz unten nach oben</h2><p>Du wählst Name, Wappen, Trikot und Mannschaft und steigst in der untersten Liga ein. Von dort führen zwei Aufstiege in die ${ln(1)}.</p></section><section><h2>Lieber echte Namen?</h2><p>Im Editor benennst du Ligen, Vereine und Spieler um und gestaltest Wappen und Trikots.</p></section></div>`
+        : `<div class="bar" style="border:0;padding-top:0"><div class="seg" role="group" aria-label="Liga">${[1, 2, 3].map(l => `<button id="l-${l}" data-l="${l}" aria-pressed="${w.l === l}">${ln(l)}</button>`).join('')}</div>${mode === 'single' ? `<div class="seg"><button id="v-home" data-v="home" aria-pressed="${home}">Heimspiel</button><button id="v-away" data-v="away" aria-pressed="${!home}">Auswärts</button></div>` : `<div class="seg" role="group" aria-label="Schwierigkeit">${Object.entries(DIFF).map(([k, x]) => `<button id="d-${k}" data-d="${k}" aria-pressed="${w.diff === k}" title="${x.text}">${x.name}</button>`).join('')}</div>`}</div>${list('me', mode === 'season' ? 'Welchen Verein übernimmst du?' : 'Dein Team')}${mode === 'season' ? '' : list('op', 'Dein Gegner')}`}<p class="note" style="padding-bottom:32px">Alle mitgelieferten Vereine und Spieler sind erfunden. ${esc(save.where)}</p></div></div>`;
+    if (!old) { resetCourt(); const h = mode === 'single' && !home, m = new Match({ home: h ? op : me, away: h ? me : op, user: h ? 'away' : 'home', seed: 1 }); drawCourt(m, m.user, true); ballTo(m.user, 'RM'); }
+    const on = (k, f) => app.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { f(b); sure = false; again(b.id); });
+    on('k', b => { w[b.dataset.k] = b.dataset.id; }); on('v', b => { w.venue = b.dataset.v; }); on('m', b => { w.mode = b.dataset.m; }); on('l', b => { w.l = +b.dataset.l; }); on('d', b => { w.diff = b.dataset.d; });
     if (old) $('cont').onclick = () => bureau(old);
+    $('edit').onclick = () => { store.set(w); editor({ app, raw, teams: () => teams, refresh, back: start }); };
     $('go').onclick = () => {
-      store.set(w); if (!season) return prep(home ? me : op, home ? op : me, w.venue);
+      store.set(w); if (mode === 'single') return prep(home ? me : op, home ? op : me, w.venue);
+      if (mode === 'found') return found({ app, back: start, old: club?.name, done: (c, diff, seed) => begin(null, seed, { club: c, diff }) });
       if (old && !sure) { sure = true; return again('go'); }
-      const S = newSeason(teams, w.me, (Date.now() ^ (Math.random() * 1e9)) >>> 0); save.put(S); bureau(S);
+      begin(w.me, (Date.now() ^ (Math.random() * 1e9)) >>> 0, { diff: w.diff });
     };
   };
   const again = id => { draw(); $(id)?.focus({ preventScroll: true }); };
@@ -80,6 +88,7 @@ function onCard(e) {
 // c = Anbindung an die Saison: { match, note, done(m), back() }
 function prep(home, away, user, c = null) {
   const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, m = c?.match || new Match({ home, away, user, seed }), S = m[user], O = m[user === 'home' ? 'away' : 'home'].team, old = memo.get();
+  [m.home.look, m.away.look] = matchColors(home, away);
   G = { m, user, c, live: false, speed: 1, paused: false, hold: false, skip: false, t: 0, scenes: [], flow: [[0, 0]], marks: [], change: null, told: new Set(), tipAt: 0, dir: new Director(makeRng(seed + 9)), bag: { r: makeRng(seed + 5), seen: {} } };
   S.tac.auto = false; // der Mensch wechselt selbst, der Co-Trainer schlägt nur vor
   for (const [k, , o] of OPTS) if (old.tac && Object.hasOwn(o, old.tac[k])) S.tac[k] = old.tac[k];
@@ -158,15 +167,16 @@ function changed(k, from, to) { G.change = { k, from, to, n: G.logN || 0 }; G.ma
 function flow() {
   const max = Math.max(4, ...G.flow.map(f => Math.abs(f[1]))), y = d => 30 - d / max * 27, x = t => t / 6;
   let up = 'M0 30', d0 = 0; for (const [t, d] of G.flow) { up += `H${x(t)}V${y(d)}`; d0 = d; } up += `H${x(G.t)}V30Z`;
-  const col = k => esc(G.m[k].team.color), part = (k, y0) => `<svg x="0" y="${y0}" width="600" height="30" viewBox="0 ${y0} 600 30" preserveAspectRatio="none"><path d="${up}" fill="${col(k)}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+  const col = k => esc(G.m[k].look.color), part = (k, y0) => `<svg x="0" y="${y0}" width="600" height="30" viewBox="0 ${y0} 600 30" preserveAspectRatio="none"><path d="${up}" fill="${col(k)}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
   $('flow').innerHTML = `${part('home', 0)}${part('away', 30)}<path d="M0 30H600M300 0V60" stroke="#fff" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>${G.marks.map(t => `<path d="M${x(t)} 0V60" stroke="#ffe14d" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`).join('')}`;
 }
+const lk = k => G.m[k].look; // Trikotfarben dieses Spiels
 function react(e, scene) {
   const T = G.m[e.side].team, O = G.m[e.side === 'home' ? 'away' : 'home'].team, mine = e.side === G.user, ms = (scene ? 2600 : 1000) / Math.sqrt(G.speed);
   if (e.type === 'goal') {
     G.flow.push([e.t, e.score[0] - e.score[1]]);
     const s = $(e.side === 'home' ? 'sh' : 'sa'); s.classList.remove('hop'); void s.offsetWidth; s.classList.add('hop');
-    if (!scene) flash(e.side, T, `TOR ${e.score[0]}:${e.score[1]}`, e.how === 'leer' ? 'ins leere Tor' : e.run >= 3 ? `${T.short}, ${e.run} in Folge` : T.short, true, ms);
+    if (!scene) flash(e.side, lk(e.side), `TOR ${e.score[0]}:${e.score[1]}`, e.how === 'leer' ? 'ins leere Tor' : e.run >= 3 ? `${T.short}, ${e.run} in Folge` : T.short, true, ms);
     sound.goal(e.side === 'home', mine, G.speed);
   } else if (e.type === 'save') { if (!scene) flash(e.side, O, 'Gehalten', e.k.last, false, ms); sound.save(!mine); }
   else if (e.type === 'two' || e.type === 'red') { flash(e.side === 'home' ? 'away' : 'home', T, e.type === 'red' ? 'Rote Karte' : 'Zwei Minuten', `${e.p.last}, ${T.short}`, false, ms); sound.whistle(2); }
@@ -277,7 +287,7 @@ async function loop(g) {
       for (const l of lines) {
         const p = document.createElement('p'); p.className = l.who + (l.hit ? ' hit' : ''); p.textContent = l.text; box.firstChild.append(p);
         if (l.hit) {
-          if (e.type === 'goal') { const h = box.querySelector('h3'); h.textContent = `TOR ${T.short} ${e.score[0]}:${e.score[1]}`; h.className = 'tor'; h.style.background = T.color; h.style.color = T.ink; } if (res) ballTo(e.side, null, res); show(g, e, true); } else if (l.who === 'R' && e.p && res) ballTo(e.side, e.how === 'sieben' ? 'sieben' : e.slot);
+          if (e.type === 'goal') { const h = box.querySelector('h3'); h.textContent = `TOR ${T.short} ${e.score[0]}:${e.score[1]}`; h.className = 'tor'; h.style.background = lk(e.side).color; h.style.color = lk(e.side).ink; } if (res) ballTo(e.side, null, res); show(g, e, true); } else if (l.who === 'R' && e.p && res) ballTo(e.side, e.how === 'sieben' ? 'sieben' : e.slot);
         await wait(g, lineMs(l.text));
         if (G !== g) return;
       }
@@ -322,5 +332,5 @@ function report(g) {
 
 try {
   const r = await fetch('data/teams.json'); if (!r.ok) throw new Error(r.status);
-  teams = await r.json(); save.init(() => { if ($('home')) start(); }); start();
+  raw = await r.json(); teams = raw; const ready = () => { refresh(); if ($('home')) start(); }; save.init(ready); clubs.init(ready); refresh(); start();
 } catch (e) { app.innerHTML = `<p class="wait">Die Teamdaten konnten nicht geladen werden. Lade die Seite bitte neu.</p>`; console.error(e); }

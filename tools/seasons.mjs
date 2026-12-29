@@ -17,11 +17,11 @@ for (let i = 0; i < N; i++) for (const id of (process.argv[3] || 'falkenried,moo
   }
   (all.money[id] ||= []).push(S.money); all.fc.push(S.money - all.f6); const T = Z.table(S); T.forEach((t, k) => (pl[t.id] ||= []).push(k + 1)); all.top.push(Z.scorers(S)[0].p.s.goals);
   for (const t of S.teams) for (const p of t.players) (p.age <= 20 ? all.dev : p.age >= 32 ? all.devOld : []).push(Z.main(p) - p.start);
-  if (T.some(t => t.g !== 18) || T.reduce((a, t) => a + t.pts, 0) !== 180) throw new Error('Tabelle');
-  Z.nextSeason(S); if (S.teams.some(t => t.players.length !== 16)) throw new Error('Kader');
+  if (T.some(t => t.g !== 18) || S.others.some(o => Z.table(o).some(t => t.g !== 18)) || T.reduce((a, t) => a + t.pts, 0) !== 180) throw new Error('Tabelle');
+  Z.nextSeason(S); if ([S, ...S.others].some(o => o.teams.length !== 10 || o.teams.some(t => t.players.length !== 16))) throw new Error('Kader');
 }
 console.log('Mittlerer Platz', Object.entries(pl).sort((a, b) => avg(a[1]) - avg(b[1])).map(([k, v]) => `${k} ${f(avg(v))} (${Math.min(...v)}-${Math.max(...v)})`).join(', '));
-console.log('Kontostand am Ende', Object.entries(all.money).map(([k, v]) => `${k} ${f(Math.min(...v) / 1000, 0)}/${f(avg(v) / 1000, 0)}/${f(Math.max(...v) / 1000, 0)} T€`).join(', '), '| Start', Z.RULES.startCash / 1000);
+console.log('Kontostand am Ende', Object.entries(all.money).map(([k, v]) => `${k} ${f(Math.min(...v) / 1000, 0)}/${f(avg(v) / 1000, 0)}/${f(Math.max(...v) / 1000, 0)} T€`).join(', '), '| Start', Z.LEVELS[1].cash / 1000);
 console.log('Verletzte je Team', f(avg(all.inj), 2), '| Frische der Startsieben', f(avg(all.fresh)), '| Auslastung', f(avg(all.gate) * 100), '%', '| Torschützenkönig', f(avg(all.top), 0));
 console.log('Prognose nach 6 Spieltagen daneben um', f(avg(all.fc) / 1000, 0), 'T€, im Betrag', f(avg(all.fc.map(Math.abs)) / 1000, 0), 'T€');
 console.log('Entwicklung je Saison: bis 20 Jahre', f(avg(all.dev), 2), 'max', f(Math.max(...all.dev)), '| ab 32', f(avg(all.devOld), 2));
