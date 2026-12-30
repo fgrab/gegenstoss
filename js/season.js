@@ -7,15 +7,16 @@ import { makeRng } from './rng.js';
 import { init, turn, start } from './transfer.js';
 import * as M from './staff.js';
 import * as Y from './youth.js';
+import * as V from './travel.js';
 import * as G from './leagues.js';
 export { dayName, inPo, reg, real, UP, DOWN, STAFFEL, groups, group, keyOf, tabs, tabName } from './leagues.js';
 const staffed = S => Y.init(M.init(init(S)));
 
 // ref = übliche Stärke, money = Geldfluss gegenüber der 1. Liga
 export const LEVELS = {
-  1: { name: '1. Liga', ref: 70.5, running: 11500, price: 16, money: 1, cash: 150000 },
-  2: { name: '2. Liga', ref: 64, running: 5500, price: 13, money: .86, cash: 110000 },
-  3: { name: '3. Liga', ref: 58, running: 2500, price: 10, money: .64, cash: 80000 },
+  1: { name: '1. Liga', ref: 70.5, running: 10400, price: 16, money: 1, cash: 150000 },
+  2: { name: '2. Liga', ref: 64, running: 4500, price: 13, money: .86, cash: 110000 },
+  3: { name: '3. Liga', ref: 58, running: 2000, price: 10, money: .64, cash: 80000 },
 };
 export const DIFF = { leicht: { name: 'Leicht', text: 'Mehr Geld, Gegner etwas schwächer.', money: 1.2, edge: -1.6 }, normal: { name: 'Normal', text: 'Ausgewogen.', money: 1, edge: 0 }, schwer: { name: 'Schwer', text: 'Weniger Geld, Gegner etwas stärker.', money: .88, edge: 1.4 } };
 export const lv = S => LEVELS[S.level || 1];
@@ -188,7 +189,8 @@ export const weeks = n => (n === 1 ? 'eine Woche' : `${n} Wochen`);
 export function crowdFor(S, price = S.price, opId = next(S)?.op) {
   const t = mine(S), n = S.teams.length, tab = table(S), rank = tab.findIndex(x => x.id === S.me), L = lv(S), op = opId ? strength(team(S, opId)) : L.ref - .5;
   const form = tab[rank].last.slice(-4).reduce((x, k) => x + (k === 'w' ? 1 : k === 'l' ? -1 : 0), 0) / 4;
-  const want = t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
+  const guest = opId && team(S, opId), pull = !guest ? 1 : V.isDerby(S.teams, S.me, opId) ? 1.3 : 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
+  const want = pull * t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
   return Math.round(clamp(want, t.cap * .1, t.cap));
 }
 export const wages = t => Math.round(t.players.reduce((n, p) => n + wage(p), 0) / 100) * 100;
@@ -205,13 +207,14 @@ function build(S) {
 export const hallOf = (S, t) => ({ rows: clamp(Math.round(2 + (t.cap - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2) });
 
 // ---------- Spieltag ----------
-export function autoMatch(S, h, a) { const m = new Match({ home: team(S, h), away: team(S, a), user: null, seed: rngAt(S, h.length * 7 + S.teams.findIndex(t => t.id === h) * 13).int(1, 1e9) }), g = m.play(); let x = g.next(); while (!x.done) x = g.next(); return m; }
+const guest = (S, h, a) => ({ ...team(S, a), players: V.tire(team(S, a).players, V.guestTired(S, team(S, h), team(S, a))) });
+export function autoMatch(S, h, a) { const m = new Match({ home: team(S, h), away: guest(S, h, a), user: null, seed: rngAt(S, h.length * 7 + S.teams.findIndex(t => t.id === h) * 13).int(1, 1e9) }), g = m.play(); let x = g.next(); while (!x.done) x = g.next(); return m; }
 // Höchstens 16 Spieler stehen im Spieltagskader: Aufgestellte, zwei Torhüter, je Position die zwei Besten, dann die Stärksten
 export function squad(S) {
   const l = ready(mine(S)); if (l.length <= 16) return l; const set = new Set([...Object.values(S.line || {}), ...Object.values(S.duo || {})]), rank = p => l.filter(x => x.pos === p.pos && main(x) > main(p)).length;
   const v = p => (set.has(p.id) ? 1000 : 0) + (rank(p) < 2 ? 500 : p.pos === 'TW' ? -500 : 0) + main(p); return [...l].sort((a, b) => v(b) - v(a)).slice(0, 16);
 }
-export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), players: squad(S) } : team(S, id)); return new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap : 1 }); }
+export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
   for (const X of [m.home, m.away]) {
     const t = team(S, X.team.id);
@@ -235,10 +238,11 @@ export function finishDay(S, um, story) {
   S.results.push(res);
   const my = res.find(x => [x.h, x.a].includes(S.me)), d = (my.h === S.me ? 1 : -1) * (my.hs - my.as), items = [];
   if (gate) { items.push(['Eintritt', gate * S.price]); S.fans = clamp(S.fans + (lv(S).price - S.price) * 1.92 / lv(S).price, 5, 95); }
+  const derby = V.isDerby(S.teams, S.me, n.op); if (n.venue === 'away') items.push(['Auswärtsfahrten', -V.ownTrip(S).cost]);
   if (S.sponsor) { items.push(['Sponsor', S.sponsor.week]); if (d > 0 && S.sponsor.win) items.push(['Siegprämie', S.sponsor.win]); }
   items.push(['Gehälter', -wages(mine(S))], ['Laufende Kosten', -lv(S).running]); if (M.cost(S)) items.push(['Mitarbeiter', -M.cost(S)]); if (S.youth) Y.play(S, n.op);
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
-  S.fans = clamp(S.fans + (d > 0 ? 1.4 : d < 0 ? -1 : .2), 5, 95);
+  S.fans = clamp(S.fans + (d > 0 ? 1.4 : d < 0 ? -1 : .2) + (derby ? (d > 0 ? 1.8 : d < 0 ? -1.4 : 0) : 0), 5, 95);
   for (const o of S.others || []) playOther(S, o, S.day, r);
   const built = build(S), pap = paper(S, before, res, hurt, story, gate, r); pap.items = [...built, ...pap.items].slice(0, 6);
   S.news.push({ ...pap, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
@@ -283,8 +287,8 @@ export function forecast(S, sp = S.sponsor) {
   const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money; const exp = [e], low = [l];
   for (let d = S.day; d < days(S); d++) for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); if (d < G.reg(S)) pts[h] += 2 * p, pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
-    const w = h === S.me ? p : 1 - p, gate = h === S.me ? crowdFor(S, S.price, a) * S.price : 0;
-    e += gate + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
+    const w = h === S.me ? p : 1 - p, gate = h === S.me ? crowdFor(S, S.price, a) * S.price : 0, way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
+    e += gate - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
   }
   const rank = Object.keys(pts).sort((a, b) => pts[b] - pts[a]).indexOf(S.me) + 1, n = S.teams.length, prize = k => prizeFor(S, k), bad = Math.min(n, rank + 2);
   const bonus = k => (sp?.bonus && k <= S.goal ? sp.bonus : 0);
@@ -303,6 +307,7 @@ export function afford(S, k, f = forecast(S)) {
 function paper(S, before, res, hurt, story, gate, r) {
   const now = table(S), nm = id => team(S, id).short, rk = id => before.findIndex(t => t.id === id), out = [], po = G.inPo(S);
   if (po) for (const x of res.filter(x => ![x.h, x.a].includes(S.me))) out.push({ t: `Aufstiegsrunde: ${nm(x.h)} gegen ${nm(x.a)} ${x.hs}:${x.as}`, x: `${x.best.last} traf ${x.best.goals} Mal.` });
+  const dz = res.filter(x => ![x.h, x.a].includes(S.me) && V.isDerby(S.teams, x.h, x.a)).sort((a, b) => Math.abs(a.hs - a.as) - Math.abs(b.hs - b.as))[0]; if (dz) out.push({ t: dz.hs === dz.as ? `Kein Sieger im Derby` : `${nm(dz.hs > dz.as ? dz.h : dz.a)} gewinnt das Derby`, x: `${nm(dz.h)} gegen ${nm(dz.a)} endete ${dz.hs}:${dz.as}.` });
   const lead = now[0], was = before[0];
   if (S.results.length > 1 && !po) out.push(lead.id !== was.id ? { t: `${nm(lead.id)} übernimmt die Spitze`, x: `Mit ${lead.pts} Punkten zieht ${nm(lead.id)} an ${nm(was.id)} vorbei.` } : { t: r.pick([`${nm(lead.id)} bleibt vorn`, `Niemand holt ${nm(lead.id)} ein`]), x: `${lead.pts} Punkte aus ${lead.g} Spielen, Verfolger ${nm(now[1].id)} hat ${now[1].pts}.` });
   if (S.others?.length && S.day % 6 === 5 && !po) { const o = S.others[S.day % S.others.length], [a, b] = table(o); out.push({ t: `${leagueName(S, o.level, o.st)}: ${nm(a.id)} führt`, x: `${a.pts} Punkte aus ${a.g} Spielen, dahinter lauert ${nm(b.id)} mit ${b.pts}.` }); }

@@ -4,6 +4,7 @@ import * as Z from './season.js';
 import * as T from './transfer.js';
 import * as M from './staff.js';
 import * as Y from './youth.js';
+import * as V from './travel.js';
 import { km } from './geo.js';
 import { reg, real, inPo, dayName } from './leagues.js';
 import { makeRng } from './rng.js';
@@ -44,15 +45,23 @@ const TYPES = {
   schnuppern: { day: 1, bis: 2, def: 'nein', make(S, r) { const l = [...S.youth.list].filter(p => p.age >= 16).sort((a, b) => Z.main(b) - Z.main(a)).slice(0, 3); return l.length && { pid: r.pick(l).id }; },
     show: (S, e) => { const p = Y.get(S, e.pid); return p && { t: `Darf ${p.last} bei euch mittrainieren?`, x: `${p.name} (${p.age}, ${p.pos}) fällt in der A-Jugend auf und würde gern eine Woche bei den Großen mitmachen.`, o: [['ja', 'Mitmachen lassen', 'Er lernt viel, deine Spieler erholen sich 2 % weniger'], ['nein', 'Noch nicht', 'Nichts ändert sich']] }; },
     done(S, v, p) { if (v !== 'ja') return; Y.grow(p, 3.2); for (const q of Z.mine(S).players) q.fresh = Math.max(20, q.fresh - 2); } },
+  // Feste Ereignisse: Sie kommen nicht zufällig, sondern zum Derby
+  choreo: { fix: 1, day: 2, bis: 3, def: 'nein', make: S => rival(S, 'home') && { op: Z.next(S).op, c: Math.round(16 * Z.lv(S).money) * 100 }, show: (S, e) => ({ t: 'Die Fans planen etwas für das Derby', x: `Gegen ${Z.team(S, e.op).short} soll es eine Choreografie über die ganze Tribüne geben. Es fehlt noch Geld für den Stoff.`, o: [['ja', 'Dazugeben', `Kostet ${eur(e.c)}, die Halle wird lauter und stärkt euren Heimvorteil`], ['nein', 'Ablehnen', 'Nichts ändert sich']] }),
+    done(S, v, p, e) { if (v === 'ja') pay(S, e.c); } },
+  fanbus: { fix: 1, day: 2, bis: 3, def: 'nein', make: S => rival(S, 'away') && { op: Z.next(S).op, c: V.ownTrip(S).bus * 2 }, show: (S, e) => ({ t: 'Die Fans wollen mit zum Derby', x: `Zu ${Z.team(S, e.op).short} würden zwei Busse voll. Zahlt der Verein die Fahrt?`, o: [['ja', 'Busse bezahlen', `Kostet ${eur(e.c)}, der Heimvorteil des Gegners schrumpft`], ['nein', 'Selbst zahlen lassen', 'Nichts ändert sich']] }),
+    done(S, v, p, e) { if (v === 'ja') pay(S, e.c); } },
   presse: { day: 4, def: 'ruhig', make: S => S.results.length > 0 && {}, show: (S) => ({ t: 'Das Hallen-Echo fragt nach deinem Ziel', x: `Was sagst du vor dem Spiel gegen ${Z.team(S, Z.next(S).op).short}?`, o: [['laut', '„Wir gewinnen das.“', 'Die Fans freuen sich, bei einer Niederlage umso weniger'], ['ruhig', '„Es wird schwer.“', 'Nichts ändert sich']] }),
     done(S, v) { if (v === 'laut') { S.fans = clamp(S.fans + 1, 5, 95); S.boast = S.day; } } },
 };
+const rival = (S, venue) => { const n = !S.over && Z.next(S); return n && n.venue === venue && V.isDerby(S.teams, S.me, n.op); };
+const pay = (S, c) => { S.money -= c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -c }); S.fans = clamp(S.fans + .8, 5, 95); };
 const fee = S => Math.round(2200 * Z.lv(S).money / 100) * 100;
 // Neue Woche: höchstens zwei besondere Ereignisse
 export function begin(S) {
   const r = rng(S, 41), ev = []; if (S.day && winter(S) && !S.over) for (const t of S.teams) for (const p of t.players) { p.fresh = 100; p.inj = 0; }
   S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); S.staff.news = M.tick(S); Y.tick(S); }
-  if (S.day) for (const k of [r.pick(Object.keys(TYPES)), r.pick(Object.keys(TYPES))]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
+  const free = Object.keys(TYPES).filter(k => !TYPES[k].fix); if (S.day) for (const k of [r.pick(free), r.pick(free)]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
+  for (const k of ['choreo', 'fanbus']) { const x = TYPES[k].make(S); if (x) ev.push({ k, ...x }); }
   S.rev++;
 }
 export function ensure(S) { if (S.wk && S.wd !== undefined) return S; begin(S); S.wk.ev = []; if (S.trained) S.wd = 5; return S; }
@@ -92,15 +101,16 @@ export function entries(S) {
     const top = op.players.filter(p => p.pos !== 'TW' && !p.inj && !p.ban).sort((a, b) => b.att - a.att).slice(0, 3), miss = op.players.filter(p => p.inj || p.ban).map(p => p.last);
     if (S.trained) add('be', 4, 'Bericht aus dem Training', S.trainNote || 'Die Trainingswoche ist abgeschlossen.');
     add('def', 4, `Besprechung: ${op.short}`, `Gefährlich sind ${top.map(p => `${p.last} (${p.pos})`).join(', ')}.${miss.length ? ` Es ${miss.length > 1 ? 'fehlen' : 'fehlt'} ${miss.join(', ')}.` : ''} Womit deckt ihr?`, { s: 'Gegner', cur: S.tac?.def || '6-0', plan: 1, o: [['6-0', '6-0', 'Macht den Kreis dicht, lässt Rückraumwürfe zu'], ['5-1', '5-1', 'Stört den Spielaufbau, kostet etwas Kraft'], ['3-2-1', '3-2-1', 'Viele Ballgewinne, offen am Kreis, kostet viel Kraft']] });
-    const tb = Z.table(S), pl = id => tb.findIndex(t => t.id === id) + 1, home = n.venue === 'home';
-    add('sp', 5, `${home ? 'Heimspiel' : 'Auswärts'} gegen ${op.short}`, `${inPo(S) ? `${dayName(S, S.day)}${(S.day - reg(S)) % 2 ? `. Das Hinspiel endete ${(m => `${m.hs}:${m.as} für ${m.hs === m.as ? 'niemanden' : Z.team(S, m.hs > m.as ? m.h : m.a).short}`)(S.results.at(-1).find(x => [x.h, x.a].includes(S.me)))}` : ''}` : S.results.length ? `Platz ${pl(S.me)} gegen Platz ${pl(op.id)}` : 'Der erste Spieltag'}. Halle: ${(home ? me : op).hall}.${home ? ` Erwartet werden ${Z.crowdFor(S).toLocaleString('de-DE')} Zuschauer.` : ''}`, { s: 'Spieltag' });
+    const tb = Z.table(S), pl = id => tb.findIndex(t => t.id === id) + 1, home = n.venue === 'home', derby = V.isDerby(S.teams, S.me, op.id), way = V.ownTrip(S);
+    if (way?.far) add('reise', 2, `Weite Fahrt: ${way.km} km zu ${op.short}`, `Der Bus braucht etwa ${V.duration(way.hours)}. Wann fahrt ihr los?`, { bis: 4, info: 1, top: 1, plan: 1, cur: 'bus', o: [['bus', 'Am Spieltag', `Kostet ${eur(way.bus)}, alle sind ${way.tired.bus} % weniger frisch`], ...(S.money >= way.hotel || way.how === 'hotel' ? [['hotel', 'Freitag, mit Hotel', `Kostet ${eur(way.hotel)}, ${way.tired.hotel ? `nur ${way.tired.hotel} % weniger frisch` : 'alle bleiben frisch'}`]] : [])] });
+    add('sp', 5, `${derby ? (home ? 'Derby in eigener Halle' : 'Auswärtsderby') : home ? 'Heimspiel' : 'Auswärts'} gegen ${op.short}`, `${derby ? 'Das Nachbarschaftsduell: Ein Sieg begeistert die Fans, eine Niederlage schmerzt doppelt. ' : ''}${inPo(S) ? `${dayName(S, S.day)}${(S.day - reg(S)) % 2 ? `. Das Hinspiel endete ${(m => `${m.hs}:${m.as} für ${m.hs === m.as ? 'niemanden' : Z.team(S, m.hs > m.as ? m.h : m.a).short}`)(S.results.at(-1).find(x => [x.h, x.a].includes(S.me)))}` : ''}` : S.results.length ? `Platz ${pl(S.me)} gegen Platz ${pl(op.id)}` : 'Der erste Spieltag'}. Halle: ${(home ? me : op).hall}.${home ? ` Erwartet werden ${Z.crowdFor(S).toLocaleString('de-DE')} Zuschauer.` : ` Die Fahrt (${way.km} km) kostet ${eur(way.cost)}${way.loss ? ` und ${way.loss} % Frische` : ''}.`}`, { s: derby ? 'Derby' : 'Spieltag' });
   } else { add('def', 4, 'Gegner', '', { s: 'Gegner' }); add('sp', 5, 'Spieltag', '', { s: 'Spieltag' }); }
   for (const e of S.wk.ev) { const T = TYPES[e.k], p = e.pid && P(S, e.pid); if (e.pid && !p) continue; const x = T.show(S, e, p); if (!x) continue; out.push({ id: e.k, day: T.day, bis: T.bis ?? T.day, stop: T.stop, def: T.def, ev: e, ...x }); }
   return out.map(e => ({ ...e, pick: e.ev?.done || w[e.id] || (e.id === 'sponsor' ? S.sponsor?.id : null) || (e.plan ? e.cur : null) }));
 }
 export const isOpen = e => !!e.o && !e.pick;
 // Was an Tag d im Eingang liegt; Offenes mit Frist und das Transferfenster wandern mit
-export const items = (S, d = S.wd) => entries(S).filter(e => e.day === d || (d === S.wd && e.day < d && d <= e.bis && (isOpen(e) || e.info))).sort((a, b) => (isOpen(b) ? 1 : 0) - (isOpen(a) ? 1 : 0) || (b.s ? 1 : 0) - (a.s ? 1 : 0));
+export const items = (S, d = S.wd) => entries(S).filter(e => e.day === d || (d === S.wd && e.day < d && d <= e.bis && (isOpen(e) || e.info))).sort((a, b) => (isOpen(b) ? 1 : 0) - (isOpen(a) ? 1 : 0) || (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.s ? 1 : 0) - (a.s ? 1 : 0));
 export function choose(S, id, v) {
   const e = entries(S).find(x => x.id === id); if (!e?.o?.some(o => o[0] === v) || e.ev?.done) return false;
   if (id === 'sponsor') S.sponsor = S.offers.find(o => o.id === v); else if (id === 'def') (S.tac ||= {}).def = v; else S.wk.pick[id] = v; S.rev++; return true;
@@ -110,13 +120,14 @@ export const blocked = S => items(S).find(e => e.stop && isOpen(e));
 export function step(S) { // ein Tag vergeht
   if (S.wd === 6) { begin(S); return; } if (S.wd === 5 || blocked(S)) return;
   for (const e of entries(S)) if (e.ev && !e.ev.done && e.day <= S.wd && (e.pick || e.bis <= S.wd)) { const v = e.pick || e.def; e.ev.done = v; if (!e.ev.pid || P(S, e.ev.pid)) TYPES[e.ev.k].done(S, v, e.ev.pid && P(S, e.ev.pid), e.ev); }
-  S.wd++; if (S.wd === 4) Z.train(S); S.rev++;
+  S.wd++; if (S.wd === 4) Z.train(S); if (S.wd === 5) V.arrive(S); S.rev++;
 }
 // Nach dem verbuchten Spiel: Sonntag, mit den Folgen der Versprechen
 export function sunday(S) {
   const after = [], m = S.results.at(-1).find(x => [x.h, x.a].includes(S.me)), lost = (m.h === S.me ? 1 : -1) * (m.hs - m.as) < 0, d = S.day - 1;
   if (S.promise?.day === d) { const p = P(S, S.promise.id); if (p) { const ok = p.lastMin >= 15; p.mood = clamp(p.mood + (ok ? 1 : -3), -5, 5); after.push(ok ? { t: `${p.last} dankt für das Vertrauen`, x: `Er hat ${Math.round(p.lastMin)} Minuten gespielt, wie versprochen.` } : { t: `${p.last} ist enttäuscht`, x: 'Du hattest ihm Einsatzzeit versprochen. Seine Form leidet.' }); } }
   if (S.boast === d && lost) { S.fans = clamp(S.fans - 2.2, 5, 95); after.push({ t: 'Deine Ansage fällt dir auf die Füße', x: 'Nach „Wir gewinnen das“ und einer Niederlage sind einige Fans verärgert.' }); }
+  if (V.isDerby(S.teams, m.h, m.a) && m.hs !== m.as) after.unshift(lost ? { t: 'Die Derbyniederlage sitzt tief', x: 'In der Stadt gibt es heute nur ein Thema. Die Fans sind verärgert.' } : { t: 'Derbysieger!', x: 'Eure Fans feiern bis in die Nacht. Die Begeisterung im Umfeld wächst deutlich.' });
   if (S.po?.note) { after.unshift(S.po.note); delete S.po.note; } after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
 }
 // Frische zum heutigen Tag: Sie wächst von Tag zu Tag bis zum Ende des Trainings

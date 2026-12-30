@@ -20,6 +20,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
 | `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Aufrücken; Stellschrauben in `YOUTH` |
+| `js/travel.js` | Auswärtsfahrten (Kosten, Müdigkeit, Hotel) und Derbys |
 | `js/geo.js` | Standorte, Entfernungen, Einteilung der Staffeln nach kürzesten Wegen, Landkarte (Umriss: Natural Earth) |
 | `js/leagues.js` | Ligasystem: zwei Ligen mit 18 Vereinen, vier Staffeln der 3. Liga mit je 16, Auf- und Abstieg, Aufstiegsrunde, Umstellung alter Spielstände |
 | `js/staff.js` | Mitarbeiter: Posten, Bewerber, Wirkung; Stellschrauben in `STAFF` |
