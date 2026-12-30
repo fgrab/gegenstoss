@@ -4,6 +4,7 @@ import * as Z from './season.js';
 import * as T from './transfer.js';
 import * as M from './staff.js';
 import * as Y from './youth.js';
+import { km } from './geo.js';
 import { reg, real, inPo, dayName } from './leagues.js';
 import { makeRng } from './rng.js';
 export const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -77,6 +78,8 @@ export function entries(S) {
     if (S.staff.news) add('jobs', 0, 'Neue Bewerbungen liegen vor', 'Für jeden Posten im Verein gibt es neue Kandidaten.', { go: ['verein', 'stab', 'Zu den Mitarbeitern'] });
     if (old.length && S.day === reg(S) - 3) add('alt', 0, old.length > 1 ? `${old.length} Talente sind bald zu alt für die A-Jugend` : `${old[0].last} ist bald zu alt für die A-Jugend`, `${old.map(p => `${p.last} (${p.pos})`).join(', ')}. Hol sie bis zum Saisonwechsel in die Mannschaft, sonst verlassen sie den Verein.`, { go: ['team', 'jugend', 'Zur Jugend'] });
   }
+  if (S.day === 0 && S.moves && !sun) { const own = S.moves.find(x => x.id === S.me), l = S.moves.filter(x => x !== own), far = S.teams.filter(t => t !== me).map(t => [t, km(t.geo, me.geo)]).sort((a, b) => b[1] - a[1])[0]; // neue Staffeleinteilung
+    add('staffel', 0, own ? `Ihr spielt jetzt in der Staffel ${Z.STAFFEL[own.to]}` : 'Die neuen Staffeln stehen fest', `${own ? `Die Staffel ${Z.STAFFEL[own.from]} liegt hinter euch. Nach allen Auf- und Abstiegen sind die Wege so für alle zusammen am kürzesten. ` : ''}${l.length ? `${own ? 'Außerdem wechseln' : l.length > 1 ? 'Es wechseln' : 'Es wechselt'} ${l.slice(0, 6).map(x => `${Z.team(S, x.id).short} (von ${Z.STAFFEL[x.from]} nach ${Z.STAFFEL[x.to]})`).join(', ')}. ` : own ? '' : 'Kein Verein muss die Staffel wechseln. '}Eure weiteste Fahrt geht zu ${far[0].short}, ${Math.round(far[1])} km Luftlinie.`, { go: ['liga', 'karte', 'Zur Karte'] }); }
   if (S.day === 0 && S.note && !sun) add('note', 0, 'Abschied und Nachwuchs', S.note);
   if (winter(S) && !sun) add('winter', 0, 'Die Winterpause ist vorbei', 'Alle Spieler sind ausgeruht und gesund zurück.');
   const tired = Z.ready(me).filter(p => p.fresh < Z.TIRED).map(p => p.last);

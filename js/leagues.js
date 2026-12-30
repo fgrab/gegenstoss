@@ -1,5 +1,6 @@
 // Ligasystem nach deutschem Vorbild: zwei Ligen mit 18 Vereinen, darunter die 3. Liga mit vier Staffeln zu 16. Auf- und Abstieg, Aufstiegsrunde. Ohne Oberfläche.
 import * as Z from './season.js';
+import * as O from './geo.js';
 import { makeRng } from './rng.js';
 
 export const SIZE = { 1: 18, 2: 18, 3: 16 }, UP = { 1: 0, 2: 2, 3: 2 }, DOWN = { 1: 2, 2: 2, 3: 3 };
@@ -25,10 +26,11 @@ export function split(all, me) {
   const own = G.find(o => o.teams.some(t => t.id === me)); return [own, ...G.filter(o => o !== own)];
 }
 const home = id => BASE.find(t => t.id === id)?.st;
-export function deal(X, me, sts = ST) { // jeder Verein spielt möglichst in seiner Gegend, wer nicht mehr hineinpasst, füllt andere Staffeln auf
-  const n = Object.fromEntries(sts.map(st => [st, 0])), want = x => (x.t.id === me ? x.st ?? home(me) : home(x.t.id) ?? x.st), rest = [], rank = x => (x.t.id === me ? 0 : x.st !== undefined ? 1 : 2);
-  for (const x of [...X].sort((a, b) => rank(a) - rank(b))) { const st = want(x); if (n[st] < SIZE[3]) { n[st]++; x.st = st; } else rest.push(x); }
-  for (const x of rest) { x.st = sts.find(st => n[st] < SIZE[3]); n[x.st]++; } return X;
+const place = (t, st) => (t.geo ||= BASE.find(x => x.id === t.id)?.geo || O.MITTE[st ?? 1]);
+export const STICK = 9000; // so viel Weg (km im Quadrat) muss ein Wechsel sparen, sonst bleibt ein Verein in seiner Staffel
+export function deal(X, sts = ST) { // möglichst kurze Wege für alle zusammen, höchstens 16 Vereine je Staffel
+  const at = O.assign(X.map(x => { const c = O.cost(place(x.t, x.st)); return sts.map(st => c[st] - (x.st === st ? STICK : 0)); }), sts.length, SIZE[3]), out = [];
+  X.forEach((x, i) => { const st = sts[at[i]]; if (x.st !== undefined && x.st !== st) out.push({ id: x.t.id, from: x.st, to: st }); x.st = st; }); return out;
 }
 
 // ---------- Vereine von außen ----------
@@ -56,11 +58,11 @@ export function expand(S) { // auf 18 und 16 Vereine nur ganz am Anfang einer Sa
     }
     Z.goalOf(S); S.rev++;
   }
-  return more(S);
+  more(S); for (const o of known(S)) for (const t of o.teams) place(t, o.st); return S;
 }
 function more(S) { // die drei fehlenden Staffeln: sie steigen mitten in die Saison ein, ihre bisherigen Spieltage werden nachgeholt
   const g = groups(S).find(o => o.level === 3); if (!g || g.st !== undefined || !real(g) || !real(S) || S.over || S.po || !BASE.length) return S;
-  const r = rng(S, 4); g.st = region(g); const sts = ST.filter(st => st !== g.st), X = deal(fillUp(S, 3, [], r, { n: 3 * SIZE[3] }).map(t => ({ t })), S.me, sts);
+  const r = rng(S, 4); g.st = region(g); const sts = ST.filter(st => st !== g.st), X = fillUp(S, 3, [], r, { n: 3 * SIZE[3] }).map(t => ({ t })); deal(X, sts);
   for (const st of sts) { const o = { level: 3, st, teams: X.filter(x => x.st === st).map(x => x.t), results: [] }; o.fixtures = Z.schedule(o.teams.map(t => t.id), r); for (let d = 0; d < S.results.length; d++) Z.playOther(S, o, d, r); S.others.push(o); }
   S.rev++; return S;
 }

@@ -2,6 +2,7 @@
 // Der Spielstand S ist reines JSON und lässt sich so speichern, wie er ist.
 import { Match, SLOTS, TIRED, grade, rawGrade } from './engine.js';
 export { TIRED };
+import { near } from './geo.js';
 import { makeRng } from './rng.js';
 import { init, turn, start } from './transfer.js';
 import * as M from './staff.js';
@@ -71,10 +72,10 @@ function setup(S) {
 export const KEEP = ['id', 'name', 'last', 'nr', 'pos', 'age', 'att', 'def', 'gk', 'nerve', 'stamina', 'seven', 'pot']; // das genügt für Spieler anderer Ligen
 export const slim = ({ id, name, last, nr, pos, age, att, def, gk, nerve, stamina, seven, pot }) => ({ id, name, last, nr, pos, age, att, def, gk, nerve, stamina, seven, pot });
 export const potential = (p, r) => { p.pot ??= main(p) + (p.age <= 20 ? r.range(7, 20) : p.age <= 24 ? r.range(2, 10) : p.age <= 28 ? r.range(0, 4) : 0); };
-// club: selbst gegründeter Verein, er ersetzt den schwächsten der untersten Liga oder der gewünschten Staffel st
-export function newSeason(base, me, seed, { diff: d = 'normal', club = null, leagues = null, st = null } = {}) {
+// club: selbst gegründeter Verein, er ersetzt den schwächsten der untersten Liga an seinem Standort
+export function newSeason(base, me, seed, { diff: d = 'normal', club = null, leagues = null } = {}) {
   G.setBase(base); const all = JSON.parse(JSON.stringify(base)); for (const t of all) t.level ||= 1;
-  if (club) { const low = all.filter(t => t.level === 3 && (st === null || t.st === st)), out = low.sort((a, b) => strength(a) - strength(b))[0]; all[all.indexOf(out)] = { ...club, level: 3, st: out.st }; me = club.id; }
+  if (club) { const low = all.filter(t => t.level === 3 && (!club.geo || t.st === near(club.geo))), out = low.sort((a, b) => strength(a) - strength(b))[0]; all[all.indexOf(out)] = { ...club, level: 3, st: out.st }; me = club.id; }
   const [own, ...others] = G.split(all.filter(t => t.level < 4).map(t => ({ t, level: t.level, st: t.st })), me), { level } = own;
   const S = { level, ...(own.st === undefined ? {} : { st: own.st }), diff: d, leagues, own: !!club, others, v: 1, rev: 1, seed, me, year: 1, teams: own.teams, money: Math.round(LEVELS[level].cash * DIFF[d].money / 1000) * 1000, price: LEVELS[level].price, fans: 50, up: { geraete: 0, physio: 0, halle: 0, ambiente: club ? 0 : 3 - level }, works: [], plan: { auto: true, mode: 'balance', focus: 'angriff', intens: 'normal' }, history: [] };
   const r = makeRng(seed + 17);
@@ -329,7 +330,7 @@ function finishSeason(S) {
 export function nextSeason(S) {
   const r = rngAt(S, 5), gone = turn(S, r), mv = G.moves(S), rise = (S.po?.teams || []).filter(t => S.po.up.includes(t.id)), all = G.groups(S).flatMap(o => o.teams.map(t => ({ t, level: mv.find(m => m.id === t.id)?.to || o.level || 1, st: o.st, far: o !== S }))).filter(x => x.level < 4).concat(rise.map(t => ({ t, level: 2, far: true })));
   for (const l of [1, 2, 3]) for (const t of G.fillUp(S, l, all.filter(x => x.level === l).map(x => x.t), r, l === 3 ? { n: 64, mix: true } : {})) all.push({ t, level: l, far: true });
-  for (const x of all) if (x.level < 3) delete x.st; G.deal(all.filter(x => x.level === 3), S.me);
+  for (const x of all) if (x.level < 3) delete x.st; const moved = G.deal(all.filter(x => x.level === 3));
   for (const { t, level, st, far } of all) {
     const used = new Set(t.players.map(p => p.last)), ref = LEVELS[level].ref;
     t.level = level; delete t.st; if (st !== undefined) t.st = st; t.players = t.players.map((p, i) => {
@@ -345,5 +346,5 @@ export function nextSeason(S) {
   // und jede Liga bleibt im Schnitt auf ihrem Niveau
   for (const l of [1, 2, 3]) { const T = all.filter(x => x.level === l && x.t.id !== S.me).map(x => x.t); if (!T.length) continue; const d = LEVELS[l].ref - T.reduce((n, t) => n + strength(t), 0) / T.length; for (const t of T) shift(t, d * .8); }
   const was = S.level || 1, [own, ...others] = G.split(all, S.me); S.level = own.level; delete S.st; if (own.st !== undefined) S.st = own.st; S.teams = own.teams; if (S.others) S.others = others;
-  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r), ...Y.turn(S)); M.jobs(S); setup(S); S.note = gone.join(' '); S.rev++; return S;
+  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r), ...Y.turn(S)); M.jobs(S); setup(S); S.note = gone.join(' '); if (S.level === 3) S.moves = moved; else delete S.moves; S.rev++; return S;
 }

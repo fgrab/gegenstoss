@@ -3,6 +3,7 @@ import { crest, jersey, kitOf, picOf, SHAPES, PATS, SYMS, KITS } from './crest.j
 import { shrink, setPic, exportPics, importPics, saveFile, INFO, ACCEPT } from './pics.js';
 import { cleanClub, clean, parseList, applyTo } from './clubs.js';
 import { strength, makeClub, SQUAD, DIFF, leagueName, STAFFEL, keyOf } from './season.js';
+import * as O from './geo.js';
 import { save, clubs } from './save.js';
 import { app as stage, id as $, esc } from './stage.js';
 
@@ -11,6 +12,14 @@ const top = (h, p, back) => `<div class="top hub"><div class="in"><div class="hd
 const field = (k, l, v, max) => `<label class="fld"><span>${l}</span><input id="f-${k}" data-f="${k}" value="${esc(v)}" maxlength="${max}" autocomplete="off"></label>`;
 const color = (k, l, v) => `<label class="fld col"><span>${l}</span><input type="color" id="f-${k}" data-f="${k}" value="${esc(v)}"></label>`;
 const choice = (k, l, o, cur) => `<div class="fld"><span>${l}</span><div class="seg" role="group" aria-label="${l}">${Object.entries(o).map(([v, n]) => `<button type="button" id="c-${k}-${v}" data-c="${k}" data-v="${v}" aria-pressed="${cur === v}">${n}</button>`).join('')}</div></div>`;
+// Standort: Stadt auswählen oder auf die Karte tippen
+const where = g => `Region ${O.town(g)}, das passt zur Staffel ${STAFFEL[O.near(g)]}.`, pin = g => { const [x, y] = O.xy(g); return `<circle class="wir" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/>`; };
+const placeForm = (t, hint) => `<h2>Standort</h2><p class="note">${hint}</p><div class="standort"><svg id="land" class="karte" viewBox="0 0 ${O.W} ${O.H}" aria-hidden="true">${O.land}<g id="pin">${pin(t.geo)}</g></svg><div><label class="fld"><span>In der Nähe von</span><select id="f-city">${Object.keys(O.CITY).map(c => `<option ${c === O.town(t.geo) ? 'selected' : ''}>${c}</option>`).join('')}</select></label><p id="wo" role="status">${where(t.geo)}</p></div></div>`;
+function bindPlace(t, changed) {
+  const set = g => { t.geo = g; $('pin').innerHTML = pin(g); $('wo').textContent = where(g); $('f-city').value = O.town(g); changed(); };
+  $('f-city').onchange = e => set([...O.CITY[e.target.value]]);
+  $('land').onclick = e => { const b = $('land').getBoundingClientRect(), g = O.back((e.clientX - b.left) / b.width * O.W, (e.clientY - b.top) / b.height * O.H); if (O.inside(g)) set(g); };
+}
 const picture = t => `<div class="look">${crest(t)}${jersey(t)}<b>${esc(t.name || 'Dein Verein')}</b><span>${esc(t.hall || '')}</span></div>`;
 function lookForm(t, own) {
   const k = kitOf(t), c = { shape: 'schild', pat: 'uni', sym: '', ...t.crest };
@@ -36,11 +45,11 @@ function bind(root, t, changed) {
 }
 
 // ---------- Verein gründen ----------
-export function found({ app, teams, back, done, old }) {
-  const t = { name: '', short: '', hall: '', color: '#e0561f', ink: '#ffffff', crest: { shape: 'schild', pat: 'uni', sym: 'blitz' } }, w = { squad: 'mix', diff: 'normal', st: '1' }, STAFF = Object.fromEntries(STAFFEL.map((name, i) => [i, { name, text: `Mit ${teams.filter(x => x.level === 3 && x.st === i).sort((a, b) => strength(b) - strength(a)).slice(0, 3).map(x => esc(x.short)).join(', ')} und anderen.` }])); let auto = true, sure = false;
+export function found({ app, back, done, old }) {
+  const t = { name: '', short: '', hall: '', color: '#e0561f', ink: '#ffffff', crest: { shape: 'schild', pat: 'uni', sym: 'blitz' }, geo: [...O.CITY.Kassel] }, w = { squad: 'mix', diff: 'normal' }; let auto = true, sure = false;
   const more = (k, l, o) => `<h2>${l}</h2><div class="teams">${Object.entries(o).map(([v, x]) => `<button type="button" class="plainb" id="w-${v}" data-w="${k}" data-v="${v}" aria-pressed="${w[k] === v}"><b>${x.name}</b><span>${x.text}</span></button>`).join('')}</div>`;
-  app.innerHTML = `${top('Verein gründen', 'Du beginnst in der 3. Liga. Die ersten zwei jeder Staffel spielen um den Aufstieg.', 'Abbrechen')}<div class="in pad found"><div id="pic" class="pic">${picture(t)}</div><div id="form">${lookForm(t, true)}${more('st', 'Staffel', STAFF)}${more('squad', 'Mannschaft', SQUAD)}${more('diff', 'Schwierigkeit', DIFF)}<p id="msg" class="coach" role="alert" hidden></p><button id="go" class="main big">Verein gründen</button><p class="note">Aussehen und Namen kannst du später unter „Verein“ ändern.</p></div></div>`;
-  toTop(); bind($('form'), t, () => {});
+  app.innerHTML = `${top('Verein gründen', 'Du beginnst in der 3. Liga. Die ersten zwei jeder Staffel spielen um den Aufstieg.', 'Abbrechen')}<div class="in pad found"><div id="pic" class="pic">${picture(t)}</div><div id="form">${lookForm(t, true)}${placeForm(t, 'Dein Ort entscheidet, in welcher Staffel der 3. Liga du beginnst.')}${more('squad', 'Mannschaft', SQUAD)}${more('diff', 'Schwierigkeit', DIFF)}<p id="msg" class="coach" role="alert" hidden></p><button id="go" class="main big">Verein gründen</button><p class="note">Aussehen und Namen kannst du später unter „Verein“ ändern.</p></div></div>`;
+  toTop(); bind($('form'), t, () => {}); bindPlace(t, () => {});
   $('f-name').addEventListener('input', e => { if (!sure) $('msg').hidden = true; if (auto) { const v = e.target.value.trim(), p = v.split(/\s+/); const w = p.length > 1 && p[0].length <= 4 ? p.slice(1).join(' ') : v; t.short = (w.length > 13 ? p.at(-1) : w).slice(0, 13).trim(); $('f-short').value = t.short; } });
   $('f-short').addEventListener('input', () => { auto = false; });
   $('form').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; w[b.dataset.w] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -51,7 +60,7 @@ export function found({ app, teams, back, done, old }) {
     if (old && !sure) { sure = true; say(`Deine laufende Saison mit ${old} geht dabei verloren.`); $('go').textContent = 'Ja, neu beginnen'; return; }
     const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, raw = makeClub({ color: t.color, ink: t.ink }, w.squad, seed), name = t.name.trim();
     if (t.pic) setPic(raw.id, t.pic);
-    done(cleanClub({ ...t, players: null }, { ...raw, name, short: t.short.trim() || name.slice(0, 13), hall: t.hall.trim() || `${t.short.trim() || name}-Halle`.slice(0, 32) }), w.diff, seed, +w.st);
+    done(cleanClub({ ...t, players: null }, { ...raw, name, short: t.short.trim() || name.slice(0, 13), hall: t.hall.trim() || `${t.short.trim() || name}-Halle`.slice(0, 32) }), w.diff, seed);
   };
 }
 
@@ -61,10 +70,10 @@ const table = (t, full) => `<div class="ptab"><table><thead><tr><th>Pos.</th><th
 function clubForm({ app, t, full, title, sub, back, store, reset }) {
   const d = JSON.parse(JSON.stringify(t)); let dirty = false, leave = false;
   const draw = () => {
-    app.innerHTML = `${top(title, sub, 'Zurück')}<div class="in pad found"><div id="pic" class="pic">${picture(d)}</div><div id="form">${lookForm(d, !full)}
+    app.innerHTML = `${top(title, sub, 'Zurück')}<div class="in pad found"><div id="pic" class="pic">${picture(d)}</div><div id="form">${lookForm(d, !full)}${placeForm(d, 'Danach werden die vier Staffeln der 3. Liga jeden Sommer eingeteilt. Eine Änderung wirkt beim nächsten Saisonwechsel.')}
       <h2>Spieler</h2>${table(d, full)}<details><summary>Kaderliste einfügen</summary><p class="note">Je Zeile ein Spieler, zum Beispiel „RL 23 Max Beispiel 27“. Position, Nummer und Alter kannst du weglassen. Positionen: 2 TW, 2 LA, 3 RL, 2 RM, 2 RR, 2 RA, 3 KR.</p><textarea id="list" rows="8" aria-label="Kaderliste"></textarea><button type="button" id="read">Übernehmen</button></details>
       <p id="msg" class="coach" role="status" hidden></p><div class="seg acts"><button type="button" id="ok" class="main big">Speichern</button>${reset ? '<button type="button" id="reset">Auf Original zurücksetzen</button>' : ''}</div></div></div>`;
-    bind($('form'), d, () => { dirty = true; });
+    bind($('form'), d, () => { dirty = true; }); bindPlace(d, () => { dirty = true; });
     $('form').addEventListener('input', e => { const { p, k } = e.target.dataset; if (k) { d.players[p][k] = e.target.value; dirty = true; } });
     $('read').onclick = () => { const r = parseList($('list').value, cleanClub(d, t, full).players); d.players = r.players.map((p, i) => (full ? p : { ...p, age: t.players[i].age })); dirty = r.count > 0; draw(); say(`${r.count} Spieler übernommen${r.extra ? `, ${r.extra} Zeilen passten auf keine freie Position` : ''}. Noch nicht gespeichert.`); };
     $('ok').onclick = () => { if (d.pic !== undefined) setPic(t.id, d.pic); delete d.pic; store(cleanClub(d, t, full)); back(); };
@@ -75,7 +84,7 @@ function clubForm({ app, t, full, title, sub, back, store, reset }) {
   draw(); toTop();
 }
 export function editOwn({ app, S, me, back }) {
-  clubForm({ app, t: me, full: false, title: 'Mein Verein', sub: 'Name, Wappen, Trikot und Spielernamen', back, store(x) { Object.assign(me, x); S.rev++; save.put(S); } });
+  clubForm({ app, t: me, full: false, title: 'Mein Verein', sub: 'Name, Wappen, Trikot, Standort und Spielernamen', back, store(x) { Object.assign(me, x); S.rev++; save.put(S); } });
 }
 export function editor({ app, raw, teams, refresh, back }) {
   let key = '1'; const LK = ['1', '2', '30', '31', '32', '33', '4'], lvl = () => +key[0], data = () => clubs.current || { v: 1, leagues: [1, 2, 3].map(l => leagueName({ level: l })), teams: {} };

@@ -1,5 +1,5 @@
 [
- {"id":"falkenried","name":"TSV Falkenried","short":"Falkenried","color":"#d3222a","ink":"#ffffff","hall":"Falkenhorst-Arena","cap":4200,"coach":"Dieter Lohmann","style":"Rekordmeister mit teurem Rückraum und kurzer Bank.","level":1,"crest":{"shape":"schild","pat":"uni","sym":"krone"},
+ {"id":"falkenried","name":"TSV Falkenried","short":"Falkenried","color":"#d3222a","ink":"#ffffff","hall":"Falkenhorst-Arena","cap":4200,"coach":"Dieter Lohmann","style":"Rekordmeister mit teurem Rückraum und kurzer Bank.","level":1,"crest":{"shape":"schild","pat":"uni","sym":"krone"},"geo":[52.29,11.1],
   "players":[
    {"id":"falkenried-0","name":"Rasmus","last":"Clasen","nr":21,"pos":"TW","age":22,"att":40,"def":40,"gk":78,"nerve":80,"stamina":70,"seven":85},
    {"id":"falkenried-1","name":"Felix","last":"Espeloh","nr":58,"pos":"LA","age":27,"att":75,"def":79,"gk":20,"nerve":80,"stamina":76},
@@ -18,7 +18,7 @@
    {"id":"falkenried-14","name":"Tim","last":"Freytag","nr":70,"pos":"RL","age":19,"att":54,"def":82,"gk":20,"nerve":61,"stamina":80},
    {"id":"falkenried-15","name":"Ole","last":"Wulfert","nr":67,"pos":"KR","age":20,"att":58,"def":75,"gk":20,"nerve":78,"stamina":84}
   ]},
- {"id":"nordhafen","name":"HSG Nordhafen","short":"Nordhafen","color":"#f4c81e","ink":"#14202b","hall":"Sporthalle am Kai","cap":3400,"coach":"Uwe Petersen","style":"Schnelle Außen, viele Tempogegenstöße.","level":1,"crest":{"shape":"kreis","pat":"quer","sym":"welle"},
+ {"id":"nordhafen","name":"HSG Nordhafen","short":"Nordhafen","color":"#f4c81e","ink":"#14202b","hall":"Sporthalle am Kai","cap":3400,"coach":"Uwe Petersen","style":"Schnelle Außen, viele Tempogegenstöße.","level":1,"crest":{"shape":"kreis","pat":"quer","sym":"welle"},"geo":[53.08,8.39],
   "players":[
    {"id":"nordhafen-0","name":"Jonas","last":"Fokken","nr":21,"pos":"TW","age":34,"att":40,"def":40,"gk":70,"nerve":85,"stamina":60,"seven":72},
    {"id":"nordhafen-1","name":"Malte","last":"Zumbrock","nr":69,"pos":"LA","age":22,"att":86,"def":81,"gk":20,"nerve":67,"stamina":73},
@@ -37,7 +37,7 @@
    {"id":"nordhafen-14","name":"Mats","last":"Feldhaus","nr":40,"pos":"RL","age":23,"att":49,"def":77,"gk":20,"nerve":64,"stamina":70},
    {"id":"nordhafen-15","name":"Aron","last":"Grothues","nr":18,"pos":"KR","age":33,"att":53,"def":75,"gk":20,"nerve":78,"stamina":67}
   ]},
- {"id":"eisenbrueck","name":"SG Eisenbrück","short":"Eisenbrück","color":"#1b1d22","ink":"#ffffff","hall":"Stahlhalle","cap":3100,"coach":"Bernd Krahl","style":"Raue Abwehr und ein wuchtiger Kreisläufer.","level":1,"crest":{"shape":"schild","pat":"diagonal","sym":""},
+ {"id":"eisenbrueck","name":"SG Eisenbrück","short":"Eisenbrück","color":"#1b1d22","ink":"#ffffff","hall":"Stahlhalle","cap":3100,"coach":"Bernd Krahl","style":"Raue Abwehr und ein wuchtiger Kreisläufer.","level":1,"crest":{"shape":"schild","pat":"diagonal","sym":""},"geo":[50.56,9.93],
   "players":[
    {"id":"eisenbrueck-0","name":"Emil","last":"Detering","nr":21,"pos":"TW","age":30,"att":40,"def":40,"gk":76,"nerve":67,"stamina":66,"seven":77},
    {"id":"eisenbrueck-1","name":"Pavel","last":"Bonhage","nr":30,"pos":"LA","age":25,"att":71,"def":65,"gk":20,"nerve":71,"stamina":75},
@@ -56,7 +56,7 @@
    {"id":"eisenbrueck-14","name":"Rasmus","last":"Hovestadt","nr":57,"pos":"RL","age":32,"att":53,"def":73,"gk":20,"nerve":75,"stamina":71},
    {"id":"eisenbrueck-15","name":"Jannik","last":"Novosel","nr":64,"pos":"KR","age":22,"att":63,"def":87,"gk":20,"nerve":65,"stamina":79}
   ]},
- {"id":"moosach","name":"TuS Obermoos","short":"Obermoos","color":"#1f8a4c","ink":"#ffffff","hall":"Moosgrund-Halle","cap":2600,"coach":"Sepp Rainer","style":"Eingespielter, ausgeglichener Kader.","level":1,"crest":{"shape":"schild","pat":"uni","sym":"baum"},
+ {"id":"moosach","name":"TuS Obermoos","short":"Obermoos","color":"#1f8a4c","ink":"#ffffff","hall":"Moosgrund-Halle","cap":2600,"coach":"Sepp Rainer","style":"Eingespielter, ausgeglichener Kader.","level":1,"crest":{"shape":"schild","pat":"uni","sym":"baum"},"geo":[48.47,12.67],
   "players":[
    {"id":"moosach-0","name":"Henrik","last":"Westrup","nr":1,"pos":"TW","age":23,"att":40,"def":40,"gk":72,"nerve":82,"stamina":68,"seven":69},
    {"id":"moosach-1","name":"Marko","last":"Steinkamp","nr":48,"pos":"LA","age":25,"att":64,"def":64,"gk":20,"nerve":58,"stamina":76},
@@ -75,7 +75,7 @@
    {"id":"moosach-14","name":"Pavel","last":"Leitgeb","nr":5,"pos":"RL","age":20,"att":55,"def":82,"gk":20,"nerve":45,"stamina":85},
    {"id":"moosach-15","name":"Mats","last":"Bergstad","nr":58,"pos":"KR","age":19,"att":49,"def":81,"gk":20,"nerve":51,"stamina":84}
   ]},
- {"id":"rabenfels","name":"HC Rabenfels","short":"Rabenfels","color":"#6a3aa8","ink":"#ffffff","hall":"Burghalle","cap":2400,"coach":"Marko Ilic","style":"Junge Mannschaft vor einem überragenden Torwart.","level":1,"crest":{"shape":"raute","pat":"uni","sym":""},
+ {"id":"rabenfels","name":"HC Rabenfels","short":"Rabenfels","color":"#6a3aa8","ink":"#ffffff","hall":"Burghalle","cap":2400,"coach":"Marko Ilic","style":"Junge Mannschaft vor einem überragenden Torwart.","level":1,"crest":{"shape":"raute","pat":"uni","sym":""},"geo":[52.68,10.17],
   "players":[
    {"id":"rabenfels-0","name":"Jonas","last":"Hinrichsen","nr":21,"pos":"TW","age":25,"att":40,"def":40,"gk":77,"nerve":96,"stamina":75,"seven":80},
    {"id":"rabenfels-1","name":"Henrik","last":"Rautenberg","nr":62,"pos":"LA","age":32,"att":75,"def":76,"gk":20,"nerve":86,"stamina":61},
@@ -94,7 +94,7 @@
    {"id":"rabenfels-14","name":"Bjarne","last":"Overbeck","nr":8,"pos":"RL","age":19,"att":52,"def":82,"gk":20,"nerve":58,"stamina":80},
    {"id":"rabenfels-15","name":"Nils","last":"Bassermann","nr":13,"pos":"KR","age":33,"att":50,"def":70,"gk":20,"nerve":87,"stamina":72}
   ]},
- {"id":"seelbach","name":"VfL Seelbach","short":"Seelbach","color":"#ffffff","ink":"#10202e","hall":"Dreifachhalle Süd","cap":2100,"coach":"Jens Wittkamp","style":"Aufsteiger, der über Kampf und Kondition kommt.","level":1,"crest":{"shape":"schild","pat":"streifen","sym":""},
+ {"id":"seelbach","name":"VfL Seelbach","short":"Seelbach","color":"#ffffff","ink":"#10202e","hall":"Dreifachhalle Süd","cap":2100,"coach":"Jens Wittkamp","style":"Aufsteiger, der über Kampf und Kondition kommt.","level":1,"crest":{"shape":"schild","pat":"streifen","sym":""},"geo":[53.55,8.53],
   "players":[
    {"id":"seelbach-0","name":"Malte","last":"Tönnies","nr":12,"pos":"TW","age":31,"att":40,"def":40,"gk":67,"nerve":79,"stamina":80,"seven":85},
    {"id":"seelbach-1","name":"Viktor","last":"Vahlkamp","nr":58,"pos":"LA","age":30,"att":63,"def":69,"gk":20,"nerve":91,"stamina":76},
@@ -113,7 +113,7 @@
    {"id":"seelbach-14","name":"Viktor","last":"Zellhuber","nr":45,"pos":"RL","age":34,"att":52,"def":74,"gk":20,"nerve":76,"stamina":72},
    {"id":"seelbach-15","name":"Moritz","last":"Osterwald","nr":23,"pos":"KR","age":24,"att":55,"def":79,"gk":20,"nerve":59,"stamina":87}
   ]},
- {"id":"auental","name":"SG Auental","short":"Auental","color":"#e8772e","ink":"#14202b","hall":"Auenlandhalle","cap":2900,"coach":"Ralf Dornbusch","style":"Spielstarke Mitte, aber anfällig, wenn es körperlich wird.","level":1,"crest":{"shape":"banner","pat":"halb","sym":""},
+ {"id":"auental","name":"SG Auental","short":"Auental","color":"#e8772e","ink":"#14202b","hall":"Auenlandhalle","cap":2900,"coach":"Ralf Dornbusch","style":"Spielstarke Mitte, aber anfällig, wenn es körperlich wird.","level":1,"crest":{"shape":"banner","pat":"halb","sym":""},"geo":[49.3,6.69],
   "players":[
    {"id":"auental-0","name":"Finn","last":"Niemeyer","nr":1,"pos":"TW","age":31,"att":40,"def":40,"gk":71,"nerve":69,"stamina":78,"seven":72},
    {"id":"auental-1","name":"Marvin","last":"Abendroth","nr":66,"pos":"LA","age":32,"att":66,"def":74,"gk":20,"nerve":75,"stamina":72},
@@ -132,7 +132,7 @@
    {"id":"auental-14","name":"Lasse","last":"Nordmeyer","nr":39,"pos":"RL","age":20,"att":56,"def":75,"gk":20,"nerve":58,"stamina":87},
    {"id":"auental-15","name":"Janko","last":"Ohlendorf","nr":20,"pos":"KR","age":18,"att":54,"def":81,"gk":20,"nerve":52,"stamina":71}
   ]},
- {"id":"kronwerder","name":"HSV Kronwerder","short":"Kronwerder","color":"#2aa7b8","ink":"#10202e","hall":"Kronwerder Arena","cap":3000,"coach":"Thomas Reuter","style":"Traditionsverein mit erfahrener Mannschaft und teurem Umfeld.","level":1,"crest":{"shape":"kreis","pat":"uni","sym":"krone"},
+ {"id":"kronwerder","name":"HSV Kronwerder","short":"Kronwerder","color":"#2aa7b8","ink":"#10202e","hall":"Kronwerder Arena","cap":3000,"coach":"Thomas Reuter","style":"Traditionsverein mit erfahrener Mannschaft und teurem Umfeld.","level":1,"crest":{"shape":"kreis","pat":"uni","sym":"krone"},"geo":[50.16,11.48],
   "players":[
    {"id":"kronwerder-0","name":"Nils","last":"Plagemann","nr":21,"pos":"TW","age":24,"att":40,"def":40,"gk":76,"nerve":46,"stamina":68,"seven":63},
    {"id":"kronwerder-1","name":"Miguel","last":"Quandt","nr":38,"pos":"LA","age":25,"att":73,"def":73,"gk":20,"nerve":71,"stamina":76},
@@ -151,7 +151,7 @@
    {"id":"kronwerder-14","name":"Miguel","last":"Finkbein","nr":58,"pos":"RL","age":20,"att":56,"def":82,"gk":20,"nerve":66,"stamina":75},
    {"id":"kronwerder-15","name":"Luka","last":"Gosewisch","nr":19,"pos":"KR","age":30,"att":61,"def":84,"gk":20,"nerve":96,"stamina":75}
   ]},
- {"id":"lindhorst","name":"TV Lindenhorst","short":"Lindenhorst","color":"#8c1d4b","ink":"#ffffff","hall":"Lindenhalle","cap":1900,"coach":"Peter Oswald","style":"Kleiner Etat, große Talente.","level":1,"crest":{"shape":"schild","pat":"halb","sym":""},
+ {"id":"lindhorst","name":"TV Lindenhorst","short":"Lindenhorst","color":"#8c1d4b","ink":"#ffffff","hall":"Lindenhalle","cap":1900,"coach":"Peter Oswald","style":"Kleiner Etat, große Talente.","level":1,"crest":{"shape":"schild","pat":"halb","sym":""},"geo":[51.8,13.11],
   "players":[
    {"id":"lindhorst-0","name":"Aron","last":"Harries","nr":21,"pos":"TW","age":20,"att":40,"def":40,"gk":67,"nerve":62,"stamina":87,"seven":67},
    {"id":"lindhorst-1","name":"Lukas","last":"Illing","nr":24,"pos":"LA","age":19,"att":73,"def":68,"gk":20,"nerve":38,"stamina":81},
@@ -170,7 +170,7 @@
    {"id":"lindhorst-14","name":"Rasmus","last":"Wesseling","nr":72,"pos":"RL","age":28,"att":48,"def":74,"gk":20,"nerve":77,"stamina":61},
    {"id":"lindhorst-15","name":"Marko","last":"Zurheide","nr":2,"pos":"KR","age":18,"att":58,"def":76,"gk":20,"nerve":56,"stamina":84}
   ]},
- {"id":"sturmsiel","name":"MTV Sturmsiel","short":"Sturmsiel","color":"#9aa5ad","ink":"#10202e","hall":"Deichhalle","cap":1800,"coach":"Hauke Brodersen","style":"Kleine Halle, kleiner Etat, starker Torwart.","level":1,"crest":{"shape":"kreis","pat":"uni","sym":"blitz"},
+ {"id":"sturmsiel","name":"MTV Sturmsiel","short":"Sturmsiel","color":"#9aa5ad","ink":"#10202e","hall":"Deichhalle","cap":1800,"coach":"Hauke Brodersen","style":"Kleine Halle, kleiner Etat, starker Torwart.","level":1,"crest":{"shape":"kreis","pat":"uni","sym":"blitz"},"geo":[52.31,9.18],
   "players":[
    {"id":"sturmsiel-0","name":"Jonas","last":"Akkermann","nr":16,"pos":"TW","age":29,"att":40,"def":40,"gk":72,"nerve":73,"stamina":78,"seven":62},
    {"id":"sturmsiel-1","name":"Till","last":"Bredow","nr":13,"pos":"LA","age":25,"att":66,"def":65,"gk":20,"nerve":62,"stamina":86},
@@ -189,7 +189,7 @@
    {"id":"sturmsiel-14","name":"Till","last":"Ortwein","nr":17,"pos":"RL","age":25,"att":49,"def":67,"gk":20,"nerve":68,"stamina":77},
    {"id":"sturmsiel-15","name":"Erik","last":"Pankow","nr":24,"pos":"KR","age":26,"att":46,"def":70,"gk":20,"nerve":77,"stamina":84}
   ]},
- {"id":"hohenried","name":"TSG Hohenried","short":"Hohenried","color":"#0b4f8a","ink":"#ffffff","hall":"Sparkassenhalle Hohenried","cap":2000,"coach":"Karsten Weber","style":"Will nach dem Abstieg sofort zurück.","level":2,"crest":{"shape":"kreis","pat":"uni","sym":"stern"},
+ {"id":"hohenried","name":"TSG Hohenried","short":"Hohenried","color":"#0b4f8a","ink":"#ffffff","hall":"Sparkassenhalle Hohenried","cap":2000,"coach":"Karsten Weber","style":"Will nach dem Abstieg sofort zurück.","level":2,"crest":{"shape":"kreis","pat":"uni","sym":"stern"},"geo":[50.92,12.86],
   "players":[
    {"id":"hohenried-0","name":"Aron","last":"Schönfeld","nr":16,"pos":"TW","age":22,"att":40,"def":40,"gk":71,"nerve":75,"stamina":77,"seven":66},
    {"id":"hohenried-1","name":"Mats","last":"Wolfsbach","nr":71,"pos":"LA","age":34,"att":66,"def":70,"gk":20,"nerve":93,"stamina":64},
@@ -208,7 +208,7 @@
    {"id":"hohenried-14","name":"Kai","last":"Rehbach","nr":34,"pos":"RL","age":26,"att":54,"def":80,"gk":20,"nerve":77,"stamina":72},
    {"id":"hohenried-15","name":"Rasmus","last":"Birkenmann","nr":36,"pos":"KR","age":31,"att":52,"def":78,"gk":20,"nerve":82,"stamina":64}
   ]},
- {"id":"wallstedt","name":"HC Wallstedt","short":"Wallstedt","color":"#c4161c","ink":"#ffd84d","hall":"Wallhalle","cap":1900,"coach":"Goran Matic","style":"Lebt von einem wurfstarken Rückraum.","level":2,"crest":{"shape":"schild","pat":"quer","sym":""},
+ {"id":"wallstedt","name":"HC Wallstedt","short":"Wallstedt","color":"#c4161c","ink":"#ffd84d","hall":"Wallhalle","cap":1900,"coach":"Goran Matic","style":"Lebt von einem wurfstarken Rückraum.","level":2,"crest":{"shape":"schild","pat":"quer","sym":""},"geo":[51.55,9.86],
   "players":[
    {"id":"wallstedt-0","name":"Felix","last":"Ulmenhof","nr":12,"pos":"TW","age":30,"att":40,"def":40,"gk":70,"nerve":73,"stamina":71,"seven":66},
    {"id":"wallstedt-1","name":"Jannik","last":"Buchenauer","nr":10,"pos":"LA","age":34,"att":65,"def":65,"gk":20,"nerve":91,"stamina":56},
@@ -227,7 +227,7 @@
    {"id":"wallstedt-14","name":"Till","last":"Hohensiek","nr":62,"pos":"RL","age":26,"att":57,"def":78,"gk":20,"nerve":70,"stamina":69},
    {"id":"wallstedt-15","name":"Tim","last":"Heidenauer","nr":54,"pos":"KR","age":30,"att":54,"def":71,"gk":20,"nerve":84,"stamina":69}
   ]},
- {"id":"gruenhagen","name":"SV Grünhagen","short":"Grünhagen","color":"#2f7d32","ink":"#ffe27a","hall":"Halle am Forst","cap":1500,"coach":"Achim Rolfes","style":"Defensivstark und schwer auszurechnen.","level":2,"crest":{"shape":"schild","pat":"uni","sym":"baum"},
+ {"id":"gruenhagen","name":"SV Grünhagen","short":"Grünhagen","color":"#2f7d32","ink":"#ffe27a","hall":"Halle am Forst","cap":1500,"coach":"Achim Rolfes","style":"Defensivstark und schwer auszurechnen.","level":2,"crest":{"shape":"schild","pat":"uni","sym":"baum"},"geo":[50.98,9.08],
   "players":[
    {"id":"gruenhagen-0","name":"Till","last":"Hohenbach","nr":21,"pos":"TW","age":30,"att":40,"def":40,"gk":68,"nerve":85,"stamina":68,"seven":54},
    {"id":"gruenhagen-1","name":"Emil","last":"Altenhof","nr":16,"pos":"LA","age":29,"att":69,"def":66,"gk":20,"nerve":76,"stamina":70},
@@ -246,7 +246,7 @@
    {"id":"gruenhagen-14","name":"Tomasz","last":"Hohenbrink","nr":36,"pos":"RL","age":28,"att":45,"def":82,"gk":20,"nerve":70,"stamina":68},
    {"id":"gruenhagen-15","name":"Viktor","last":"Mühlenkamp","nr":10,"pos":"KR","age":26,"att":51,"def":73,"gk":20,"nerve":84,"stamina":67}
   ]},
- {"id":"elmental","name":"HSG Elmental","short":"Elmental","color":"#7a1f3d","ink":"#f2d7c0","hall":"Elmtalhalle","cap":1700,"coach":"Stefan Kroos","style":"Spielgemeinschaft aus drei Dörfern mit lauten Fans.","level":2,"crest":{"shape":"raute","pat":"halb","sym":""},
+ {"id":"elmental","name":"HSG Elmental","short":"Elmental","color":"#7a1f3d","ink":"#f2d7c0","hall":"Elmtalhalle","cap":1700,"coach":"Stefan Kroos","style":"Spielgemeinschaft aus drei Dörfern mit lauten Fans.","level":2,"crest":{"shape":"raute","pat":"halb","sym":""},"geo":[50.4,12.5],
   "players":[
    {"id":"elmental-0","name":"Kai","last":"Buchenbach","nr":1,"pos":"TW","age":27,"att":40,"def":40,"gk":66,"nerve":96,"stamina":72,"seven":47},
    {"id":"elmental-1","name":"Hannes","last":"Steinberg","nr":2,"pos":"LA","age":34,"att":72,"def":69,"gk":20,"nerve":83,"stamina":74},
@@ -265,7 +265,7 @@
    {"id":"elmental-14","name":"Lasse","last":"Grünenhorst","nr":48,"pos":"RL","age":26,"att":51,"def":72,"gk":20,"nerve":86,"stamina":77},
    {"id":"elmental-15","name":"Pavel","last":"Erlenbach","nr":29,"pos":"KR","age":20,"att":43,"def":71,"gk":20,"nerve":57,"stamina":71}
   ]},
- {"id":"brackwerth","name":"TV Brackwerth","short":"Brackwerth","color":"#12343b","ink":"#7fe0d0","hall":"Hafenhalle","cap":1400,"coach":"Ole Brandt","style":"Viel Tempo, viele Fehler.","level":2,"crest":{"shape":"kreis","pat":"quer","sym":"welle"},
+ {"id":"brackwerth","name":"TV Brackwerth","short":"Brackwerth","color":"#12343b","ink":"#7fe0d0","hall":"Hafenhalle","cap":1400,"coach":"Ole Brandt","style":"Viel Tempo, viele Fehler.","level":2,"crest":{"shape":"kreis","pat":"quer","sym":"welle"},"geo":[52.89,11.11],
   "players":[
    {"id":"brackwerth-0","name":"Rasmus","last":"Rautensiek","nr":16,"pos":"TW","age":26,"att":40,"def":40,"gk":65,"nerve":77,"stamina":87,"seven":52},
    {"id":"brackwerth-1","name":"Emil","last":"Ulmenauer","nr":43,"pos":"LA","age":33,"att":69,"def":78,"gk":20,"nerve":82,"stamina":59},
@@ -284,7 +284,7 @@
    {"id":"brackwerth-14","name":"Marko","last":"Wiesensiek","nr":30,"pos":"RL","age":29,"att":47,"def":66,"gk":20,"nerve":78,"stamina":72},
    {"id":"brackwerth-15","name":"Pavel","last":"Rautenfeld","nr":75,"pos":"KR","age":19,"att":45,"def":59,"gk":20,"nerve":61,"stamina":74}
   ]},
- {"id":"schwarzach","name":"SC Schwarzenau","short":"Schwarzenau","color":"#222222","ink":"#ff9f1c","hall":"Glück-Auf-Halle","cap":1600,"coach":"Heinz Kubicki","style":"Alte Bergbaustadt, harte Gangart.","level":2,"crest":{"shape":"schild","pat":"diagonal","sym":"blitz"},
+ {"id":"schwarzach","name":"SC Schwarzenau","short":"Schwarzenau","color":"#222222","ink":"#ff9f1c","hall":"Glück-Auf-Halle","cap":1600,"coach":"Heinz Kubicki","style":"Alte Bergbaustadt, harte Gangart.","level":2,"crest":{"shape":"schild","pat":"diagonal","sym":"blitz"},"geo":[51.26,10.08],
   "players":[
    {"id":"schwarzach-0","name":"Felix","last":"Riedhorst","nr":12,"pos":"TW","age":28,"att":40,"def":40,"gk":59,"nerve":68,"stamina":79,"seven":61},
    {"id":"schwarzach-1","name":"Marvin","last":"Waldkamp","nr":27,"pos":"LA","age":33,"att":65,"def":63,"gk":20,"nerve":90,"stamina":69},
@@ -303,7 +303,7 @@
    {"id":"schwarzach-14","name":"Jonas","last":"Mühlensiek","nr":57,"pos":"RL","age":31,"att":43,"def":58,"gk":20,"nerve":75,"stamina":76},
    {"id":"schwarzach-15","name":"Marko","last":"Hohenfeld","nr":7,"pos":"KR","age":32,"att":51,"def":76,"gk":20,"nerve":76,"stamina":67}
   ]},
- {"id":"rosenfeld","name":"MTV Rosenfelde","short":"Rosenfelde","color":"#d94f8a","ink":"#ffffff","hall":"Rosenhalle","cap":1300,"coach":"Anja Terhorst","style":"Junge Mannschaft mit mutiger Trainerin.","level":2,"crest":{"shape":"kreis","pat":"uni","sym":""},
+ {"id":"rosenfeld","name":"MTV Rosenfelde","short":"Rosenfelde","color":"#d94f8a","ink":"#ffffff","hall":"Rosenhalle","cap":1300,"coach":"Anja Terhorst","style":"Junge Mannschaft mit mutiger Trainerin.","level":2,"crest":{"shape":"kreis","pat":"uni","sym":""},"geo":[50.74,10.84],
   "players":[
    {"id":"rosenfeld-0","name":"Hannes","last":"Riedkamp","nr":21,"pos":"TW","age":22,"att":40,"def":40,"gk":61,"nerve":74,"stamina":69,"seven":52},
    {"id":"rosenfeld-1","name":"Philipp","last":"Altenkamp","nr":31,"pos":"LA","age":18,"att":61,"def":65,"gk":20,"nerve":47,"stamina":81},
@@ -322,7 +322,7 @@
    {"id":"rosenfeld-14","name":"Nils","last":"Birkenbrink","nr":34,"pos":"RL","age":20,"att":47,"def":75,"gk":20,"nerve":70,"stamina":82},
    {"id":"rosenfeld-15","name":"Jonas","last":"Schönbrink","nr":7,"pos":"KR","age":24,"att":47,"def":68,"gk":20,"nerve":77,"stamina":79}
   ]},
- {"id":"kaltenburg","name":"TuS Kaltenburg","short":"Kaltenburg","color":"#5b6b7a","ink":"#ffffff","hall":"Burgberghalle","cap":1200,"coach":"Volker Henke","style":"Erfahrene Truppe, der am Ende die Luft ausgeht.","level":2,"crest":{"shape":"banner","pat":"uni","sym":"krone"},
+ {"id":"kaltenburg","name":"TuS Kaltenburg","short":"Kaltenburg","color":"#5b6b7a","ink":"#ffffff","hall":"Burgberghalle","cap":1200,"coach":"Volker Henke","style":"Erfahrene Truppe, der am Ende die Luft ausgeht.","level":2,"crest":{"shape":"banner","pat":"uni","sym":"krone"},"geo":[48.08,10.1],
   "players":[
    {"id":"kaltenburg-0","name":"Kai","last":"Buchensiek","nr":16,"pos":"TW","age":29,"att":40,"def":40,"gk":70,"nerve":63,"stamina":78,"seven":65},
    {"id":"kaltenburg-1","name":"Bjarne","last":"Birkenhorst","nr":33,"pos":"LA","age":33,"att":65,"def":58,"gk":20,"nerve":96,"stamina":76},
@@ -341,7 +341,7 @@
    {"id":"kaltenburg-14","name":"Marko","last":"Ulmenmann","nr":24,"pos":"RL","age":21,"att":41,"def":62,"gk":20,"nerve":79,"stamina":79},
    {"id":"kaltenburg-15","name":"Marvin","last":"Buchenberg","nr":15,"pos":"KR","age":19,"att":40,"def":68,"gk":20,"nerve":71,"stamina":86}
   ]},
- {"id":"osterwick","name":"HSV Osterwick","short":"Osterwick","color":"#1f6fd1","ink":"#ffe14d","hall":"Deichgrafen-Halle","cap":1100,"coach":"Jan Folkerts","style":"Aufsteiger mit starkem Zusammenhalt.","level":2,"crest":{"shape":"schild","pat":"streifen","sym":""},
+ {"id":"osterwick","name":"HSV Osterwick","short":"Osterwick","color":"#1f6fd1","ink":"#ffe14d","hall":"Deichgrafen-Halle","cap":1100,"coach":"Jan Folkerts","style":"Aufsteiger mit starkem Zusammenhalt.","level":2,"crest":{"shape":"schild","pat":"streifen","sym":""},"geo":[52.6,12.47],
   "players":[
    {"id":"osterwick-0","name":"Till","last":"Rosenhof","nr":16,"pos":"TW","age":29,"att":40,"def":40,"gk":60,"nerve":74,"stamina":61,"seven":53},
    {"id":"osterwick-1","name":"Moritz","last":"Steinhof","nr":77,"pos":"LA","age":23,"att":63,"def":64,"gk":20,"nerve":62,"stamina":73},
@@ -360,7 +360,7 @@
    {"id":"osterwick-14","name":"Marvin","last":"Hohenmann","nr":68,"pos":"RL","age":27,"att":41,"def":62,"gk":20,"nerve":64,"stamina":76},
    {"id":"osterwick-15","name":"Finn","last":"Wiesenfeld","nr":34,"pos":"KR","age":20,"att":45,"def":73,"gk":20,"nerve":66,"stamina":75}
   ]},
- {"id":"lautertal","name":"SG Lautergrund","short":"Lautergrund","color":"#3f8f8b","ink":"#fff3d6","hall":"Lauterhalle","cap":1000,"coach":"Mirko Sauer","style":"Kleinster Etat der Liga.","level":2,"crest":{"shape":"raute","pat":"uni","sym":""},
+ {"id":"lautertal","name":"SG Lautergrund","short":"Lautergrund","color":"#3f8f8b","ink":"#fff3d6","hall":"Lauterhalle","cap":1000,"coach":"Mirko Sauer","style":"Kleinster Etat der Liga.","level":2,"crest":{"shape":"raute","pat":"uni","sym":""},"geo":[53.15,7.76],
   "players":[
    {"id":"lautertal-0","name":"Henrik","last":"Elsterbrink","nr":12,"pos":"TW","age":22,"att":40,"def":40,"gk":59,"nerve":60,"stamina":78,"seven":60},
    {"id":"lautertal-1","name":"Moritz","last":"Grünenhof","nr":30,"pos":"LA","age":27,"att":59,"def":59,"gk":20,"nerve":70,"stamina":64},
@@ -379,7 +379,7 @@
    {"id":"lautertal-14","name":"Pavel","last":"Weidenmann","nr":4,"pos":"RL","age":34,"att":45,"def":66,"gk":20,"nerve":96,"stamina":67},
    {"id":"lautertal-15","name":"Pavel","last":"Niederhorst","nr":32,"pos":"KR","age":32,"att":50,"def":69,"gk":20,"nerve":85,"stamina":76}
   ]},
- {"id":"birkenau","name":"TV Birkenaue","short":"Birkenaue","color":"#4b7f1e","ink":"#ffffff","hall":"Birkenhalle","cap":1100,"coach":"Rolf Dietz","style":"Aufstiegsfavorit mit Ambitionen.","level":3,"crest":{"shape":"schild","pat":"halb","sym":"baum"},"st":0,
+ {"id":"birkenau","name":"TV Birkenaue","short":"Birkenaue","color":"#4b7f1e","ink":"#ffffff","hall":"Birkenhalle","cap":1100,"coach":"Rolf Dietz","style":"Aufstiegsfavorit mit Ambitionen.","level":3,"crest":{"shape":"schild","pat":"halb","sym":"baum"},"st":0,"geo":[54.2,12.51],
   "players":[
    {"id":"birkenau-0","name":"Felix","last":"Kirchhof","nr":16,"pos":"TW","age":22,"att":40,"def":40,"gk":67,"nerve":71,"stamina":88,"seven":66},
    {"id":"birkenau-1","name":"Marvin","last":"Eichenhof","nr":53,"pos":"LA","age":27,"att":64,"def":61,"gk":20,"nerve":83,"stamina":73},
@@ -398,7 +398,7 @@
    {"id":"birkenau-14","name":"Philipp","last":"Steinmann","nr":66,"pos":"RL","age":19,"att":46,"def":71,"gk":20,"nerve":69,"stamina":81},
    {"id":"birkenau-15","name":"Kai","last":"Weidenauer","nr":4,"pos":"KR","age":24,"att":44,"def":65,"gk":20,"nerve":66,"stamina":69}
   ]},
- {"id":"steinbruch","name":"SV Steinbrück","short":"Steinbrück","color":"#8a5a2b","ink":"#ffffff","hall":"Sporthalle am Steinbruch","cap":900,"coach":"Ingo Malz","style":"Körperlich stark, spielerisch begrenzt.","level":3,"crest":{"shape":"schild","pat":"quer","sym":""},"st":2,
+ {"id":"steinbruch","name":"SV Steinbrück","short":"Steinbrück","color":"#8a5a2b","ink":"#ffffff","hall":"Sporthalle am Steinbruch","cap":900,"coach":"Ingo Malz","style":"Körperlich stark, spielerisch begrenzt.","level":3,"crest":{"shape":"schild","pat":"quer","sym":""},"st":2,"geo":[51.5,6.25],
   "players":[
    {"id":"steinbruch-0","name":"Ole","last":"Kirchkamp","nr":16,"pos":"TW","age":30,"att":40,"def":40,"gk":61,"nerve":90,"stamina":70,"seven":53},
    {"id":"steinbruch-1","name":"Sören","last":"Winterhof","nr":36,"pos":"LA","age":31,"att":61,"def":63,"gk":20,"nerve":78,"stamina":76},
@@ -417,7 +417,7 @@
    {"id":"steinbruch-14","name":"Pavel","last":"Erlensiek","nr":35,"pos":"RL","age":30,"att":38,"def":61,"gk":20,"nerve":74,"stamina":70},
    {"id":"steinbruch-15","name":"Jonas","last":"Steinerberg","nr":24,"pos":"KR","age":26,"att":53,"def":82,"gk":20,"nerve":66,"stamina":77}
   ]},
- {"id":"heidmoor","name":"HSG Heidmoor","short":"Heidmoor","color":"#6b4c9a","ink":"#f7e27a","hall":"Heidehalle","cap":800,"coach":"Birgit Ahlers","style":"Gut ausgebildete Talente aus der Region.","level":3,"crest":{"shape":"kreis","pat":"halb","sym":""},"st":0,
+ {"id":"heidmoor","name":"HSG Heidmoor","short":"Heidmoor","color":"#6b4c9a","ink":"#f7e27a","hall":"Heidehalle","cap":800,"coach":"Birgit Ahlers","style":"Gut ausgebildete Talente aus der Region.","level":3,"crest":{"shape":"kreis","pat":"halb","sym":""},"st":0,"geo":[52.9,13.86],
   "players":[
    {"id":"heidmoor-0","name":"Lukas","last":"Wolfshorst","nr":1,"pos":"TW","age":32,"att":40,"def":40,"gk":59,"nerve":77,"stamina":58,"seven":52},
    {"id":"heidmoor-1","name":"Jonas","last":"Falkenkamp","nr":9,"pos":"LA","age":19,"att":66,"def":69,"gk":20,"nerve":54,"stamina":74},
@@ -436,7 +436,7 @@
    {"id":"heidmoor-14","name":"Janko","last":"Mühlenhorst","nr":67,"pos":"RL","age":19,"att":43,"def":66,"gk":20,"nerve":67,"stamina":67},
    {"id":"heidmoor-15","name":"Till","last":"Altenhorst","nr":62,"pos":"KR","age":20,"att":47,"def":70,"gk":20,"nerve":64,"stamina":83}
   ]},
- {"id":"neustadt","name":"TSV Neuenrade-Süd","short":"Neuenrade","color":"#e23b2e","ink":"#ffffff","hall":"Schulzentrum Süd","cap":850,"coach":"Dirk Pohl","style":"Stadtteilverein mit eigenem Fanblock.","level":3,"crest":{"shape":"banner","pat":"streifen","sym":""},"st":1,
+ {"id":"neustadt","name":"TSV Neuenrade-Süd","short":"Neuenrade","color":"#e23b2e","ink":"#ffffff","hall":"Schulzentrum Süd","cap":850,"coach":"Dirk Pohl","style":"Stadtteilverein mit eigenem Fanblock.","level":3,"crest":{"shape":"banner","pat":"streifen","sym":""},"st":1,"geo":[51.61,7.78],
   "players":[
    {"id":"neustadt-0","name":"Marko","last":"Steinkamp","nr":21,"pos":"TW","age":24,"att":40,"def":40,"gk":59,"nerve":61,"stamina":66,"seven":66},
    {"id":"neustadt-1","name":"Pavel","last":"Ulmenkamp","nr":4,"pos":"LA","age":23,"att":57,"def":56,"gk":20,"nerve":74,"stamina":70},
@@ -455,7 +455,7 @@
    {"id":"neustadt-14","name":"Tomasz","last":"Niederbrink","nr":54,"pos":"RL","age":34,"att":50,"def":70,"gk":20,"nerve":88,"stamina":58},
    {"id":"neustadt-15","name":"Hannes","last":"Winterberg","nr":45,"pos":"KR","age":22,"att":43,"def":72,"gk":20,"nerve":75,"stamina":75}
   ]},
- {"id":"lohfelden","name":"SG Lohfelde","short":"Lohfelde","color":"#0f7a8a","ink":"#ffffff","hall":"Lohwaldhalle","cap":750,"coach":"Peter Kunz","style":"Seit zwanzig Jahren im Mittelfeld.","level":3,"crest":{"shape":"schild","pat":"uni","sym":"ball"},"st":3,
+ {"id":"lohfelden","name":"SG Lohfelde","short":"Lohfelde","color":"#0f7a8a","ink":"#ffffff","hall":"Lohwaldhalle","cap":750,"coach":"Peter Kunz","style":"Seit zwanzig Jahren im Mittelfeld.","level":3,"crest":{"shape":"schild","pat":"uni","sym":"ball"},"st":3,"geo":[48.48,8.16],
   "players":[
    {"id":"lohfelden-0","name":"Sören","last":"Weidenfeld","nr":21,"pos":"TW","age":27,"att":40,"def":40,"gk":58,"nerve":72,"stamina":70,"seven":60},
    {"id":"lohfelden-1","name":"Sören","last":"Falkenberg","nr":45,"pos":"LA","age":32,"att":58,"def":62,"gk":20,"nerve":73,"stamina":67},
@@ -474,7 +474,7 @@
    {"id":"lohfelden-14","name":"Finn","last":"Rautenkamp","nr":13,"pos":"RL","age":23,"att":38,"def":62,"gk":20,"nerve":70,"stamina":87},
    {"id":"lohfelden-15","name":"Rasmus","last":"Dornmann","nr":10,"pos":"KR","age":24,"att":38,"def":68,"gk":20,"nerve":79,"stamina":73}
   ]},
- {"id":"moorbek","name":"MTV Moorbeck","short":"Moorbeck","color":"#2b2b6b","ink":"#ff8f8f","hall":"Moorbeckhalle","cap":600,"coach":"Sven Tiedje","style":"Unangenehm in der eigenen, engen Halle.","level":3,"crest":{"shape":"raute","pat":"quer","sym":""},"st":2,
+ {"id":"moorbek","name":"MTV Moorbeck","short":"Moorbeck","color":"#2b2b6b","ink":"#ff8f8f","hall":"Moorbeckhalle","cap":600,"coach":"Sven Tiedje","style":"Unangenehm in der eigenen, engen Halle.","level":3,"crest":{"shape":"raute","pat":"quer","sym":""},"st":2,"geo":[50.18,6.19],
   "players":[
    {"id":"moorbek-0","name":"Aron","last":"Waldhorst","nr":16,"pos":"TW","age":28,"att":40,"def":40,"gk":62,"nerve":71,"stamina":79,"seven":67},
    {"id":"moorbek-1","name":"Jonas","last":"Kronhorst","nr":41,"pos":"LA","age":30,"att":62,"def":55,"gk":20,"nerve":83,"stamina":68},
@@ -493,7 +493,7 @@
    {"id":"moorbek-14","name":"Viktor","last":"Winterbrink","nr":21,"pos":"RL","age":21,"att":45,"def":65,"gk":20,"nerve":71,"stamina":80},
    {"id":"moorbek-15","name":"Janko","last":"Lauterhof","nr":27,"pos":"KR","age":32,"att":41,"def":62,"gk":20,"nerve":74,"stamina":62}
   ]},
- {"id":"talheim","name":"TuS Thalheide","short":"Thalheide","color":"#ffcf33","ink":"#1c2b4a","hall":"Talhalle","cap":700,"coach":"Markus Egger","style":"Trifft viel und kassiert viel.","level":3,"crest":{"shape":"kreis","pat":"streifen","sym":""},"st":1,
+ {"id":"talheim","name":"TuS Thalheide","short":"Thalheide","color":"#ffcf33","ink":"#1c2b4a","hall":"Talhalle","cap":700,"coach":"Markus Egger","style":"Trifft viel und kassiert viel.","level":3,"crest":{"shape":"kreis","pat":"streifen","sym":""},"st":1,"geo":[53.24,9.01],
   "players":[
    {"id":"talheim-0","name":"Viktor","last":"Dornhorst","nr":1,"pos":"TW","age":25,"att":40,"def":40,"gk":50,"nerve":62,"stamina":75,"seven":46},
    {"id":"talheim-1","name":"Nils","last":"Oberhorst","nr":47,"pos":"LA","age":22,"att":57,"def":68,"gk":20,"nerve":42,"stamina":87},
@@ -512,7 +512,7 @@
    {"id":"talheim-14","name":"Malte","last":"Mühlenmann","nr":67,"pos":"RL","age":24,"att":39,"def":61,"gk":20,"nerve":55,"stamina":77},
    {"id":"talheim-15","name":"Lukas","last":"Steinsiek","nr":68,"pos":"KR","age":26,"att":38,"def":62,"gk":20,"nerve":71,"stamina":69}
   ]},
- {"id":"fuchsberg","name":"HC Fuchsberg","short":"Fuchsberg","color":"#c65a11","ink":"#ffffff","hall":"Fuchsbau","cap":650,"coach":"Lutz Hagemann","style":"Gerissen in der Schlussphase.","level":3,"crest":{"shape":"schild","pat":"diagonal","sym":""},"st":2,
+ {"id":"fuchsberg","name":"HC Fuchsberg","short":"Fuchsberg","color":"#c65a11","ink":"#ffffff","hall":"Fuchsbau","cap":650,"coach":"Lutz Hagemann","style":"Gerissen in der Schlussphase.","level":3,"crest":{"shape":"schild","pat":"diagonal","sym":""},"st":2,"geo":[49.61,8.12],
   "players":[
    {"id":"fuchsberg-0","name":"Viktor","last":"Buchenkamp","nr":12,"pos":"TW","age":26,"att":40,"def":40,"gk":57,"nerve":50,"stamina":75,"seven":67},
    {"id":"fuchsberg-1","name":"Pavel","last":"Falkenhorst","nr":25,"pos":"LA","age":22,"att":51,"def":51,"gk":20,"nerve":60,"stamina":74},
@@ -531,7 +531,7 @@
    {"id":"fuchsberg-14","name":"Sören","last":"Mühlenfeld","nr":5,"pos":"RL","age":31,"att":44,"def":63,"gk":20,"nerve":73,"stamina":72},
    {"id":"fuchsberg-15","name":"Kai","last":"Waldmann","nr":42,"pos":"KR","age":33,"att":43,"def":79,"gk":20,"nerve":75,"stamina":68}
   ]},
- {"id":"wiesental","name":"SpVgg Wiesenthal","short":"Wiesenthal","color":"#a7d129","ink":"#1f3b14","hall":"Mehrzweckhalle Wiesenthal","cap":550,"coach":"Udo Pfeifer","style":"Dorfverein, bei dem die Halle nach Bratwurst riecht.","level":3,"crest":{"shape":"banner","pat":"halb","sym":"stern"},"st":2,
+ {"id":"wiesental","name":"SpVgg Wiesenthal","short":"Wiesenthal","color":"#a7d129","ink":"#1f3b14","hall":"Mehrzweckhalle Wiesenthal","cap":550,"coach":"Udo Pfeifer","style":"Dorfverein, bei dem die Halle nach Bratwurst riecht.","level":3,"crest":{"shape":"banner","pat":"halb","sym":"stern"},"st":2,"geo":[51.07,6.53],
   "players":[
    {"id":"wiesental-0","name":"Jannik","last":"Rehfeld","nr":12,"pos":"TW","age":27,"att":40,"def":40,"gk":58,"nerve":66,"stamina":81,"seven":64},
    {"id":"wiesental-1","name":"Ole","last":"Rehmann","nr":63,"pos":"LA","age":27,"att":54,"def":62,"gk":20,"nerve":78,"stamina":69},
@@ -550,7 +550,7 @@
    {"id":"wiesental-14","name":"Sören","last":"Wiesenbrink","nr":4,"pos":"RL","age":20,"att":38,"def":57,"gk":20,"nerve":79,"stamina":66},
    {"id":"wiesental-15","name":"Henrik","last":"Oberauer","nr":36,"pos":"KR","age":20,"att":41,"def":61,"gk":20,"nerve":56,"stamina":74}
   ]},
- {"id":"niederau","name":"SC Niederaue","short":"Niederaue","color":"#7d8b99","ink":"#ffffff","hall":"Turnhalle Niederaue","cap":500,"coach":"Horst Bäcker","style":"Froh, dabei zu sein.","level":3,"crest":{"shape":"kreis","pat":"uni","sym":""},"st":3,
+ {"id":"niederau","name":"SC Niederaue","short":"Niederaue","color":"#7d8b99","ink":"#ffffff","hall":"Turnhalle Niederaue","cap":500,"coach":"Horst Bäcker","style":"Froh, dabei zu sein.","level":3,"crest":{"shape":"kreis","pat":"uni","sym":""},"st":3,"geo":[48.99,8.86],
   "players":[
    {"id":"niederau-0","name":"Henrik","last":"Steinerbach","nr":16,"pos":"TW","age":31,"att":40,"def":40,"gk":52,"nerve":84,"stamina":61,"seven":47},
    {"id":"niederau-1","name":"Tim","last":"Dornhof","nr":7,"pos":"LA","age":21,"att":55,"def":55,"gk":20,"nerve":69,"stamina":76},
@@ -569,7 +569,7 @@
    {"id":"niederau-14","name":"Lukas","last":"Kleeauer","nr":61,"pos":"RL","age":19,"att":39,"def":67,"gk":20,"nerve":56,"stamina":89},
    {"id":"niederau-15","name":"Janko","last":"Oberberg","nr":22,"pos":"KR","age":27,"att":38,"def":60,"gk":20,"nerve":75,"stamina":74}
   ]},
- {"id":"hainfurt","name":"TV Hainfurt","short":"Hainfurt","color":"#a51c30","ink":"#ffffff","hall":"Mainfeldhalle","cap":3000,"coach":"Rüdiger Stamm","style":"Schneller Handball vor stets voller Halle.","level":1,"crest":{"shape":"schild","pat":"quer","sym":""},
+ {"id":"hainfurt","name":"TV Hainfurt","short":"Hainfurt","color":"#a51c30","ink":"#ffffff","hall":"Mainfeldhalle","cap":3000,"coach":"Rüdiger Stamm","style":"Schneller Handball vor stets voller Halle.","level":1,"crest":{"shape":"schild","pat":"quer","sym":""},"geo":[50.74,7.35],
   "players":[
    {"id":"hainfurt-0","name":"Luka","last":"Hagelrath","nr":16,"pos":"TW","age":27,"att":40,"def":40,"gk":74,"nerve":60,"stamina":77,"seven":65},
    {"id":"hainfurt-1","name":"Kai","last":"Nesselhuber","nr":33,"pos":"LA","age":34,"att":74,"def":73,"gk":20,"nerve":61,"stamina":71},
@@ -588,7 +588,7 @@
    {"id":"hainfurt-14","name":"Lasse","last":"Kornfels","nr":43,"pos":"RL","age":31,"att":48,"def":69,"gk":20,"nerve":72,"stamina":72},
    {"id":"hainfurt-15","name":"Felix","last":"Silberfels","nr":11,"pos":"KR","age":30,"att":59,"def":75,"gk":20,"nerve":82,"stamina":73}
   ]},
- {"id":"lichtenau","name":"SC Lichtenau 07","short":"Lichtenau","color":"#0a3d91","ink":"#ffffff","hall":"Lichtenau-Dome","cap":4000,"coach":"Henrik Dahl","style":"Internationale Mannschaft mit großen Zielen.","level":1,"crest":{"shape":"kreis","pat":"streifen","sym":"stern"},
+ {"id":"lichtenau","name":"SC Lichtenau 07","short":"Lichtenau","color":"#0a3d91","ink":"#ffffff","hall":"Lichtenau-Dome","cap":4000,"coach":"Henrik Dahl","style":"Internationale Mannschaft mit großen Zielen.","level":1,"crest":{"shape":"kreis","pat":"streifen","sym":"stern"},"geo":[48.69,10.44],
   "players":[
    {"id":"lichtenau-0","name":"Bjarne","last":"Schilfhuber","nr":21,"pos":"TW","age":33,"att":40,"def":40,"gk":73,"nerve":81,"stamina":70,"seven":74},
    {"id":"lichtenau-1","name":"Till","last":"Weizenreuter","nr":5,"pos":"LA","age":31,"att":72,"def":73,"gk":20,"nerve":83,"stamina":68},
@@ -607,7 +607,7 @@
    {"id":"lichtenau-14","name":"Kai","last":"Dahlrath","nr":58,"pos":"RL","age":20,"att":63,"def":89,"gk":20,"nerve":63,"stamina":79},
    {"id":"lichtenau-15","name":"Hannes","last":"Moorreuter","nr":32,"pos":"KR","age":31,"att":56,"def":79,"gk":20,"nerve":81,"stamina":65}
   ]},
- {"id":"bergenthal","name":"HSG Bergenthal","short":"Bergenthal","color":"#e5a100","ink":"#1b1d22","hall":"Bergische Arena","cap":2700,"coach":"Frank Overbeck","style":"Zwei Städte, eine laute Mannschaft.","level":1,"crest":{"shape":"raute","pat":"halb","sym":""},
+ {"id":"bergenthal","name":"HSG Bergenthal","short":"Bergenthal","color":"#e5a100","ink":"#1b1d22","hall":"Bergische Arena","cap":2700,"coach":"Frank Overbeck","style":"Zwei Städte, eine laute Mannschaft.","level":1,"crest":{"shape":"raute","pat":"halb","sym":""},"geo":[51.59,13.62],
   "players":[
    {"id":"bergenthal-0","name":"Sören","last":"Schilfreuter","nr":12,"pos":"TW","age":34,"att":40,"def":40,"gk":72,"nerve":89,"stamina":65,"seven":76},
    {"id":"bergenthal-1","name":"Rasmus","last":"Lerchenland","nr":72,"pos":"LA","age":26,"att":74,"def":69,"gk":20,"nerve":70,"stamina":72},
@@ -626,7 +626,7 @@
    {"id":"bergenthal-14","name":"Philipp","last":"Roggenreuter","nr":40,"pos":"RL","age":30,"att":54,"def":71,"gk":20,"nerve":65,"stamina":68},
    {"id":"bergenthal-15","name":"Till","last":"Gerstengruber","nr":70,"pos":"KR","age":31,"att":55,"def":81,"gk":20,"nerve":72,"stamina":64}
   ]},
- {"id":"dornburg","name":"SV Dornburg","short":"Dornburg","color":"#2e6b57","ink":"#ffffff","hall":"Schlosshalle Dornburg","cap":2300,"coach":"Matthias Krell","style":"Stabile Abwehr, zäher Angriff.","level":1,"crest":{"shape":"schild","pat":"diagonal","sym":"krone"},
+ {"id":"dornburg","name":"SV Dornburg","short":"Dornburg","color":"#2e6b57","ink":"#ffffff","hall":"Schlosshalle Dornburg","cap":2300,"coach":"Matthias Krell","style":"Stabile Abwehr, zäher Angriff.","level":1,"crest":{"shape":"schild","pat":"diagonal","sym":"krone"},"geo":[54.3,8.9],
   "players":[
    {"id":"dornburg-0","name":"Bjarne","last":"Pappelborn","nr":16,"pos":"TW","age":29,"att":40,"def":40,"gk":72,"nerve":74,"stamina":74,"seven":70},
    {"id":"dornburg-1","name":"Felix","last":"Buschmüller","nr":27,"pos":"LA","age":25,"att":68,"def":65,"gk":20,"nerve":71,"stamina":75},
@@ -645,7 +645,7 @@
    {"id":"dornburg-14","name":"Hannes","last":"Bruchhuber","nr":23,"pos":"RL","age":22,"att":53,"def":67,"gk":20,"nerve":76,"stamina":77},
    {"id":"dornburg-15","name":"Philipp","last":"Finkengruber","nr":15,"pos":"KR","age":23,"att":57,"def":86,"gk":20,"nerve":71,"stamina":69}
   ]},
- {"id":"salzach","name":"TSV Salzhausen","short":"Salzhausen","color":"#4aa3df","ink":"#10202e","hall":"Salinenhalle","cap":2200,"coach":"Jörn Tegeler","style":"Holt jedes Jahr mehr heraus als erwartet.","level":1,"crest":{"shape":"kreis","pat":"uni","sym":"welle"},
+ {"id":"salzach","name":"TSV Salzhausen","short":"Salzhausen","color":"#4aa3df","ink":"#10202e","hall":"Salinenhalle","cap":2200,"coach":"Jörn Tegeler","style":"Holt jedes Jahr mehr heraus als erwartet.","level":1,"crest":{"shape":"kreis","pat":"uni","sym":"welle"},"geo":[50.91,8.18],
   "players":[
    {"id":"salzach-0","name":"Erik","last":"Schwarzfels","nr":1,"pos":"TW","age":27,"att":40,"def":40,"gk":70,"nerve":74,"stamina":85,"seven":71},
    {"id":"salzach-1","name":"Janko","last":"Rabenhuber","nr":15,"pos":"LA","age":32,"att":67,"def":67,"gk":20,"nerve":68,"stamina":63},
@@ -664,7 +664,7 @@
    {"id":"salzach-14","name":"Emil","last":"Eberland","nr":31,"pos":"RL","age":19,"att":54,"def":80,"gk":20,"nerve":53,"stamina":78},
    {"id":"salzach-15","name":"Henrik","last":"Lohkemper","nr":34,"pos":"KR","age":18,"att":52,"def":77,"gk":20,"nerve":62,"stamina":77}
   ]},
- {"id":"wuelferode","name":"HC Wülferode","short":"Wülferode","color":"#5a2d82","ink":"#ffd84d","hall":"Wülfer Arena","cap":2800,"coach":"Kai Bornemann","style":"Setzt auf eine eingespielte Achse.","level":1,"crest":{"shape":"banner","pat":"streifen","sym":""},
+ {"id":"wuelferode","name":"HC Wülferode","short":"Wülferode","color":"#5a2d82","ink":"#ffd84d","hall":"Wülfer Arena","cap":2800,"coach":"Kai Bornemann","style":"Setzt auf eine eingespielte Achse.","level":1,"crest":{"shape":"banner","pat":"streifen","sym":""},"geo":[49.43,10.59],
   "players":[
    {"id":"wuelferode-0","name":"Mats","last":"Sommerkemper","nr":1,"pos":"TW","age":33,"att":40,"def":40,"gk":71,"nerve":74,"stamina":73,"seven":71},
    {"id":"wuelferode-1","name":"Finn","last":"Grasmüller","nr":19,"pos":"LA","age":26,"att":66,"def":70,"gk":20,"nerve":77,"stamina":70},
@@ -683,7 +683,7 @@
    {"id":"wuelferode-14","name":"Tim","last":"Sternborn","nr":47,"pos":"RL","age":26,"att":59,"def":81,"gk":20,"nerve":66,"stamina":87},
    {"id":"wuelferode-15","name":"Emil","last":"Wacholderrath","nr":42,"pos":"KR","age":20,"att":46,"def":76,"gk":20,"nerve":56,"stamina":67}
   ]},
- {"id":"marienfeld","name":"TuS Marienfelde","short":"Marienfelde","color":"#d8d8d8","ink":"#8c1d1d","hall":"Marienhalle","cap":1900,"coach":"Lars Ottensen","style":"Wenig Geld, gute Jugend.","level":1,"crest":{"shape":"schild","pat":"halb","sym":""},
+ {"id":"marienfeld","name":"TuS Marienfelde","short":"Marienfelde","color":"#d8d8d8","ink":"#8c1d1d","hall":"Marienhalle","cap":1900,"coach":"Lars Ottensen","style":"Wenig Geld, gute Jugend.","level":1,"crest":{"shape":"schild","pat":"halb","sym":""},"geo":[50.73,13.4],
   "players":[
    {"id":"marienfeld-0","name":"Moritz","last":"Lerchenkemper","nr":21,"pos":"TW","age":19,"att":40,"def":40,"gk":69,"nerve":46,"stamina":79,"seven":64},
    {"id":"marienfeld-1","name":"Bjarne","last":"Hagelgruber","nr":51,"pos":"LA","age":19,"att":64,"def":65,"gk":20,"nerve":44,"stamina":89},
@@ -702,7 +702,7 @@
    {"id":"marienfeld-14","name":"Kai","last":"Schilfborn","nr":55,"pos":"RL","age":19,"att":57,"def":86,"gk":20,"nerve":58,"stamina":73},
    {"id":"marienfeld-15","name":"Jonas","last":"Bergborn","nr":6,"pos":"KR","age":20,"att":48,"def":76,"gk":20,"nerve":62,"stamina":75}
   ]},
- {"id":"grenzach","name":"SG Grenzhausen","short":"Grenzhausen","color":"#333f48","ink":"#f4c81e","hall":"Grenzlandhalle","cap":1800,"coach":"Edgar Moll","style":"Kämpft jedes Jahr gegen den Abstieg.","level":1,"crest":{"shape":"raute","pat":"quer","sym":""},
+ {"id":"grenzach","name":"SG Grenzhausen","short":"Grenzhausen","color":"#333f48","ink":"#f4c81e","hall":"Grenzlandhalle","cap":1800,"coach":"Edgar Moll","style":"Kämpft jedes Jahr gegen den Abstieg.","level":1,"crest":{"shape":"raute","pat":"quer","sym":""},"geo":[52.68,9.68],
   "players":[
    {"id":"grenzach-0","name":"Henrik","last":"Kohlreuter","nr":21,"pos":"TW","age":26,"att":40,"def":40,"gk":68,"nerve":73,"stamina":77,"seven":61},
    {"id":"grenzach-1","name":"Bjarne","last":"Kohlkemper","nr":17,"pos":"LA","age":32,"att":69,"def":66,"gk":20,"nerve":96,"stamina":71},
@@ -721,7 +721,7 @@
    {"id":"grenzach-14","name":"Lasse","last":"Dahlmeier","nr":43,"pos":"RL","age":20,"att":47,"def":74,"gk":20,"nerve":68,"stamina":77},
    {"id":"grenzach-15","name":"Jonas","last":"Schwarzkötter","nr":52,"pos":"KR","age":27,"att":53,"def":80,"gk":20,"nerve":48,"stamina":67}
   ]},
- {"id":"tannwald","name":"TSV Tannwald","short":"Tannwald","color":"#1c5b3a","ink":"#ffffff","hall":"Tannwaldhalle","cap":1800,"coach":"Philipp Rauh","style":"Der Rückraum trifft aus elf Metern.","level":2,"crest":{"shape":"schild","pat":"streifen","sym":"baum"},
+ {"id":"tannwald","name":"TSV Tannwald","short":"Tannwald","color":"#1c5b3a","ink":"#ffffff","hall":"Tannwaldhalle","cap":1800,"coach":"Philipp Rauh","style":"Der Rückraum trifft aus elf Metern.","level":2,"crest":{"shape":"schild","pat":"streifen","sym":"baum"},"geo":[49.59,7.1],
   "players":[
    {"id":"tannwald-0","name":"Sören","last":"Kieselmeier","nr":21,"pos":"TW","age":28,"att":40,"def":40,"gk":64,"nerve":79,"stamina":72,"seven":62},
    {"id":"tannwald-1","name":"Till","last":"Harzeck","nr":6,"pos":"LA","age":21,"att":66,"def":65,"gk":20,"nerve":55,"stamina":82},
@@ -740,7 +740,7 @@
    {"id":"tannwald-14","name":"Pavel","last":"Schilfgruber","nr":32,"pos":"RL","age":19,"att":57,"def":75,"gk":20,"nerve":59,"stamina":73},
    {"id":"tannwald-15","name":"Viktor","last":"Quellfels","nr":39,"pos":"KR","age":25,"att":45,"def":76,"gk":20,"nerve":72,"stamina":82}
   ]},
- {"id":"harburgen","name":"HSV Harburgen","short":"Harburgen","color":"#b71234","ink":"#ffffff","hall":"Harburger Tor","cap":2100,"coach":"Mats Lund","style":"Früherer Erstligist mit treuem Anhang.","level":2,"crest":{"shape":"banner","pat":"quer","sym":"krone"},
+ {"id":"harburgen","name":"HSV Harburgen","short":"Harburgen","color":"#b71234","ink":"#ffffff","hall":"Harburger Tor","cap":2100,"coach":"Mats Lund","style":"Früherer Erstligist mit treuem Anhang.","level":2,"crest":{"shape":"banner","pat":"quer","sym":"krone"},"geo":[50.38,11.04],
   "players":[
    {"id":"harburgen-0","name":"Rasmus","last":"Wacholderbecker","nr":1,"pos":"TW","age":30,"att":40,"def":40,"gk":64,"nerve":78,"stamina":72,"seven":64},
    {"id":"harburgen-1","name":"Felix","last":"Feldkötter","nr":2,"pos":"LA","age":33,"att":73,"def":73,"gk":20,"nerve":96,"stamina":57},
@@ -759,7 +759,7 @@
    {"id":"harburgen-14","name":"Hannes","last":"Hollbecker","nr":12,"pos":"RL","age":19,"att":47,"def":68,"gk":20,"nerve":57,"stamina":70},
    {"id":"harburgen-15","name":"Tim","last":"Finkenkemper","nr":27,"pos":"KR","age":23,"att":48,"def":70,"gk":20,"nerve":76,"stamina":77}
   ]},
- {"id":"eschental","name":"TV Eschental","short":"Eschental","color":"#6ca02c","ink":"#ffffff","hall":"Eschenhalle","cap":1400,"coach":"Gregor Pauli","style":"Läuft jeden Gegner müde.","level":2,"crest":{"shape":"kreis","pat":"halb","sym":""},
+ {"id":"eschental","name":"TV Eschental","short":"Eschental","color":"#6ca02c","ink":"#ffffff","hall":"Eschenhalle","cap":1400,"coach":"Gregor Pauli","style":"Läuft jeden Gegner müde.","level":2,"crest":{"shape":"kreis","pat":"halb","sym":""},"geo":[53.35,11.11],
   "players":[
    {"id":"eschental-0","name":"Sören","last":"Schilfstedt","nr":21,"pos":"TW","age":29,"att":40,"def":40,"gk":64,"nerve":77,"stamina":71,"seven":72},
    {"id":"eschental-1","name":"Lasse","last":"Hageleck","nr":31,"pos":"LA","age":33,"att":70,"def":69,"gk":20,"nerve":78,"stamina":55},
@@ -778,7 +778,7 @@
    {"id":"eschental-14","name":"Rasmus","last":"Ackermeier","nr":9,"pos":"RL","age":25,"att":49,"def":81,"gk":20,"nerve":79,"stamina":79},
    {"id":"eschental-15","name":"Felix","last":"Hollhuber","nr":36,"pos":"KR","age":26,"att":57,"def":72,"gk":20,"nerve":74,"stamina":71}
   ]},
- {"id":"kupferberg","name":"SG Kupferberg","short":"Kupferberg","color":"#b5651d","ink":"#ffffff","hall":"Kupferhalle","cap":1500,"coach":"Tilo Schramm","style":"Harte Arbeit am Kreis.","level":2,"crest":{"shape":"schild","pat":"uni","sym":"blitz"},
+ {"id":"kupferberg","name":"SG Kupferberg","short":"Kupferberg","color":"#b5651d","ink":"#ffffff","hall":"Kupferhalle","cap":1500,"coach":"Tilo Schramm","style":"Harte Arbeit am Kreis.","level":2,"crest":{"shape":"schild","pat":"uni","sym":"blitz"},"geo":[52.1,9.47],
   "players":[
    {"id":"kupferberg-0","name":"Till","last":"Hollrath","nr":12,"pos":"TW","age":28,"att":40,"def":40,"gk":62,"nerve":76,"stamina":84,"seven":72},
    {"id":"kupferberg-1","name":"Tim","last":"Kieselgruber","nr":31,"pos":"LA","age":26,"att":57,"def":54,"gk":20,"nerve":76,"stamina":76},
@@ -797,7 +797,7 @@
    {"id":"kupferberg-14","name":"Finn","last":"Graskötter","nr":35,"pos":"RL","age":23,"att":45,"def":67,"gk":20,"nerve":68,"stamina":66},
    {"id":"kupferberg-15","name":"Hannes","last":"Finkenmeier","nr":65,"pos":"KR","age":24,"att":52,"def":75,"gk":20,"nerve":61,"stamina":78}
   ]},
- {"id":"seefeld","name":"HC Seefelden","short":"Seefelden","color":"#1398c2","ink":"#ffffff","hall":"Seehalle","cap":1200,"coach":"Carola Wendt","style":"Technisch fein, körperlich schmal.","level":2,"crest":{"shape":"kreis","pat":"diagonal","sym":"welle"},
+ {"id":"seefeld","name":"HC Seefelden","short":"Seefelden","color":"#1398c2","ink":"#ffffff","hall":"Seehalle","cap":1200,"coach":"Carola Wendt","style":"Technisch fein, körperlich schmal.","level":2,"crest":{"shape":"kreis","pat":"diagonal","sym":"welle"},"geo":[50.76,6.51],
   "players":[
    {"id":"seefeld-0","name":"Malte","last":"Sommerkötter","nr":12,"pos":"TW","age":21,"att":40,"def":40,"gk":62,"nerve":73,"stamina":79,"seven":53},
    {"id":"seefeld-1","name":"Jannik","last":"Kieselrath","nr":49,"pos":"LA","age":24,"att":66,"def":73,"gk":20,"nerve":61,"stamina":74},
@@ -816,7 +816,7 @@
    {"id":"seefeld-14","name":"Kai","last":"Harzstedt","nr":59,"pos":"RL","age":28,"att":48,"def":73,"gk":20,"nerve":79,"stamina":71},
    {"id":"seefeld-15","name":"Moritz","last":"Wolkenrath","nr":28,"pos":"KR","age":20,"att":38,"def":60,"gk":20,"nerve":59,"stamina":78}
   ]},
- {"id":"altmuehl","name":"TuS Altmühlen","short":"Altmühlen","color":"#7b2d26","ink":"#f2e3c6","hall":"Mühlenhalle","cap":1300,"coach":"Franz Hierl","style":"Heimstark bis in die letzte Reihe.","level":2,"crest":{"shape":"raute","pat":"streifen","sym":""},
+ {"id":"altmuehl","name":"TuS Altmühlen","short":"Altmühlen","color":"#7b2d26","ink":"#f2e3c6","hall":"Mühlenhalle","cap":1300,"coach":"Franz Hierl","style":"Heimstark bis in die letzte Reihe.","level":2,"crest":{"shape":"raute","pat":"streifen","sym":""},"geo":[49.73,9.06],
   "players":[
    {"id":"altmuehl-0","name":"Lasse","last":"Korngruber","nr":16,"pos":"TW","age":25,"att":40,"def":40,"gk":67,"nerve":65,"stamina":65,"seven":66},
    {"id":"altmuehl-1","name":"Miguel","last":"Kohlborn","nr":50,"pos":"LA","age":21,"att":61,"def":64,"gk":20,"nerve":64,"stamina":76},
@@ -835,7 +835,7 @@
    {"id":"altmuehl-14","name":"Lasse","last":"Hafermeier","nr":39,"pos":"RL","age":25,"att":47,"def":74,"gk":20,"nerve":95,"stamina":76},
    {"id":"altmuehl-15","name":"Hannes","last":"Bruchkemper","nr":48,"pos":"KR","age":34,"att":54,"def":68,"gk":20,"nerve":90,"stamina":65}
   ]},
- {"id":"norderhof","name":"SV Norderhof","short":"Norderhof","color":"#24407a","ink":"#ff9f1c","hall":"Norderhalle","cap":1100,"coach":"Broder Claasen","style":"Baut auf einen jungen Rückraum.","level":2,"crest":{"shape":"schild","pat":"halb","sym":"ball"},
+ {"id":"norderhof","name":"SV Norderhof","short":"Norderhof","color":"#24407a","ink":"#ff9f1c","hall":"Norderhalle","cap":1100,"coach":"Broder Claasen","style":"Baut auf einen jungen Rückraum.","level":2,"crest":{"shape":"schild","pat":"halb","sym":"ball"},"geo":[51.81,14.05],
   "players":[
    {"id":"norderhof-0","name":"Erik","last":"Lohborn","nr":12,"pos":"TW","age":33,"att":40,"def":40,"gk":60,"nerve":76,"stamina":67,"seven":64},
    {"id":"norderhof-1","name":"Mats","last":"Weizenmeier","nr":55,"pos":"LA","age":18,"att":60,"def":65,"gk":20,"nerve":51,"stamina":85},
@@ -854,7 +854,7 @@
    {"id":"norderhof-14","name":"Malte","last":"Kornmeier","nr":29,"pos":"RL","age":18,"att":45,"def":61,"gk":20,"nerve":57,"stamina":80},
    {"id":"norderhof-15","name":"Mikkel","last":"Sommerborn","nr":50,"pos":"KR","age":32,"att":50,"def":68,"gk":20,"nerve":96,"stamina":75}
   ]},
- {"id":"weidenau","name":"TSG Weidenbach","short":"Weidenbach","color":"#9c27b0","ink":"#ffffff","hall":"Bachwiesenhalle","cap":1000,"coach":"Uli Stöcker","style":"Neuling mit viel Selbstvertrauen.","level":2,"crest":{"shape":"banner","pat":"uni","sym":""},
+ {"id":"weidenau","name":"TSG Weidenbach","short":"Weidenbach","color":"#9c27b0","ink":"#ffffff","hall":"Bachwiesenhalle","cap":1000,"coach":"Uli Stöcker","style":"Neuling mit viel Selbstvertrauen.","level":2,"crest":{"shape":"banner","pat":"uni","sym":""},"geo":[52.69,8.92],
   "players":[
    {"id":"weidenau-0","name":"Felix","last":"Deichgruber","nr":21,"pos":"TW","age":22,"att":40,"def":40,"gk":65,"nerve":51,"stamina":74,"seven":52},
    {"id":"weidenau-1","name":"Mikkel","last":"Hollkemper","nr":20,"pos":"LA","age":24,"att":62,"def":68,"gk":20,"nerve":61,"stamina":78},
@@ -873,7 +873,7 @@
    {"id":"weidenau-14","name":"Mikkel","last":"Feldkemper","nr":8,"pos":"RL","age":23,"att":50,"def":74,"gk":20,"nerve":67,"stamina":83},
    {"id":"weidenau-15","name":"Finn","last":"Gerstenmüller","nr":70,"pos":"KR","age":30,"att":45,"def":81,"gk":20,"nerve":88,"stamina":75}
   ]},
- {"id":"ahrensburg","name":"TV Ahrensfeld","short":"Ahrensfeld","color":"#00695c","ink":"#ffd84d","hall":"Ahrensfelder Sporthalle","cap":1000,"coach":"Timo Brix","style":"Will in zwei Jahren aufsteigen.","level":3,"crest":{"shape":"kreis","pat":"quer","sym":""},"st":1,
+ {"id":"ahrensburg","name":"TV Ahrensfeld","short":"Ahrensfeld","color":"#00695c","ink":"#ffd84d","hall":"Ahrensfelder Sporthalle","cap":1000,"coach":"Timo Brix","style":"Will in zwei Jahren aufsteigen.","level":3,"crest":{"shape":"kreis","pat":"quer","sym":""},"st":1,"geo":[53.8,8.8],
   "players":[
    {"id":"ahrensburg-0","name":"Marvin","last":"Finkenstedt","nr":21,"pos":"TW","age":30,"att":40,"def":40,"gk":57,"nerve":75,"stamina":63,"seven":73},
    {"id":"ahrensburg-1","name":"Marvin","last":"Lerchenbecker","nr":35,"pos":"LA","age":25,"att":65,"def":61,"gk":20,"nerve":62,"stamina":72},
@@ -892,7 +892,7 @@
    {"id":"ahrensburg-14","name":"Kai","last":"Kornstedt","nr":76,"pos":"RL","age":19,"att":52,"def":67,"gk":20,"nerve":64,"stamina":75},
    {"id":"ahrensburg-15","name":"Janko","last":"Hollborn","nr":69,"pos":"KR","age":25,"att":43,"def":65,"gk":20,"nerve":71,"stamina":72}
   ]},
- {"id":"dreieich","name":"HSG Dreiborn","short":"Dreiborn","color":"#c2185b","ink":"#ffffff","hall":"Dreiborner Halle","cap":800,"coach":"Sven Lauer","style":"Drei Vereine, ein Trikot.","level":3,"crest":{"shape":"raute","pat":"uni","sym":""},"st":2,
+ {"id":"dreieich","name":"HSG Dreiborn","short":"Dreiborn","color":"#c2185b","ink":"#ffffff","hall":"Dreiborner Halle","cap":800,"coach":"Sven Lauer","style":"Drei Vereine, ein Trikot.","level":3,"crest":{"shape":"raute","pat":"uni","sym":""},"st":2,"geo":[49.96,9.29],
   "players":[
    {"id":"dreieich-0","name":"Kai","last":"Moorhuber","nr":16,"pos":"TW","age":30,"att":40,"def":40,"gk":57,"nerve":77,"stamina":71,"seven":63},
    {"id":"dreieich-1","name":"Nils","last":"Feldbecker","nr":57,"pos":"LA","age":27,"att":61,"def":57,"gk":20,"nerve":74,"stamina":67},
@@ -911,7 +911,7 @@
    {"id":"dreieich-14","name":"Nils","last":"Ackereck","nr":9,"pos":"RL","age":23,"att":43,"def":67,"gk":20,"nerve":56,"stamina":71},
    {"id":"dreieich-15","name":"Nils","last":"Kornbecker","nr":36,"pos":"KR","age":28,"att":47,"def":69,"gk":20,"nerve":81,"stamina":65}
   ]},
- {"id":"ostheim","name":"SV Ostheim","short":"Ostheim","color":"#1565c0","ink":"#ffffff","hall":"Ostheimer Festhalle","cap":900,"coach":"Rainer Boll","style":"Zuhause kaum zu schlagen.","level":3,"crest":{"shape":"schild","pat":"quer","sym":"stern"},"st":3,
+ {"id":"ostheim","name":"SV Ostheim","short":"Ostheim","color":"#1565c0","ink":"#ffffff","hall":"Ostheimer Festhalle","cap":900,"coach":"Rainer Boll","style":"Zuhause kaum zu schlagen.","level":3,"crest":{"shape":"schild","pat":"quer","sym":"stern"},"st":3,"geo":[50.61,11.86],
   "players":[
    {"id":"ostheim-0","name":"Rasmus","last":"Bruchmeier","nr":16,"pos":"TW","age":26,"att":40,"def":40,"gk":56,"nerve":65,"stamina":71,"seven":65},
    {"id":"ostheim-1","name":"Pavel","last":"Dahlgruber","nr":75,"pos":"LA","age":30,"att":55,"def":49,"gk":20,"nerve":64,"stamina":72},
@@ -930,7 +930,7 @@
    {"id":"ostheim-14","name":"Lasse","last":"Schilfland","nr":52,"pos":"RL","age":22,"att":53,"def":70,"gk":20,"nerve":73,"stamina":68},
    {"id":"ostheim-15","name":"Lasse","last":"Buschgruber","nr":73,"pos":"KR","age":20,"att":38,"def":72,"gk":20,"nerve":65,"stamina":79}
   ]},
- {"id":"pfalzau","name":"TSV Pfahlbach","short":"Pfahlbach","color":"#8d1f1f","ink":"#ffe27a","hall":"Weinberghalle","cap":700,"coach":"Kurt Seibel","style":"Spielt Handball wie auf einem Dorffest.","level":3,"crest":{"shape":"banner","pat":"halb","sym":""},"st":0,
+ {"id":"pfalzau","name":"TSV Pfahlbach","short":"Pfahlbach","color":"#8d1f1f","ink":"#ffe27a","hall":"Weinberghalle","cap":700,"coach":"Kurt Seibel","style":"Spielt Handball wie auf einem Dorffest.","level":3,"crest":{"shape":"banner","pat":"halb","sym":""},"st":0,"geo":[53.91,10.26],
   "players":[
    {"id":"pfalzau-0","name":"Janko","last":"Nesselmeier","nr":12,"pos":"TW","age":24,"att":40,"def":40,"gk":54,"nerve":72,"stamina":84,"seven":50},
    {"id":"pfalzau-1","name":"Ole","last":"Hollstedt","nr":20,"pos":"LA","age":27,"att":53,"def":55,"gk":20,"nerve":78,"stamina":72},
@@ -949,7 +949,7 @@
    {"id":"pfalzau-14","name":"Malte","last":"Hollkötter","nr":75,"pos":"RL","age":30,"att":45,"def":70,"gk":20,"nerve":77,"stamina":72},
    {"id":"pfalzau-15","name":"Marko","last":"Kieselmüller","nr":16,"pos":"KR","age":32,"att":48,"def":76,"gk":20,"nerve":89,"stamina":60}
   ]},
- {"id":"ruhrtal","name":"SC Ruhfelde","short":"Ruhfelde","color":"#263238","ink":"#ff7043","hall":"Zechenhalle","cap":750,"coach":"Murat Aydin","style":"Junge Wilde aus dem Kohlenrevier.","level":3,"crest":{"shape":"kreis","pat":"diagonal","sym":"blitz"},"st":3,
+ {"id":"ruhrtal","name":"SC Ruhfelde","short":"Ruhfelde","color":"#263238","ink":"#ff7043","hall":"Zechenhalle","cap":750,"coach":"Murat Aydin","style":"Junge Wilde aus dem Kohlenrevier.","level":3,"crest":{"shape":"kreis","pat":"diagonal","sym":"blitz"},"st":3,"geo":[49.22,8.56],
   "players":[
    {"id":"ruhrtal-0","name":"Moritz","last":"Sommermeier","nr":16,"pos":"TW","age":26,"att":40,"def":40,"gk":55,"nerve":76,"stamina":64,"seven":50},
    {"id":"ruhrtal-1","name":"Jannik","last":"Schwarzmüller","nr":60,"pos":"LA","age":26,"att":58,"def":54,"gk":20,"nerve":60,"stamina":71},
@@ -968,7 +968,7 @@
    {"id":"ruhrtal-14","name":"Bjarne","last":"Sternland","nr":39,"pos":"RL","age":18,"att":49,"def":71,"gk":20,"nerve":54,"stamina":78},
    {"id":"ruhrtal-15","name":"Felix","last":"Pappelhuber","nr":71,"pos":"KR","age":20,"att":38,"def":66,"gk":20,"nerve":69,"stamina":77}
   ]},
- {"id":"kirchwald","name":"TuS Kirchwalde","short":"Kirchwalde","color":"#5d8f3a","ink":"#ffffff","hall":"Kirchwalder Halle","cap":550,"coach":"Jochen Timm","style":"Aufsteiger mit großem Zusammenhalt.","level":3,"crest":{"shape":"schild","pat":"streifen","sym":"baum"},"st":3,
+ {"id":"kirchwald","name":"TuS Kirchwalde","short":"Kirchwalde","color":"#5d8f3a","ink":"#ffffff","hall":"Kirchwalder Halle","cap":550,"coach":"Jochen Timm","style":"Aufsteiger mit großem Zusammenhalt.","level":3,"crest":{"shape":"schild","pat":"streifen","sym":"baum"},"st":3,"geo":[49.4,10.08],
   "players":[
    {"id":"kirchwald-0","name":"Sören","last":"Sternkemper","nr":12,"pos":"TW","age":26,"att":40,"def":40,"gk":55,"nerve":57,"stamina":71,"seven":54},
    {"id":"kirchwald-1","name":"Bjarne","last":"Weizenmüller","nr":28,"pos":"LA","age":21,"att":56,"def":63,"gk":20,"nerve":52,"stamina":86},
@@ -987,7 +987,7 @@
    {"id":"kirchwald-14","name":"Kai","last":"Eberhuber","nr":32,"pos":"RL","age":22,"att":38,"def":61,"gk":20,"nerve":62,"stamina":81},
    {"id":"kirchwald-15","name":"Mats","last":"Hagelhuber","nr":58,"pos":"KR","age":18,"att":41,"def":62,"gk":20,"nerve":43,"stamina":86}
   ]},
- {"id":"adlershof","name":"HC Adlerhorst","short":"Adlerhorst","color":"#7f0000","ink":"#ffffff","hall":"Adlerhalle","cap":1200,"coach":"Boris Senk","style":"Seriensieger der Nordstaffel.","level":3,"crest":{"shape":"schild","pat":"halb","sym":"krone"},"st":0,
+ {"id":"adlershof","name":"HC Adlerhorst","short":"Adlerhorst","color":"#7f0000","ink":"#ffffff","hall":"Adlerhalle","cap":1200,"coach":"Boris Senk","style":"Seriensieger der Nordstaffel.","level":3,"crest":{"shape":"schild","pat":"halb","sym":"krone"},"st":0,"geo":[52.99,12.78],
   "players":[
    {"id":"adlershof-0","name":"Lukas","last":"Quelleck","nr":21,"pos":"TW","age":26,"att":40,"def":40,"gk":67,"nerve":76,"stamina":77,"seven":70},
    {"id":"adlershof-1","name":"Hannes","last":"Roggenland","nr":40,"pos":"LA","age":21,"att":64,"def":59,"gk":20,"nerve":55,"stamina":76},
@@ -1006,7 +1006,7 @@
    {"id":"adlershof-14","name":"Hannes","last":"Deichmüller","nr":20,"pos":"RL","age":20,"att":50,"def":70,"gk":20,"nerve":65,"stamina":79},
    {"id":"adlershof-15","name":"Nils","last":"Harzrath","nr":12,"pos":"KR","age":20,"att":49,"def":68,"gk":20,"nerve":46,"stamina":78}
   ]},
- {"id":"brombach","name":"TSV Brombeck","short":"Brombeck","color":"#4a148c","ink":"#ffffff","hall":"Brombecker Halle","cap":1000,"coach":"Ralf Unger","style":"Gut besetzt auf allen Positionen.","level":3,"crest":{"shape":"kreis","pat":"uni","sym":""},"st":1,
+ {"id":"brombach","name":"TSV Brombeck","short":"Brombeck","color":"#4a148c","ink":"#ffffff","hall":"Brombecker Halle","cap":1000,"coach":"Ralf Unger","style":"Gut besetzt auf allen Positionen.","level":3,"crest":{"shape":"kreis","pat":"uni","sym":""},"st":1,"geo":[53.58,7.74],
   "players":[
    {"id":"brombach-0","name":"Bjarne","last":"Ackerrath","nr":16,"pos":"TW","age":27,"att":40,"def":40,"gk":61,"nerve":81,"stamina":70,"seven":66},
    {"id":"brombach-1","name":"Felix","last":"Kohlmüller","nr":35,"pos":"LA","age":25,"att":61,"def":62,"gk":20,"nerve":66,"stamina":81},
@@ -1025,7 +1025,7 @@
    {"id":"brombach-14","name":"Felix","last":"Kohlfels","nr":67,"pos":"RL","age":27,"att":49,"def":69,"gk":20,"nerve":56,"stamina":67},
    {"id":"brombach-15","name":"Emil","last":"Heckeneck","nr":9,"pos":"KR","age":31,"att":48,"def":79,"gk":20,"nerve":78,"stamina":71}
   ]},
- {"id":"cronau","name":"SG Cronfeld","short":"Cronfeld","color":"#ef6c00","ink":"#ffffff","hall":"Cronfelder Sporthalle","cap":900,"coach":"Thilo Marx","style":"Wuchtig und eingespielt.","level":3,"crest":{"shape":"raute","pat":"diagonal","sym":""},"st":2,
+ {"id":"cronau","name":"SG Cronfeld","short":"Cronfeld","color":"#ef6c00","ink":"#ffffff","hall":"Cronfelder Sporthalle","cap":900,"coach":"Thilo Marx","style":"Wuchtig und eingespielt.","level":3,"crest":{"shape":"raute","pat":"diagonal","sym":""},"st":2,"geo":[49.93,7.34],
   "players":[
    {"id":"cronau-0","name":"Marko","last":"Taleck","nr":16,"pos":"TW","age":21,"att":40,"def":40,"gk":61,"nerve":72,"stamina":79,"seven":50},
    {"id":"cronau-1","name":"Viktor","last":"Nesselkötter","nr":23,"pos":"LA","age":29,"att":63,"def":64,"gk":20,"nerve":71,"stamina":60},
@@ -1044,7 +1044,7 @@
    {"id":"cronau-14","name":"Moritz","last":"Roggenfels","nr":9,"pos":"RL","age":28,"att":43,"def":72,"gk":20,"nerve":81,"stamina":74},
    {"id":"cronau-15","name":"Jannik","last":"Blumengruber","nr":35,"pos":"KR","age":20,"att":49,"def":76,"gk":20,"nerve":55,"stamina":82}
   ]},
- {"id":"deichsende","name":"MTV Deichsende","short":"Deichsende","color":"#006994","ink":"#ffffff","hall":"Deichsporthalle","cap":850,"coach":"Enno Harms","style":"Trotzt jedem Wind.","level":3,"crest":{"shape":"banner","pat":"quer","sym":"welle"},"st":0,
+ {"id":"deichsende","name":"MTV Deichsende","short":"Deichsende","color":"#006994","ink":"#ffffff","hall":"Deichsporthalle","cap":850,"coach":"Enno Harms","style":"Trotzt jedem Wind.","level":3,"crest":{"shape":"banner","pat":"quer","sym":"welle"},"st":0,"geo":[52.42,10.59],
   "players":[
    {"id":"deichsende-0","name":"Bjarne","last":"Gerstenkötter","nr":1,"pos":"TW","age":33,"att":40,"def":40,"gk":61,"nerve":88,"stamina":75,"seven":64},
    {"id":"deichsende-1","name":"Nils","last":"Gerstenborn","nr":50,"pos":"LA","age":23,"att":63,"def":57,"gk":20,"nerve":68,"stamina":74},
@@ -1063,7 +1063,7 @@
    {"id":"deichsende-14","name":"Finn","last":"Heckenfels","nr":70,"pos":"RL","age":24,"att":51,"def":71,"gk":20,"nerve":73,"stamina":73},
    {"id":"deichsende-15","name":"Rasmus","last":"Silbergruber","nr":48,"pos":"KR","age":24,"att":40,"def":61,"gk":20,"nerve":75,"stamina":86}
   ]},
- {"id":"eulenbach","name":"TV Eulenbach","short":"Eulenbach","color":"#6d4c41","ink":"#ffe0b2","hall":"Eulennest","cap":700,"coach":"Gerd Käfer","style":"Verliert selten zweimal in Folge.","level":3,"crest":{"shape":"schild","pat":"uni","sym":""},"st":2,
+ {"id":"eulenbach","name":"TV Eulenbach","short":"Eulenbach","color":"#6d4c41","ink":"#ffe0b2","hall":"Eulennest","cap":700,"coach":"Gerd Käfer","style":"Verliert selten zweimal in Folge.","level":3,"crest":{"shape":"schild","pat":"uni","sym":""},"st":2,"geo":[50.73,8.51],
   "players":[
    {"id":"eulenbach-0","name":"Moritz","last":"Sandbecker","nr":1,"pos":"TW","age":23,"att":40,"def":40,"gk":61,"nerve":81,"stamina":73,"seven":54},
    {"id":"eulenbach-1","name":"Tim","last":"Talhuber","nr":44,"pos":"LA","age":24,"att":62,"def":58,"gk":20,"nerve":66,"stamina":76},
@@ -1082,7 +1082,7 @@
    {"id":"eulenbach-14","name":"Till","last":"Lerchenkötter","nr":64,"pos":"RL","age":22,"att":47,"def":67,"gk":20,"nerve":71,"stamina":80},
    {"id":"eulenbach-15","name":"Luka","last":"Bruchland","nr":70,"pos":"KR","age":25,"att":38,"def":66,"gk":20,"nerve":68,"stamina":70}
   ]},
- {"id":"forstheim","name":"SV Forstheim","short":"Forstheim","color":"#1b5e20","ink":"#ffeb3b","hall":"Waldstadion-Halle","cap":750,"coach":"Nils Rode","style":"Setzt auf Tempo über die Außen.","level":3,"crest":{"shape":"kreis","pat":"streifen","sym":"baum"},"st":3,
+ {"id":"forstheim","name":"SV Forstheim","short":"Forstheim","color":"#1b5e20","ink":"#ffeb3b","hall":"Waldstadion-Halle","cap":750,"coach":"Nils Rode","style":"Setzt auf Tempo über die Außen.","level":3,"crest":{"shape":"kreis","pat":"streifen","sym":"baum"},"st":3,"geo":[47.9,7.72],
   "players":[
    {"id":"forstheim-0","name":"Marvin","last":"Bergkemper","nr":1,"pos":"TW","age":31,"att":40,"def":40,"gk":58,"nerve":76,"stamina":61,"seven":51},
    {"id":"forstheim-1","name":"Erik","last":"Deichborn","nr":16,"pos":"LA","age":32,"att":68,"def":62,"gk":20,"nerve":95,"stamina":71},
@@ -1101,7 +1101,7 @@
    {"id":"forstheim-14","name":"Erik","last":"Quellmeier","nr":53,"pos":"RL","age":30,"att":46,"def":71,"gk":20,"nerve":90,"stamina":73},
    {"id":"forstheim-15","name":"Till","last":"Schilfkemper","nr":8,"pos":"KR","age":26,"att":44,"def":57,"gk":20,"nerve":73,"stamina":67}
   ]},
- {"id":"gerlingen","name":"TSG Gerlachsheim","short":"Gerlachsheim","color":"#37474f","ink":"#80deea","hall":"Gerlachhalle","cap":700,"coach":"Matthias Vogt","style":"Abgeklärt in engen Spielen.","level":3,"crest":{"shape":"raute","pat":"halb","sym":""},"st":2,
+ {"id":"gerlingen","name":"TSG Gerlachsheim","short":"Gerlachsheim","color":"#37474f","ink":"#80deea","hall":"Gerlachhalle","cap":700,"coach":"Matthias Vogt","style":"Abgeklärt in engen Spielen.","level":3,"crest":{"shape":"raute","pat":"halb","sym":""},"st":2,"geo":[49.89,6.32],
   "players":[
    {"id":"gerlingen-0","name":"Till","last":"Sternfels","nr":12,"pos":"TW","age":22,"att":40,"def":40,"gk":60,"nerve":64,"stamina":71,"seven":53},
    {"id":"gerlingen-1","name":"Lasse","last":"Weizengruber","nr":21,"pos":"LA","age":32,"att":55,"def":58,"gk":20,"nerve":68,"stamina":70},
@@ -1120,7 +1120,7 @@
    {"id":"gerlingen-14","name":"Felix","last":"Finkenkötter","nr":32,"pos":"RL","age":32,"att":41,"def":56,"gk":20,"nerve":78,"stamina":62},
    {"id":"gerlingen-15","name":"Moritz","last":"Eberstedt","nr":63,"pos":"KR","age":32,"att":42,"def":69,"gk":20,"nerve":96,"stamina":70}
   ]},
- {"id":"holmstedt","name":"HSG Holmstede","short":"Holmstede","color":"#ad1457","ink":"#fce4ec","hall":"Holmhalle","cap":650,"coach":"Ina Brodersen","style":"Junge Mannschaft im Umbruch.","level":3,"crest":{"shape":"banner","pat":"streifen","sym":""},"st":0,
+ {"id":"holmstedt","name":"HSG Holmstede","short":"Holmstede","color":"#ad1457","ink":"#fce4ec","hall":"Holmhalle","cap":650,"coach":"Ina Brodersen","style":"Junge Mannschaft im Umbruch.","level":3,"crest":{"shape":"banner","pat":"streifen","sym":""},"st":0,"geo":[53.81,9.81],
   "players":[
    {"id":"holmstedt-0","name":"Rasmus","last":"Bruchborn","nr":21,"pos":"TW","age":33,"att":40,"def":40,"gk":52,"nerve":66,"stamina":60,"seven":53},
    {"id":"holmstedt-1","name":"Kai","last":"Kohlkötter","nr":18,"pos":"LA","age":18,"att":63,"def":60,"gk":20,"nerve":53,"stamina":80},
@@ -1139,7 +1139,7 @@
    {"id":"holmstedt-14","name":"Malte","last":"Feldfels","nr":56,"pos":"RL","age":19,"att":43,"def":65,"gk":20,"nerve":57,"stamina":87},
    {"id":"holmstedt-15","name":"Aron","last":"Talbecker","nr":62,"pos":"KR","age":18,"att":43,"def":75,"gk":20,"nerve":68,"stamina":79}
   ]},
- {"id":"isental","name":"TuS Isenthal","short":"Isenthal","color":"#455a64","ink":"#ffca28","hall":"Isenhalle","cap":600,"coach":"Horst Wiegand","style":"Eisern in der Abwehr.","level":3,"crest":{"shape":"schild","pat":"diagonal","sym":""},"st":1,
+ {"id":"isental","name":"TuS Isenthal","short":"Isenthal","color":"#455a64","ink":"#ffca28","hall":"Isenhalle","cap":600,"coach":"Horst Wiegand","style":"Eisern in der Abwehr.","level":3,"crest":{"shape":"schild","pat":"diagonal","sym":""},"st":1,"geo":[52.21,8.6],
   "players":[
    {"id":"isental-0","name":"Moritz","last":"Blumenmeier","nr":12,"pos":"TW","age":26,"att":40,"def":40,"gk":61,"nerve":67,"stamina":70,"seven":51},
    {"id":"isental-1","name":"Jannik","last":"Gerstenhuber","nr":7,"pos":"LA","age":23,"att":57,"def":52,"gk":20,"nerve":69,"stamina":75},
@@ -1158,7 +1158,7 @@
    {"id":"isental-14","name":"Felix","last":"Sternstedt","nr":41,"pos":"RL","age":20,"att":38,"def":63,"gk":20,"nerve":59,"stamina":69},
    {"id":"isental-15","name":"Hannes","last":"Dahlborn","nr":47,"pos":"KR","age":19,"att":45,"def":65,"gk":20,"nerve":49,"stamina":94}
   ]},
- {"id":"jagsthal","name":"SC Jagsdorf","short":"Jagsdorf","color":"#0277bd","ink":"#ffffff","hall":"Jagsdorfer Halle","cap":550,"coach":"Alwin Reiß","style":"Klein, aber unbequem.","level":3,"crest":{"shape":"kreis","pat":"halb","sym":"stern"},"st":3,
+ {"id":"jagsthal","name":"SC Jagsdorf","short":"Jagsdorf","color":"#0277bd","ink":"#ffffff","hall":"Jagsdorfer Halle","cap":550,"coach":"Alwin Reiß","style":"Klein, aber unbequem.","level":3,"crest":{"shape":"kreis","pat":"halb","sym":"stern"},"st":3,"geo":[49.75,10.18],
   "players":[
    {"id":"jagsthal-0","name":"Malte","last":"Grasmeier","nr":12,"pos":"TW","age":26,"att":40,"def":40,"gk":61,"nerve":85,"stamina":71,"seven":62},
    {"id":"jagsthal-1","name":"Marko","last":"Haferfels","nr":21,"pos":"LA","age":28,"att":56,"def":55,"gk":20,"nerve":65,"stamina":66},
@@ -1177,7 +1177,7 @@
    {"id":"jagsthal-14","name":"Finn","last":"Lohreuter","nr":29,"pos":"RL","age":22,"att":46,"def":69,"gk":20,"nerve":71,"stamina":81},
    {"id":"jagsthal-15","name":"Tomasz","last":"Kieseleck","nr":26,"pos":"KR","age":22,"att":41,"def":65,"gk":20,"nerve":72,"stamina":69}
   ]},
- {"id":"kleefeld","name":"TV Kleefelden","short":"Kleefelden","color":"#558b2f","ink":"#ffffff","hall":"Kleefeldhalle","cap":500,"coach":"Sönke Lorenz","style":"Kommt über die Gemeinschaft.","level":3,"crest":{"shape":"schild","pat":"quer","sym":""},"st":1,
+ {"id":"kleefeld","name":"TV Kleefelden","short":"Kleefelden","color":"#558b2f","ink":"#ffffff","hall":"Kleefeldhalle","cap":500,"coach":"Sönke Lorenz","style":"Kommt über die Gemeinschaft.","level":3,"crest":{"shape":"schild","pat":"quer","sym":""},"st":1,"geo":[52.86,7.49],
   "players":[
    {"id":"kleefeld-0","name":"Pavel","last":"Grasreuter","nr":12,"pos":"TW","age":29,"att":40,"def":40,"gk":56,"nerve":86,"stamina":67,"seven":49},
    {"id":"kleefeld-1","name":"Janko","last":"Eschenstedt","nr":36,"pos":"LA","age":25,"att":62,"def":63,"gk":20,"nerve":63,"stamina":64},
@@ -1196,7 +1196,7 @@
    {"id":"kleefeld-14","name":"Jonas","last":"Rabengruber","nr":69,"pos":"RL","age":25,"att":41,"def":73,"gk":20,"nerve":71,"stamina":72},
    {"id":"kleefeld-15","name":"Janko","last":"Grashuber","nr":77,"pos":"KR","age":34,"att":38,"def":54,"gk":20,"nerve":62,"stamina":77}
   ]},
- {"id":"langenau","name":"SpVgg Langenried","short":"Langenried","color":"#c62828","ink":"#eceff1","hall":"Langenrieder Turnhalle","cap":500,"coach":"Paul Zöllner","style":"Spielt am liebsten unter Druck.","level":3,"crest":{"shape":"raute","pat":"uni","sym":""},"st":3,
+ {"id":"langenau","name":"SpVgg Langenried","short":"Langenried","color":"#c62828","ink":"#eceff1","hall":"Langenrieder Turnhalle","cap":500,"coach":"Paul Zöllner","style":"Spielt am liebsten unter Druck.","level":3,"crest":{"shape":"raute","pat":"uni","sym":""},"st":3,"geo":[48.14,11.21],
   "players":[
    {"id":"langenau-0","name":"Felix","last":"Ebereck","nr":12,"pos":"TW","age":30,"att":40,"def":40,"gk":56,"nerve":81,"stamina":69,"seven":58},
    {"id":"langenau-1","name":"Pavel","last":"Dahlhuber","nr":33,"pos":"LA","age":25,"att":47,"def":54,"gk":20,"nerve":70,"stamina":79},
@@ -1215,7 +1215,7 @@
    {"id":"langenau-14","name":"Henrik","last":"Moorstedt","nr":24,"pos":"RL","age":26,"att":48,"def":67,"gk":20,"nerve":62,"stamina":67},
    {"id":"langenau-15","name":"Marvin","last":"Quellbecker","nr":59,"pos":"KR","age":20,"att":41,"def":64,"gk":20,"nerve":60,"stamina":71}
   ]},
- {"id":"ostermark","name":"SV Ostermark","short":"Ostermark","color":"#123c69","ink":"#ffd23f","hall":"Osterhalle","cap":1100,"coach":"Henning Raabe","style":"Will nach oben und sagt es auch.","level":3,"st":0,"crest":{"shape":"schild","pat":"quer","sym":""},
+ {"id":"ostermark","name":"SV Ostermark","short":"Ostermark","color":"#123c69","ink":"#ffd23f","hall":"Osterhalle","cap":1100,"coach":"Henning Raabe","style":"Will nach oben und sagt es auch.","level":3,"st":0,"crest":{"shape":"schild","pat":"quer","sym":""},"geo":[51.77,11.04],
   "players":[
    {"id":"ostermark-0","name":"Nils","last":"Reihering","nr":16,"pos":"TW","age":26,"att":40,"def":40,"gk":64,"nerve":78,"stamina":68,"seven":49},
    {"id":"ostermark-1","name":"Viktor","last":"Degenthaler","nr":3,"pos":"LA","age":32,"att":65,"def":67,"gk":20,"nerve":86,"stamina":62},
@@ -1234,7 +1234,7 @@
    {"id":"ostermark-14","name":"Rasmus","last":"Hellerdorf","nr":29,"pos":"RL","age":20,"att":48,"def":72,"gk":20,"nerve":67,"stamina":79},
    {"id":"ostermark-15","name":"Nils","last":"Fichtenmoser","nr":65,"pos":"KR","age":21,"att":48,"def":76,"gk":20,"nerve":72,"stamina":75}
   ]},
- {"id":"bernsee","name":"HC Bernsee","short":"Bernsee","color":"#0f8b8d","ink":"#ffffff","hall":"Seesporthalle","cap":900,"coach":"Kerstin Lohr","style":"Eingespielte Reihe, dünne Bank.","level":3,"st":0,"crest":{"shape":"schild","pat":"streifen","sym":"blitz"},
+ {"id":"bernsee","name":"HC Bernsee","short":"Bernsee","color":"#0f8b8d","ink":"#ffffff","hall":"Seesporthalle","cap":900,"coach":"Kerstin Lohr","style":"Eingespielte Reihe, dünne Bank.","level":3,"st":0,"crest":{"shape":"schild","pat":"streifen","sym":"blitz"},"geo":[51.59,11.73],
   "players":[
    {"id":"bernsee-0","name":"Jannik","last":"Reiherwald","nr":16,"pos":"TW","age":19,"att":40,"def":40,"gk":64,"nerve":62,"stamina":70,"seven":62},
    {"id":"bernsee-1","name":"Marko","last":"Bronning","nr":28,"pos":"LA","age":29,"att":66,"def":59,"gk":20,"nerve":85,"stamina":70},
@@ -1253,7 +1253,7 @@
    {"id":"bernsee-14","name":"Bjarne","last":"Glaszahn","nr":57,"pos":"RL","age":19,"att":46,"def":65,"gk":20,"nerve":70,"stamina":75},
    {"id":"bernsee-15","name":"Moritz","last":"Seilerweber","nr":73,"pos":"KR","age":19,"att":46,"def":67,"gk":20,"nerve":69,"stamina":69}
   ]},
- {"id":"dunkelhof","name":"TSV Dunkelhofen","short":"Dunkelhofen","color":"#2d3142","ink":"#ef8354","hall":"Hofhalle","cap":850,"coach":"Gunnar Pries","style":"Lebt von einer harten Deckung.","level":3,"st":0,"crest":{"shape":"kreis","pat":"halb","sym":""},
+ {"id":"dunkelhof","name":"TSV Dunkelhofen","short":"Dunkelhofen","color":"#2d3142","ink":"#ef8354","hall":"Hofhalle","cap":850,"coach":"Gunnar Pries","style":"Lebt von einer harten Deckung.","level":3,"st":0,"crest":{"shape":"kreis","pat":"halb","sym":""},"geo":[54.02,13.06],
   "players":[
    {"id":"dunkelhof-0","name":"Jannik","last":"Hummelthaler","nr":1,"pos":"TW","age":24,"att":40,"def":40,"gk":65,"nerve":74,"stamina":66,"seven":58},
    {"id":"dunkelhof-1","name":"Aron","last":"Mitteling","nr":48,"pos":"LA","age":28,"att":59,"def":63,"gk":20,"nerve":63,"stamina":63},
@@ -1272,7 +1272,7 @@
    {"id":"dunkelhof-14","name":"Lukas","last":"Brandzahn","nr":33,"pos":"RL","age":23,"att":46,"def":70,"gk":20,"nerve":59,"stamina":71},
    {"id":"dunkelhof-15","name":"Rasmus","last":"Kranichmoser","nr":52,"pos":"KR","age":29,"att":44,"def":70,"gk":20,"nerve":64,"stamina":74}
   ]},
- {"id":"havelbruch","name":"SG Havelbrück","short":"Havelbrück","color":"#3a7d44","ink":"#f8f5d7","hall":"Brückenhalle","cap":800,"coach":"Thomas Zierau","style":"Drei Generationen auf der Tribüne.","level":3,"st":0,"crest":{"shape":"raute","pat":"diagonal","sym":"stern"},
+ {"id":"havelbruch","name":"SG Havelbrück","short":"Havelbrück","color":"#3a7d44","ink":"#f8f5d7","hall":"Brückenhalle","cap":800,"coach":"Thomas Zierau","style":"Drei Generationen auf der Tribüne.","level":3,"st":0,"crest":{"shape":"raute","pat":"diagonal","sym":"stern"},"geo":[53.94,12.7],
   "players":[
    {"id":"havelbruch-0","name":"Till","last":"Rotthaler","nr":21,"pos":"TW","age":25,"att":40,"def":40,"gk":60,"nerve":71,"stamina":81,"seven":62},
    {"id":"havelbruch-1","name":"Janko","last":"Kirschdorf","nr":12,"pos":"LA","age":23,"att":56,"def":58,"gk":20,"nerve":63,"stamina":81},
@@ -1291,7 +1291,7 @@
    {"id":"havelbruch-14","name":"Viktor","last":"Freimoser","nr":42,"pos":"RL","age":30,"att":47,"def":71,"gk":20,"nerve":79,"stamina":76},
    {"id":"havelbruch-15","name":"Marko","last":"Hummelmoser","nr":66,"pos":"KR","age":29,"att":41,"def":53,"gk":20,"nerve":58,"stamina":72}
   ]},
- {"id":"kranichfeld","name":"TuS Kranichmoor","short":"Kranichmoor","color":"#8ea604","ink":"#1b1b1e","hall":"Kranichhalle","cap":700,"coach":"Silke Marbach","style":"Schnell auf den Außen.","level":3,"st":0,"crest":{"shape":"schild","pat":"halb","sym":""},
+ {"id":"kranichfeld","name":"TuS Kranichmoor","short":"Kranichmoor","color":"#8ea604","ink":"#1b1b1e","hall":"Kranichhalle","cap":700,"coach":"Silke Marbach","style":"Schnell auf den Außen.","level":3,"st":0,"crest":{"shape":"schild","pat":"halb","sym":""},"geo":[54.04,13.44],
   "players":[
    {"id":"kranichfeld-0","name":"Nils","last":"Jägerweber","nr":1,"pos":"TW","age":31,"att":40,"def":40,"gk":59,"nerve":77,"stamina":69,"seven":60},
    {"id":"kranichfeld-1","name":"Henrik","last":"Roting","nr":77,"pos":"LA","age":33,"att":65,"def":67,"gk":20,"nerve":84,"stamina":65},
@@ -1310,7 +1310,7 @@
    {"id":"kranichfeld-14","name":"Emil","last":"Kirschholz","nr":67,"pos":"RL","age":19,"att":45,"def":71,"gk":20,"nerve":50,"stamina":83},
    {"id":"kranichfeld-15","name":"Lasse","last":"Edeldorf","nr":36,"pos":"KR","age":29,"att":42,"def":72,"gk":20,"nerve":71,"stamina":80}
   ]},
- {"id":"rauenstein","name":"HSG Rauensee","short":"Rauensee","color":"#a4161a","ink":"#ffffff","hall":"Rauenseer Sporthalle","cap":650,"coach":"Bodo Fiedler","style":"Holt aus wenig sehr viel.","level":3,"st":0,"crest":{"shape":"banner","pat":"quer","sym":"blitz"},
+ {"id":"rauenstein","name":"HSG Rauensee","short":"Rauensee","color":"#a4161a","ink":"#ffffff","hall":"Rauenseer Sporthalle","cap":650,"coach":"Bodo Fiedler","style":"Holt aus wenig sehr viel.","level":3,"st":0,"crest":{"shape":"banner","pat":"quer","sym":"blitz"},"geo":[52.11,14.28],
   "players":[
    {"id":"rauenstein-0","name":"Emil","last":"Hummelzahn","nr":21,"pos":"TW","age":19,"att":40,"def":40,"gk":65,"nerve":55,"stamina":96,"seven":66},
    {"id":"rauenstein-1","name":"Sören","last":"Fichtenhagen","nr":5,"pos":"LA","age":28,"att":58,"def":53,"gk":20,"nerve":67,"stamina":72},
@@ -1329,7 +1329,7 @@
    {"id":"rauenstein-14","name":"Kai","last":"Freiholz","nr":70,"pos":"RL","age":32,"att":44,"def":68,"gk":20,"nerve":75,"stamina":69},
    {"id":"rauenstein-15","name":"Rasmus","last":"Zeisigmoser","nr":52,"pos":"KR","age":20,"att":38,"def":60,"gk":20,"nerve":58,"stamina":86}
   ]},
- {"id":"sandhorst","name":"MTV Sandhorn","short":"Sandhorn","color":"#e09f3e","ink":"#14213d","hall":"Dünenhalle","cap":600,"coach":"Hartmut Kliem","style":"Zuhause mutig, auswärts vorsichtig.","level":3,"st":0,"crest":{"shape":"banner","pat":"quer","sym":"blitz"},
+ {"id":"sandhorst","name":"MTV Sandhorn","short":"Sandhorn","color":"#e09f3e","ink":"#14213d","hall":"Dünenhalle","cap":600,"coach":"Hartmut Kliem","style":"Zuhause mutig, auswärts vorsichtig.","level":3,"st":0,"crest":{"shape":"banner","pat":"quer","sym":"blitz"},"geo":[52.18,12.5],
   "players":[
    {"id":"sandhorst-0","name":"Erik","last":"Adlerrode","nr":1,"pos":"TW","age":25,"att":40,"def":40,"gk":66,"nerve":81,"stamina":69,"seven":62},
    {"id":"sandhorst-1","name":"Mats","last":"Perlendorf","nr":3,"pos":"LA","age":30,"att":59,"def":56,"gk":20,"nerve":75,"stamina":71},
@@ -1348,7 +1348,7 @@
    {"id":"sandhorst-14","name":"Henrik","last":"Reiherzahn","nr":38,"pos":"RL","age":20,"att":40,"def":51,"gk":20,"nerve":65,"stamina":83},
    {"id":"sandhorst-15","name":"Tim","last":"Mittelstein","nr":16,"pos":"KR","age":27,"att":38,"def":68,"gk":20,"nerve":90,"stamina":80}
   ]},
- {"id":"trebenau","name":"TV Trebenau","short":"Trebenau","color":"#5f0f40","ink":"#ffffff","hall":"Trebehalle","cap":600,"coach":"Jan Oelsner","style":"Baut auf die eigene Jugend.","level":3,"st":0,"crest":{"shape":"banner","pat":"halb","sym":""},
+ {"id":"trebenau","name":"TV Trebenau","short":"Trebenau","color":"#5f0f40","ink":"#ffffff","hall":"Trebehalle","cap":600,"coach":"Jan Oelsner","style":"Baut auf die eigene Jugend.","level":3,"st":0,"crest":{"shape":"banner","pat":"halb","sym":""},"geo":[51.84,12.23],
   "players":[
    {"id":"trebenau-0","name":"Sören","last":"Glashagen","nr":1,"pos":"TW","age":30,"att":40,"def":40,"gk":56,"nerve":72,"stamina":64,"seven":54},
    {"id":"trebenau-1","name":"Viktor","last":"Hellerweber","nr":46,"pos":"LA","age":34,"att":56,"def":52,"gk":20,"nerve":56,"stamina":72},
@@ -1367,7 +1367,7 @@
    {"id":"trebenau-14","name":"Marvin","last":"Knolllehner","nr":15,"pos":"RL","age":27,"att":43,"def":71,"gk":20,"nerve":59,"stamina":69},
    {"id":"trebenau-15","name":"Felix","last":"Dammermoser","nr":59,"pos":"KR","age":33,"att":43,"def":74,"gk":20,"nerve":67,"stamina":65}
   ]},
- {"id":"warnhagen","name":"SV Warnhagen","short":"Warnhagen","color":"#0077b6","ink":"#ffffff","hall":"Warnowblick-Halle","cap":550,"coach":"Uwe Stahnke","style":"Kennt den Abstiegskampf genau.","level":3,"st":0,"crest":{"shape":"kreis","pat":"uni","sym":"baum"},
+ {"id":"warnhagen","name":"SV Warnhagen","short":"Warnhagen","color":"#0077b6","ink":"#ffffff","hall":"Warnowblick-Halle","cap":550,"coach":"Uwe Stahnke","style":"Kennt den Abstiegskampf genau.","level":3,"st":0,"crest":{"shape":"kreis","pat":"uni","sym":"baum"},"geo":[50.88,12.16],
   "players":[
    {"id":"warnhagen-0","name":"Mikkel","last":"Pfeiferholz","nr":16,"pos":"TW","age":32,"att":40,"def":40,"gk":56,"nerve":78,"stamina":69,"seven":56},
    {"id":"warnhagen-1","name":"Nils","last":"Kesseling","nr":43,"pos":"LA","age":23,"att":60,"def":57,"gk":20,"nerve":72,"stamina":69},
@@ -1386,7 +1386,7 @@
    {"id":"warnhagen-14","name":"Moritz","last":"Amselmoser","nr":41,"pos":"RL","age":27,"att":38,"def":66,"gk":20,"nerve":68,"stamina":77},
    {"id":"warnhagen-15","name":"Viktor","last":"Distelrode","nr":2,"pos":"KR","age":31,"att":44,"def":67,"gk":20,"nerve":79,"stamina":76}
   ]},
- {"id":"zinnwalde","name":"HV Zinnwalde","short":"Zinnwalde","color":"#6c757d","ink":"#ffffff","hall":"Zinnhalle","cap":650,"coach":"Ronny Glaser","style":"Bergleute auf den Rängen, Lärm bis zuletzt.","level":3,"st":0,"crest":{"shape":"banner","pat":"halb","sym":"stern"},
+ {"id":"zinnwalde","name":"HV Zinnwalde","short":"Zinnwalde","color":"#6c757d","ink":"#ffffff","hall":"Zinnhalle","cap":650,"coach":"Ronny Glaser","style":"Bergleute auf den Rängen, Lärm bis zuletzt.","level":3,"st":0,"crest":{"shape":"banner","pat":"halb","sym":"stern"},"geo":[53.67,10.98],
   "players":[
    {"id":"zinnwalde-0","name":"Erik","last":"Ahornhagen","nr":1,"pos":"TW","age":18,"att":40,"def":40,"gk":55,"nerve":68,"stamina":77,"seven":45},
    {"id":"zinnwalde-1","name":"Till","last":"Hammerholz","nr":76,"pos":"LA","age":19,"att":55,"def":62,"gk":20,"nerve":54,"stamina":82},
@@ -1405,7 +1405,7 @@
    {"id":"zinnwalde-14","name":"Marko","last":"Perlenmoser","nr":6,"pos":"RL","age":31,"att":38,"def":53,"gk":20,"nerve":71,"stamina":66},
    {"id":"zinnwalde-15","name":"Erik","last":"Biberdorf","nr":10,"pos":"KR","age":30,"att":41,"def":62,"gk":20,"nerve":80,"stamina":71}
   ]},
- {"id":"barkhorst","name":"TuS Barkhorst","short":"Barkhorst","color":"#d00000","ink":"#ffffff","hall":"Barkhalle","cap":1200,"coach":"Frank Meinert","style":"Reifer Kader mit klaren Zielen.","level":3,"st":1,"crest":{"shape":"schild","pat":"halb","sym":"welle"},
+ {"id":"barkhorst","name":"TuS Barkhorst","short":"Barkhorst","color":"#d00000","ink":"#ffffff","hall":"Barkhalle","cap":1200,"coach":"Frank Meinert","style":"Reifer Kader mit klaren Zielen.","level":3,"st":1,"crest":{"shape":"schild","pat":"halb","sym":"welle"},"geo":[51.64,8.72],
   "players":[
    {"id":"barkhorst-0","name":"Rasmus","last":"Auerthaler","nr":16,"pos":"TW","age":29,"att":40,"def":40,"gk":61,"nerve":73,"stamina":63,"seven":65},
    {"id":"barkhorst-1","name":"Felix","last":"Kirschmoser","nr":9,"pos":"LA","age":23,"att":62,"def":65,"gk":20,"nerve":49,"stamina":75},
@@ -1424,7 +1424,7 @@
    {"id":"barkhorst-14","name":"Pavel","last":"Morgening","nr":8,"pos":"RL","age":20,"att":50,"def":70,"gk":20,"nerve":69,"stamina":76},
    {"id":"barkhorst-15","name":"Moritz","last":"Gänswald","nr":72,"pos":"KR","age":32,"att":43,"def":64,"gk":20,"nerve":89,"stamina":62}
   ]},
- {"id":"dorenbeck","name":"VfL Dorenbeck","short":"Dorenbeck","color":"#03071e","ink":"#ffba08","hall":"Dorenhalle","cap":1000,"coach":"Sven Pauli","style":"Trifft aus jeder Lage.","level":3,"st":1,"crest":{"shape":"raute","pat":"diagonal","sym":"baum"},
+ {"id":"dorenbeck","name":"VfL Dorenbeck","short":"Dorenbeck","color":"#03071e","ink":"#ffba08","hall":"Dorenhalle","cap":1000,"coach":"Sven Pauli","style":"Trifft aus jeder Lage.","level":3,"st":1,"crest":{"shape":"raute","pat":"diagonal","sym":"baum"},"geo":[52.75,8.26],
   "players":[
    {"id":"dorenbeck-0","name":"Janko","last":"Nusslehner","nr":21,"pos":"TW","age":27,"att":40,"def":40,"gk":60,"nerve":80,"stamina":83,"seven":55},
    {"id":"dorenbeck-1","name":"Marvin","last":"Enzenhagen","nr":22,"pos":"LA","age":29,"att":64,"def":61,"gk":20,"nerve":63,"stamina":67},
@@ -1443,7 +1443,7 @@
    {"id":"dorenbeck-14","name":"Moritz","last":"Bronnhagen","nr":36,"pos":"RL","age":26,"att":47,"def":72,"gk":20,"nerve":69,"stamina":69},
    {"id":"dorenbeck-15","name":"Marvin","last":"Biederstein","nr":56,"pos":"KR","age":18,"att":43,"def":69,"gk":20,"nerve":48,"stamina":72}
   ]},
- {"id":"elsmoor","name":"HSG Elsmoor","short":"Elsmoor","color":"#2a9d8f","ink":"#ffffff","hall":"Moorlandhalle","cap":800,"coach":"Birte Janssen","style":"Zwei Dörfer, ein Rückraum.","level":3,"st":1,"crest":{"shape":"kreis","pat":"streifen","sym":""},
+ {"id":"elsmoor","name":"HSG Elsmoor","short":"Elsmoor","color":"#2a9d8f","ink":"#ffffff","hall":"Moorlandhalle","cap":800,"coach":"Birte Janssen","style":"Zwei Dörfer, ein Rückraum.","level":3,"st":1,"crest":{"shape":"kreis","pat":"streifen","sym":""},"geo":[53.54,8.12],
   "players":[
    {"id":"elsmoor-0","name":"Rasmus","last":"Zeisigholz","nr":21,"pos":"TW","age":20,"att":40,"def":40,"gk":63,"nerve":76,"stamina":81,"seven":65},
    {"id":"elsmoor-1","name":"Luka","last":"Kranichstein","nr":55,"pos":"LA","age":20,"att":64,"def":64,"gk":20,"nerve":53,"stamina":71},
@@ -1462,7 +1462,7 @@
    {"id":"elsmoor-14","name":"Tomasz","last":"Mittelzahn","nr":7,"pos":"RL","age":18,"att":46,"def":73,"gk":20,"nerve":45,"stamina":84},
    {"id":"elsmoor-15","name":"Miguel","last":"Biberrode","nr":59,"pos":"KR","age":33,"att":47,"def":76,"gk":20,"nerve":82,"stamina":68}
   ]},
- {"id":"friesrode","name":"SV Friesrode","short":"Friesrode","color":"#1d3557","ink":"#a8dadc","hall":"Friesenhalle","cap":850,"coach":"Focko Eden","style":"Nie aus der Ruhe zu bringen.","level":3,"st":1,"crest":{"shape":"banner","pat":"streifen","sym":"stern"},
+ {"id":"friesrode","name":"SV Friesrode","short":"Friesrode","color":"#1d3557","ink":"#a8dadc","hall":"Friesenhalle","cap":850,"coach":"Focko Eden","style":"Nie aus der Ruhe zu bringen.","level":3,"st":1,"crest":{"shape":"banner","pat":"streifen","sym":"stern"},"geo":[51.74,8.3],
   "players":[
    {"id":"friesrode-0","name":"Sören","last":"Reiherlehner","nr":1,"pos":"TW","age":18,"att":40,"def":40,"gk":56,"nerve":56,"stamina":78,"seven":52},
    {"id":"friesrode-1","name":"Tim","last":"Zeisigrode","nr":77,"pos":"LA","age":18,"att":55,"def":54,"gk":20,"nerve":56,"stamina":81},
@@ -1481,7 +1481,7 @@
    {"id":"friesrode-14","name":"Philipp","last":"Schäferstein","nr":9,"pos":"RL","age":30,"att":42,"def":64,"gk":20,"nerve":85,"stamina":70},
    {"id":"friesrode-15","name":"Lasse","last":"Pfeiferhagen","nr":8,"pos":"KR","age":24,"att":48,"def":66,"gk":20,"nerve":65,"stamina":78}
   ]},
- {"id":"grotenhagen","name":"TSV Grotenhagen","short":"Grotenhagen","color":"#606c38","ink":"#fefae0","hall":"Grote Halle","cap":750,"coach":"Detlef Struck","style":"Große Kerle, kleine Halle.","level":3,"st":1,"crest":{"shape":"kreis","pat":"diagonal","sym":""},
+ {"id":"grotenhagen","name":"TSV Grotenhagen","short":"Grotenhagen","color":"#606c38","ink":"#fefae0","hall":"Grote Halle","cap":750,"coach":"Detlef Struck","style":"Große Kerle, kleine Halle.","level":3,"st":1,"crest":{"shape":"kreis","pat":"diagonal","sym":""},"geo":[51.71,6.84],
   "players":[
    {"id":"grotenhagen-0","name":"Malte","last":"Perlening","nr":1,"pos":"TW","age":25,"att":40,"def":40,"gk":60,"nerve":62,"stamina":67,"seven":72},
    {"id":"grotenhagen-1","name":"Aron","last":"Kirschstein","nr":12,"pos":"LA","age":26,"att":62,"def":58,"gk":20,"nerve":66,"stamina":65},
@@ -1500,7 +1500,7 @@
    {"id":"grotenhagen-14","name":"Viktor","last":"Kaltenrode","nr":5,"pos":"RL","age":27,"att":40,"def":72,"gk":20,"nerve":59,"stamina":78},
    {"id":"grotenhagen-15","name":"Hannes","last":"Dammerwald","nr":73,"pos":"KR","age":20,"att":41,"def":57,"gk":20,"nerve":61,"stamina":72}
   ]},
- {"id":"hellerup","name":"TV Hellerbeck","short":"Hellerbeck","color":"#ff6700","ink":"#ffffff","hall":"Hellerhalle","cap":700,"coach":"Mirco Sander","style":"Verliert selten zu Hause.","level":3,"st":1,"crest":{"shape":"raute","pat":"quer","sym":""},
+ {"id":"hellerup","name":"TV Hellerbeck","short":"Hellerbeck","color":"#ff6700","ink":"#ffffff","hall":"Hellerhalle","cap":700,"coach":"Mirco Sander","style":"Verliert selten zu Hause.","level":3,"st":1,"crest":{"shape":"raute","pat":"quer","sym":""},"geo":[52.37,9.58],
   "players":[
    {"id":"hellerup-0","name":"Tim","last":"Bärenlehner","nr":12,"pos":"TW","age":26,"att":40,"def":40,"gk":57,"nerve":66,"stamina":64,"seven":56},
    {"id":"hellerup-1","name":"Lasse","last":"Farnweber","nr":50,"pos":"LA","age":31,"att":61,"def":64,"gk":20,"nerve":77,"stamina":66},
@@ -1519,7 +1519,7 @@
    {"id":"hellerup-14","name":"Marko","last":"Apfelstein","nr":46,"pos":"RL","age":30,"att":44,"def":71,"gk":20,"nerve":73,"stamina":64},
    {"id":"hellerup-15","name":"Finn","last":"Hellerrode","nr":66,"pos":"KR","age":19,"att":44,"def":56,"gk":20,"nerve":43,"stamina":81}
   ]},
- {"id":"lippstedt","name":"SG Lippstede","short":"Lippstede","color":"#7209b7","ink":"#ffffff","hall":"Lippehalle","cap":900,"coach":"Arne Kampe","style":"Früher eine große Adresse.","level":3,"st":1,"crest":{"shape":"schild","pat":"halb","sym":""},
+ {"id":"lippstedt","name":"SG Lippstede","short":"Lippstede","color":"#7209b7","ink":"#ffffff","hall":"Lippehalle","cap":900,"coach":"Arne Kampe","style":"Früher eine große Adresse.","level":3,"st":1,"crest":{"shape":"schild","pat":"halb","sym":""},"geo":[52,7.07],
   "players":[
    {"id":"lippstedt-0","name":"Bjarne","last":"Taubenmoser","nr":12,"pos":"TW","age":33,"att":40,"def":40,"gk":60,"nerve":93,"stamina":72,"seven":45},
    {"id":"lippstedt-1","name":"Emil","last":"Storching","nr":3,"pos":"LA","age":29,"att":57,"def":55,"gk":20,"nerve":68,"stamina":70},
@@ -1538,7 +1538,7 @@
    {"id":"lippstedt-14","name":"Marko","last":"Gerberzahn","nr":76,"pos":"RL","age":18,"att":46,"def":74,"gk":20,"nerve":59,"stamina":78},
    {"id":"lippstedt-15","name":"Pavel","last":"Hummelholz","nr":4,"pos":"KR","age":20,"att":41,"def":62,"gk":20,"nerve":52,"stamina":83}
   ]},
- {"id":"muehlhorst","name":"TuS Mühlhorst","short":"Mühlhorst","color":"#432818","ink":"#ffe6a7","hall":"Mühlhorster Halle","cap":600,"coach":"Dieter Wulf","style":"Arbeitet mehr, als er glänzt.","level":3,"st":1,"crest":{"shape":"schild","pat":"halb","sym":"stern"},
+ {"id":"muehlhorst","name":"TuS Mühlhorst","short":"Mühlhorst","color":"#432818","ink":"#ffe6a7","hall":"Mühlhorster Halle","cap":600,"coach":"Dieter Wulf","style":"Arbeitet mehr, als er glänzt.","level":3,"st":1,"crest":{"shape":"schild","pat":"halb","sym":"stern"},"geo":[52.94,9.17],
   "players":[
    {"id":"muehlhorst-0","name":"Miguel","last":"Breitenrode","nr":12,"pos":"TW","age":22,"att":40,"def":40,"gk":57,"nerve":43,"stamina":75,"seven":64},
    {"id":"muehlhorst-1","name":"Aron","last":"Kaltenmoser","nr":25,"pos":"LA","age":28,"att":56,"def":61,"gk":20,"nerve":74,"stamina":63},
@@ -1557,7 +1557,7 @@
    {"id":"muehlhorst-14","name":"Janko","last":"Schlehenrode","nr":11,"pos":"RL","age":29,"att":43,"def":55,"gk":20,"nerve":77,"stamina":73},
    {"id":"muehlhorst-15","name":"Tomasz","last":"Perlenstein","nr":33,"pos":"KR","age":20,"att":43,"def":67,"gk":20,"nerve":69,"stamina":82}
   ]},
- {"id":"ravensiek","name":"HC Ravensiek","short":"Ravensiek","color":"#212529","ink":"#e63946","hall":"Rabennest","cap":650,"coach":"Kim Behrend","style":"Jung, laut und unbekümmert.","level":3,"st":1,"crest":{"shape":"schild","pat":"uni","sym":""},
+ {"id":"ravensiek","name":"HC Ravensiek","short":"Ravensiek","color":"#212529","ink":"#e63946","hall":"Rabennest","cap":650,"coach":"Kim Behrend","style":"Jung, laut und unbekümmert.","level":3,"st":1,"crest":{"shape":"schild","pat":"uni","sym":""},"geo":[51.41,8.05],
   "players":[
    {"id":"ravensiek-0","name":"Janko","last":"Auermoser","nr":21,"pos":"TW","age":31,"att":40,"def":40,"gk":63,"nerve":70,"stamina":74,"seven":50},
    {"id":"ravensiek-1","name":"Mats","last":"Zeisigstein","nr":32,"pos":"LA","age":21,"att":60,"def":58,"gk":20,"nerve":60,"stamina":78},
@@ -1576,7 +1576,7 @@
    {"id":"ravensiek-14","name":"Ole","last":"Spatzenwald","nr":66,"pos":"RL","age":34,"att":46,"def":69,"gk":20,"nerve":80,"stamina":60},
    {"id":"ravensiek-15","name":"Emil","last":"Apfelrode","nr":55,"pos":"KR","age":19,"att":45,"def":63,"gk":20,"nerve":49,"stamina":80}
   ]},
- {"id":"steverhof","name":"DJK Steverhof","short":"Steverhof","color":"#ffd60a","ink":"#003566","hall":"Steverhalle","cap":500,"coach":"Bernhard Ostwald","style":"Aufsteiger ohne Angst.","level":3,"st":1,"crest":{"shape":"schild","pat":"diagonal","sym":"stern"},
+ {"id":"steverhof","name":"DJK Steverhof","short":"Steverhof","color":"#ffd60a","ink":"#003566","hall":"Steverhalle","cap":500,"coach":"Bernhard Ostwald","style":"Aufsteiger ohne Angst.","level":3,"st":1,"crest":{"shape":"schild","pat":"diagonal","sym":"stern"},"geo":[51.8,9.6],
   "players":[
    {"id":"steverhof-0","name":"Ole","last":"Kaltenzahn","nr":21,"pos":"TW","age":34,"att":40,"def":40,"gk":54,"nerve":77,"stamina":59,"seven":63},
    {"id":"steverhof-1","name":"Lasse","last":"Kranichweber","nr":17,"pos":"LA","age":20,"att":53,"def":52,"gk":20,"nerve":69,"stamina":82},
@@ -1595,7 +1595,7 @@
    {"id":"steverhof-14","name":"Nils","last":"Hammerthaler","nr":4,"pos":"RL","age":18,"att":38,"def":61,"gk":20,"nerve":53,"stamina":78},
    {"id":"steverhof-15","name":"Marko","last":"Amselstein","nr":34,"pos":"KR","age":19,"att":38,"def":55,"gk":20,"nerve":63,"stamina":78}
   ]},
- {"id":"ahrbach","name":"TV Ahrbach","short":"Ahrbach","color":"#9b2226","ink":"#ffffff","hall":"Rotweinhalle","cap":950,"coach":"Klaus Nelles","style":"Gefeiert wird erst nach dem Spiel.","level":3,"st":2,"crest":{"shape":"kreis","pat":"quer","sym":"baum"},
+ {"id":"ahrbach","name":"TV Ahrbach","short":"Ahrbach","color":"#9b2226","ink":"#ffffff","hall":"Rotweinhalle","cap":950,"coach":"Klaus Nelles","style":"Gefeiert wird erst nach dem Spiel.","level":3,"st":2,"crest":{"shape":"kreis","pat":"quer","sym":"baum"},"geo":[50.35,7.77],
   "players":[
    {"id":"ahrbach-0","name":"Viktor","last":"Adlerholz","nr":1,"pos":"TW","age":28,"att":40,"def":40,"gk":62,"nerve":69,"stamina":77,"seven":58},
    {"id":"ahrbach-1","name":"Lasse","last":"Enzenwald","nr":39,"pos":"LA","age":21,"att":63,"def":67,"gk":20,"nerve":81,"stamina":72},
@@ -1614,7 +1614,7 @@
    {"id":"ahrbach-14","name":"Nils","last":"Zeisigdorf","nr":18,"pos":"RL","age":33,"att":43,"def":65,"gk":20,"nerve":84,"stamina":66},
    {"id":"ahrbach-15","name":"Hannes","last":"Kirschlehner","nr":68,"pos":"KR","age":18,"att":48,"def":74,"gk":20,"nerve":57,"stamina":82}
   ]},
- {"id":"dillbrunn","name":"HSG Dillbrunn","short":"Dillbrunn","color":"#005f73","ink":"#e9d8a6","hall":"Dillhalle","cap":900,"coach":"Marcel Haas","style":"Kluge Mitte, sichere Hände.","level":3,"st":2,"crest":{"shape":"kreis","pat":"diagonal","sym":"stern"},
+ {"id":"dillbrunn","name":"HSG Dillbrunn","short":"Dillbrunn","color":"#005f73","ink":"#e9d8a6","hall":"Dillhalle","cap":900,"coach":"Marcel Haas","style":"Kluge Mitte, sichere Hände.","level":3,"st":2,"crest":{"shape":"kreis","pat":"diagonal","sym":"stern"},"geo":[51.16,6.18],
   "players":[
    {"id":"dillbrunn-0","name":"Nils","last":"Hummelstein","nr":16,"pos":"TW","age":31,"att":40,"def":40,"gk":62,"nerve":74,"stamina":77,"seven":64},
    {"id":"dillbrunn-1","name":"Bjarne","last":"Edelweber","nr":55,"pos":"LA","age":24,"att":65,"def":57,"gk":20,"nerve":66,"stamina":74},
@@ -1633,7 +1633,7 @@
    {"id":"dillbrunn-14","name":"Viktor","last":"Jägerdorf","nr":11,"pos":"RL","age":18,"att":44,"def":66,"gk":20,"nerve":74,"stamina":71},
    {"id":"dillbrunn-15","name":"Tomasz","last":"Löwendorf","nr":4,"pos":"KR","age":34,"att":42,"def":64,"gk":20,"nerve":77,"stamina":65}
   ]},
- {"id":"eifelau","name":"SV Eifelau","short":"Eifelau","color":"#386641","ink":"#f2e8cf","hall":"Vulkanhalle","cap":700,"coach":"Guido Thelen","style":"Der weiteste Weg der Staffel führt hierher.","level":3,"st":2,"crest":{"shape":"banner","pat":"quer","sym":""},
+ {"id":"eifelau","name":"SV Eifelau","short":"Eifelau","color":"#386641","ink":"#f2e8cf","hall":"Vulkanhalle","cap":700,"coach":"Guido Thelen","style":"Der weiteste Weg der Staffel führt hierher.","level":3,"st":2,"crest":{"shape":"banner","pat":"quer","sym":""},"geo":[50.18,9.01],
   "players":[
    {"id":"eifelau-0","name":"Mats","last":"Kastaniendorf","nr":1,"pos":"TW","age":21,"att":40,"def":40,"gk":62,"nerve":67,"stamina":67,"seven":58},
    {"id":"eifelau-1","name":"Malte","last":"Rotwald","nr":37,"pos":"LA","age":33,"att":59,"def":55,"gk":20,"nerve":96,"stamina":70},
@@ -1652,7 +1652,7 @@
    {"id":"eifelau-14","name":"Mats","last":"Mitteldorf","nr":39,"pos":"RL","age":23,"att":44,"def":71,"gk":20,"nerve":70,"stamina":73},
    {"id":"eifelau-15","name":"Moritz","last":"Seilerwald","nr":74,"pos":"KR","age":24,"att":47,"def":67,"gk":20,"nerve":84,"stamina":76}
   ]},
- {"id":"kinzighof","name":"TSG Kinzighof","short":"Kinzighof","color":"#4361ee","ink":"#ffffff","hall":"Kinzigbogen-Halle","cap":800,"coach":"Jens Rühl","style":"Spielt schnell und denkt später.","level":3,"st":2,"crest":{"shape":"kreis","pat":"halb","sym":"krone"},
+ {"id":"kinzighof","name":"TSG Kinzighof","short":"Kinzighof","color":"#4361ee","ink":"#ffffff","hall":"Kinzigbogen-Halle","cap":800,"coach":"Jens Rühl","style":"Spielt schnell und denkt später.","level":3,"st":2,"crest":{"shape":"kreis","pat":"halb","sym":"krone"},"geo":[50.45,7.34],
   "players":[
    {"id":"kinzighof-0","name":"Sören","last":"Schlehening","nr":12,"pos":"TW","age":32,"att":40,"def":40,"gk":56,"nerve":81,"stamina":77,"seven":65},
    {"id":"kinzighof-1","name":"Erik","last":"Farnholz","nr":53,"pos":"LA","age":27,"att":55,"def":60,"gk":20,"nerve":84,"stamina":78},
@@ -1671,7 +1671,7 @@
    {"id":"kinzighof-14","name":"Malte","last":"Distelmoser","nr":75,"pos":"RL","age":28,"att":44,"def":65,"gk":20,"nerve":77,"stamina":76},
    {"id":"kinzighof-15","name":"Bjarne","last":"Dachswald","nr":55,"pos":"KR","age":25,"att":45,"def":72,"gk":20,"nerve":74,"stamina":66}
   ]},
- {"id":"lahnfels","name":"TuS Lahnfels","short":"Lahnfels","color":"#bc3908","ink":"#ffffff","hall":"Felsenhalle","cap":750,"coach":"Armin Weil","style":"In der Abwehr kaum zu bewegen.","level":3,"st":2,"crest":{"shape":"banner","pat":"halb","sym":"ball"},
+ {"id":"lahnfels","name":"TuS Lahnfels","short":"Lahnfels","color":"#bc3908","ink":"#ffffff","hall":"Felsenhalle","cap":750,"coach":"Armin Weil","style":"In der Abwehr kaum zu bewegen.","level":3,"st":2,"crest":{"shape":"banner","pat":"halb","sym":"ball"},"geo":[51.25,6.78],
   "players":[
    {"id":"lahnfels-0","name":"Rasmus","last":"Hahnenwald","nr":16,"pos":"TW","age":18,"att":40,"def":40,"gk":58,"nerve":56,"stamina":82,"seven":75},
    {"id":"lahnfels-1","name":"Tomasz","last":"Hammerlehner","nr":58,"pos":"LA","age":19,"att":59,"def":61,"gk":20,"nerve":66,"stamina":75},
@@ -1690,7 +1690,7 @@
    {"id":"lahnfels-14","name":"Lasse","last":"Otterweber","nr":77,"pos":"RL","age":18,"att":47,"def":74,"gk":20,"nerve":65,"stamina":71},
    {"id":"lahnfels-15","name":"Sören","last":"Löwenzahn","nr":74,"pos":"KR","age":23,"att":46,"def":68,"gk":20,"nerve":73,"stamina":68}
   ]},
- {"id":"nettetal","name":"HC Nettebach","short":"Nettebach","color":"#e5383b","ink":"#0b090a","hall":"Nettehalle","cap":650,"coach":"Dirk Claßen","style":"Hat einen Torwart für große Tage.","level":3,"st":2,"crest":{"shape":"kreis","pat":"halb","sym":"krone"},
+ {"id":"nettetal","name":"HC Nettebach","short":"Nettebach","color":"#e5383b","ink":"#0b090a","hall":"Nettehalle","cap":650,"coach":"Dirk Claßen","style":"Hat einen Torwart für große Tage.","level":3,"st":2,"crest":{"shape":"kreis","pat":"halb","sym":"krone"},"geo":[51.01,9.46],
   "players":[
    {"id":"nettetal-0","name":"Henrik","last":"Disteldorf","nr":21,"pos":"TW","age":29,"att":40,"def":40,"gk":63,"nerve":80,"stamina":76,"seven":63},
    {"id":"nettetal-1","name":"Till","last":"Hellerstein","nr":43,"pos":"LA","age":25,"att":58,"def":60,"gk":20,"nerve":81,"stamina":73},
@@ -1709,7 +1709,7 @@
    {"id":"nettetal-14","name":"Miguel","last":"Pfeiferstein","nr":35,"pos":"RL","age":27,"att":45,"def":69,"gk":20,"nerve":67,"stamina":85},
    {"id":"nettetal-15","name":"Lukas","last":"Sachsenwald","nr":68,"pos":"KR","age":28,"att":49,"def":67,"gk":20,"nerve":78,"stamina":79}
   ]},
- {"id":"saarbrunn","name":"SG Saarbrunn","short":"Saarbrunn","color":"#14213d","ink":"#fca311","hall":"Saarbrunner Halle","cap":850,"coach":"Pascal Meyer","style":"Grenznah, mit Gästen aus drei Ländern.","level":3,"st":2,"crest":{"shape":"raute","pat":"diagonal","sym":"krone"},
+ {"id":"saarbrunn","name":"SG Saarbrunn","short":"Saarbrunn","color":"#14213d","ink":"#fca311","hall":"Saarbrunner Halle","cap":850,"coach":"Pascal Meyer","style":"Grenznah, mit Gästen aus drei Ländern.","level":3,"st":2,"crest":{"shape":"raute","pat":"diagonal","sym":"krone"},"geo":[50.98,7.59],
   "players":[
    {"id":"saarbrunn-0","name":"Moritz","last":"Vogelzahn","nr":21,"pos":"TW","age":23,"att":40,"def":40,"gk":52,"nerve":72,"stamina":73,"seven":49},
    {"id":"saarbrunn-1","name":"Lasse","last":"Breitenweber","nr":25,"pos":"LA","age":27,"att":58,"def":56,"gk":20,"nerve":71,"stamina":72},
@@ -1728,7 +1728,7 @@
    {"id":"saarbrunn-14","name":"Tim","last":"Flachsing","nr":39,"pos":"RL","age":29,"att":38,"def":64,"gk":20,"nerve":76,"stamina":67},
    {"id":"saarbrunn-15","name":"Mats","last":"Gänsrode","nr":76,"pos":"KR","age":25,"att":44,"def":64,"gk":20,"nerve":73,"stamina":76}
   ]},
- {"id":"wupperau","name":"TSV Wupperau","short":"Wupperau","color":"#70a37f","ink":"#ffffff","hall":"Schwebehalle","cap":600,"coach":"Holger Fricke","style":"Hängt sich in jedes Spiel.","level":3,"st":2,"crest":{"shape":"schild","pat":"diagonal","sym":"welle"},
+ {"id":"wupperau","name":"TSV Wupperau","short":"Wupperau","color":"#70a37f","ink":"#ffffff","hall":"Schwebehalle","cap":600,"coach":"Holger Fricke","style":"Hängt sich in jedes Spiel.","level":3,"st":2,"crest":{"shape":"schild","pat":"diagonal","sym":"welle"},"geo":[50.43,9.35],
   "players":[
    {"id":"wupperau-0","name":"Tim","last":"Distelweber","nr":1,"pos":"TW","age":25,"att":40,"def":40,"gk":52,"nerve":75,"stamina":80,"seven":55},
    {"id":"wupperau-1","name":"Emil","last":"Distelzahn","nr":16,"pos":"LA","age":26,"att":55,"def":55,"gk":20,"nerve":52,"stamina":73},
@@ -1747,7 +1747,7 @@
    {"id":"wupperau-14","name":"Kai","last":"Kastanienmoser","nr":65,"pos":"RL","age":33,"att":48,"def":62,"gk":20,"nerve":90,"stamina":72},
    {"id":"wupperau-15","name":"Jannik","last":"Salzlehner","nr":5,"pos":"KR","age":20,"att":42,"def":70,"gk":20,"nerve":73,"stamina":84}
   ]},
- {"id":"albfeld","name":"TV Albfeld","short":"Albfeld","color":"#c1121f","ink":"#fdf0d5","hall":"Albfeldhalle","cap":1100,"coach":"Martin Hägele","style":"Seit Jahren oben dabei.","level":3,"st":3,"crest":{"shape":"schild","pat":"diagonal","sym":""},
+ {"id":"albfeld","name":"TV Albfeld","short":"Albfeld","color":"#c1121f","ink":"#fdf0d5","hall":"Albfeldhalle","cap":1100,"coach":"Martin Hägele","style":"Seit Jahren oben dabei.","level":3,"st":3,"crest":{"shape":"schild","pat":"diagonal","sym":""},"geo":[48.16,11.72],
   "players":[
    {"id":"albfeld-0","name":"Henrik","last":"Seilerlehner","nr":16,"pos":"TW","age":27,"att":40,"def":40,"gk":61,"nerve":80,"stamina":64,"seven":57},
    {"id":"albfeld-1","name":"Viktor","last":"Nussdorf","nr":65,"pos":"LA","age":28,"att":64,"def":64,"gk":20,"nerve":85,"stamina":60},
@@ -1766,7 +1766,7 @@
    {"id":"albfeld-14","name":"Jannik","last":"Knollzahn","nr":7,"pos":"RL","age":22,"att":49,"def":84,"gk":20,"nerve":64,"stamina":83},
    {"id":"albfeld-15","name":"Marvin","last":"Amseling","nr":20,"pos":"KR","age":18,"att":40,"def":68,"gk":20,"nerve":73,"stamina":81}
   ]},
- {"id":"donauried","name":"HSG Donauried","short":"Donauried","color":"#0353a4","ink":"#ffffff","hall":"Donauhalle","cap":900,"coach":"Florian Kastl","style":"Breiter Kader, viel Wechsel.","level":3,"st":3,"crest":{"shape":"kreis","pat":"quer","sym":""},
+ {"id":"donauried","name":"HSG Donauried","short":"Donauried","color":"#0353a4","ink":"#ffffff","hall":"Donauhalle","cap":900,"coach":"Florian Kastl","style":"Breiter Kader, viel Wechsel.","level":3,"st":3,"crest":{"shape":"kreis","pat":"quer","sym":""},"geo":[49.99,9.74],
   "players":[
    {"id":"donauried-0","name":"Bjarne","last":"Ritterdorf","nr":16,"pos":"TW","age":22,"att":40,"def":40,"gk":61,"nerve":46,"stamina":73,"seven":68},
    {"id":"donauried-1","name":"Erik","last":"Seilering","nr":38,"pos":"LA","age":32,"att":63,"def":60,"gk":20,"nerve":96,"stamina":74},
@@ -1785,7 +1785,7 @@
    {"id":"donauried-14","name":"Marvin","last":"Neuhagen","nr":55,"pos":"RL","age":18,"att":38,"def":68,"gk":20,"nerve":50,"stamina":72},
    {"id":"donauried-15","name":"Viktor","last":"Adlerwald","nr":24,"pos":"KR","age":25,"att":42,"def":78,"gk":20,"nerve":60,"stamina":65}
   ]},
- {"id":"filstal","name":"SV Filstetten","short":"Filstetten","color":"#f77f00","ink":"#003049","hall":"Filsarena","cap":850,"coach":"Steffen Maier","style":"Rückraum mit Wucht.","level":3,"st":3,"crest":{"shape":"banner","pat":"diagonal","sym":"blitz"},
+ {"id":"filstal","name":"SV Filstetten","short":"Filstetten","color":"#f77f00","ink":"#003049","hall":"Filsarena","cap":850,"coach":"Steffen Maier","style":"Rückraum mit Wucht.","level":3,"st":3,"crest":{"shape":"banner","pat":"diagonal","sym":"blitz"},"geo":[49.47,9.41],
   "players":[
    {"id":"filstal-0","name":"Pavel","last":"Salzdorf","nr":21,"pos":"TW","age":22,"att":40,"def":40,"gk":61,"nerve":62,"stamina":72,"seven":48},
    {"id":"filstal-1","name":"Nils","last":"Ritterwald","nr":43,"pos":"LA","age":26,"att":59,"def":61,"gk":20,"nerve":78,"stamina":74},
@@ -1804,7 +1804,7 @@
    {"id":"filstal-14","name":"Tomasz","last":"Golddorf","nr":12,"pos":"RL","age":19,"att":55,"def":84,"gk":20,"nerve":69,"stamina":72},
    {"id":"filstal-15","name":"Philipp","last":"Marderrode","nr":39,"pos":"KR","age":31,"att":51,"def":72,"gk":20,"nerve":87,"stamina":68}
   ]},
- {"id":"hegauer","name":"HC Hegauer Land","short":"Hegauer Land","color":"#588157","ink":"#ffffff","hall":"Hegauhalle","cap":750,"coach":"Roland Bohl","style":"Bergauf spielen sie am liebsten.","level":3,"st":3,"crest":{"shape":"raute","pat":"uni","sym":"ball"},
+ {"id":"hegauer","name":"HC Hegauer Land","short":"Hegauer Land","color":"#588157","ink":"#ffffff","hall":"Hegauhalle","cap":750,"coach":"Roland Bohl","style":"Bergauf spielen sie am liebsten.","level":3,"st":3,"crest":{"shape":"raute","pat":"uni","sym":"ball"},"geo":[48.98,9.59],
   "players":[
    {"id":"hegauer-0","name":"Finn","last":"Apfellehner","nr":21,"pos":"TW","age":18,"att":40,"def":40,"gk":60,"nerve":51,"stamina":72,"seven":57},
    {"id":"hegauer-1","name":"Mats","last":"Auerhagen","nr":48,"pos":"LA","age":19,"att":61,"def":61,"gk":20,"nerve":66,"stamina":80},
@@ -1823,7 +1823,7 @@
    {"id":"hegauer-14","name":"Lasse","last":"Kesselstein","nr":73,"pos":"RL","age":23,"att":49,"def":75,"gk":20,"nerve":68,"stamina":79},
    {"id":"hegauer-15","name":"Felix","last":"Biederdorf","nr":12,"pos":"KR","age":18,"att":50,"def":80,"gk":20,"nerve":58,"stamina":78}
   ]},
- {"id":"isarwinkel","name":"TSV Isarried","short":"Isarried","color":"#48cae4","ink":"#03045e","hall":"Isarhalle","cap":700,"coach":"Veronika Huber","style":"Technisch sauber, manchmal zu brav.","level":3,"st":3,"crest":{"shape":"kreis","pat":"streifen","sym":"krone"},
+ {"id":"isarwinkel","name":"TSV Isarried","short":"Isarried","color":"#48cae4","ink":"#03045e","hall":"Isarhalle","cap":700,"coach":"Veronika Huber","style":"Technisch sauber, manchmal zu brav.","level":3,"st":3,"crest":{"shape":"kreis","pat":"streifen","sym":"krone"},"geo":[48.3,9.4],
   "players":[
    {"id":"isarwinkel-0","name":"Moritz","last":"Kirschweber","nr":16,"pos":"TW","age":33,"att":40,"def":40,"gk":57,"nerve":83,"stamina":59,"seven":68},
    {"id":"isarwinkel-1","name":"Hannes","last":"Amselthaler","nr":20,"pos":"LA","age":23,"att":63,"def":62,"gk":20,"nerve":48,"stamina":78},
@@ -1842,7 +1842,7 @@
    {"id":"isarwinkel-14","name":"Pavel","last":"Jägerthaler","nr":37,"pos":"RL","age":29,"att":48,"def":65,"gk":20,"nerve":84,"stamina":74},
    {"id":"isarwinkel-15","name":"Lukas","last":"Flachshagen","nr":55,"pos":"KR","age":18,"att":43,"def":65,"gk":20,"nerve":45,"stamina":77}
   ]},
- {"id":"neckarau","name":"SG Neckarhalden","short":"Neckarhalden","color":"#780000","ink":"#ffffff","hall":"Haldenhalle","cap":800,"coach":"Oliver Kübler","style":"Alte Rivalen, volle Halle.","level":3,"st":3,"crest":{"shape":"kreis","pat":"quer","sym":"krone"},
+ {"id":"neckarau","name":"SG Neckarhalden","short":"Neckarhalden","color":"#780000","ink":"#ffffff","hall":"Haldenhalle","cap":800,"coach":"Oliver Kübler","style":"Alte Rivalen, volle Halle.","level":3,"st":3,"crest":{"shape":"kreis","pat":"quer","sym":"krone"},"geo":[48.06,12.13],
   "players":[
    {"id":"neckarau-0","name":"Marvin","last":"Jägerholz","nr":12,"pos":"TW","age":30,"att":40,"def":40,"gk":59,"nerve":65,"stamina":69,"seven":59},
    {"id":"neckarau-1","name":"Till","last":"Marderhagen","nr":5,"pos":"LA","age":22,"att":56,"def":56,"gk":20,"nerve":66,"stamina":86},
@@ -1861,7 +1861,7 @@
    {"id":"neckarau-14","name":"Kai","last":"Knollthaler","nr":70,"pos":"RL","age":20,"att":40,"def":67,"gk":20,"nerve":60,"stamina":78},
    {"id":"neckarau-15","name":"Mikkel","last":"Neuthaler","nr":61,"pos":"KR","age":20,"att":43,"def":57,"gk":20,"nerve":47,"stamina":69}
   ]},
- {"id":"remstal","name":"TSB Remsbach","short":"Remsbach","color":"#80b918","ink":"#1b4332","hall":"Remsbachhalle","cap":650,"coach":"Achim Schwab","style":"Fünf Brüderpaare in zehn Jahren.","level":3,"st":3,"crest":{"shape":"kreis","pat":"uni","sym":"baum"},
+ {"id":"remstal","name":"TSB Remsbach","short":"Remsbach","color":"#80b918","ink":"#1b4332","hall":"Remsbachhalle","cap":650,"coach":"Achim Schwab","style":"Fünf Brüderpaare in zehn Jahren.","level":3,"st":3,"crest":{"shape":"kreis","pat":"uni","sym":"baum"},"geo":[48.83,10.77],
   "players":[
    {"id":"remstal-0","name":"Felix","last":"Biedermoser","nr":12,"pos":"TW","age":21,"att":40,"def":40,"gk":57,"nerve":69,"stamina":82,"seven":63},
    {"id":"remstal-1","name":"Tim","last":"Edelrode","nr":75,"pos":"LA","age":19,"att":60,"def":53,"gk":20,"nerve":77,"stamina":82},
@@ -1880,7 +1880,7 @@
    {"id":"remstal-14","name":"Emil","last":"Morgenmoser","nr":6,"pos":"RL","age":18,"att":44,"def":68,"gk":20,"nerve":61,"stamina":65},
    {"id":"remstal-15","name":"Mats","last":"Jägerlehner","nr":43,"pos":"KR","age":20,"att":38,"def":65,"gk":20,"nerve":57,"stamina":78}
   ]},
- {"id":"schwarzwald","name":"TuS Schwarzgrund","short":"Schwarzgrund","color":"#1b4332","ink":"#ffffff","hall":"Tannengrundhalle","cap":550,"coach":"Eugen Faist","style":"Froh über jeden Punkt.","level":3,"st":3,"crest":{"shape":"banner","pat":"uni","sym":""},
+ {"id":"schwarzwald","name":"TuS Schwarzgrund","short":"Schwarzgrund","color":"#1b4332","ink":"#ffffff","hall":"Tannengrundhalle","cap":550,"coach":"Eugen Faist","style":"Froh über jeden Punkt.","level":3,"st":3,"crest":{"shape":"banner","pat":"uni","sym":""},"geo":[48.94,10.19],
   "players":[
    {"id":"schwarzwald-0","name":"Henrik","last":"Zeisiging","nr":16,"pos":"TW","age":19,"att":40,"def":40,"gk":55,"nerve":63,"stamina":82,"seven":55},
    {"id":"schwarzwald-1","name":"Jannik","last":"Enzenrode","nr":58,"pos":"LA","age":18,"att":47,"def":47,"gk":20,"nerve":45,"stamina":76},
@@ -1899,7 +1899,7 @@
    {"id":"schwarzwald-14","name":"Luka","last":"Auerrode","nr":31,"pos":"RL","age":27,"att":39,"def":61,"gk":20,"nerve":76,"stamina":69},
    {"id":"schwarzwald-15","name":"Lasse","last":"Pfeiferwald","nr":30,"pos":"KR","age":20,"att":38,"def":67,"gk":20,"nerve":53,"stamina":82}
   ]},
- {"id":"altenrode","name":"TSV Altenrodt","short":"Altenrodt","color":"#495057","ink":"#ffd166","hall":"Rodthalle","cap":600,"coach":"Mario Beck","style":"Meister der Regionalliga Mitte.","level":4,"crest":{"shape":"kreis","pat":"streifen","sym":""},
+ {"id":"altenrode","name":"TSV Altenrodt","short":"Altenrodt","color":"#495057","ink":"#ffd166","hall":"Rodthalle","cap":600,"coach":"Mario Beck","style":"Meister der Regionalliga Mitte.","level":4,"crest":{"shape":"kreis","pat":"streifen","sym":""},"geo":[53.55,11.92],
   "players":[
    {"id":"altenrode-0","name":"Aron","last":"Hopfenweber","nr":1,"pos":"TW","age":23,"att":40,"def":40,"gk":59,"nerve":62,"stamina":81,"seven":64},
    {"id":"altenrode-1","name":"Luka","last":"Hammermoser","nr":11,"pos":"LA","age":29,"att":58,"def":67,"gk":20,"nerve":72,"stamina":74},
@@ -1918,7 +1918,7 @@
    {"id":"altenrode-14","name":"Tomasz","last":"Pfeiferzahn","nr":49,"pos":"RL","age":22,"att":47,"def":72,"gk":20,"nerve":57,"stamina":77},
    {"id":"altenrode-15","name":"Finn","last":"Quittenthaler","nr":71,"pos":"KR","age":24,"att":38,"def":52,"gk":20,"nerve":76,"stamina":73}
   ]},
- {"id":"bruckfeld","name":"SC Bruckfeld","short":"Bruckfeld","color":"#ef476f","ink":"#ffffff","hall":"Brucker Halle","cap":550,"coach":"Tim Reuter","style":"Steigt auf und staunt.","level":4,"crest":{"shape":"schild","pat":"halb","sym":""},
+ {"id":"bruckfeld","name":"SC Bruckfeld","short":"Bruckfeld","color":"#ef476f","ink":"#ffffff","hall":"Brucker Halle","cap":550,"coach":"Tim Reuter","style":"Steigt auf und staunt.","level":4,"crest":{"shape":"schild","pat":"halb","sym":""},"geo":[52.26,7.49],
   "players":[
    {"id":"bruckfeld-0","name":"Erik","last":"Seilerrode","nr":21,"pos":"TW","age":19,"att":40,"def":40,"gk":57,"nerve":68,"stamina":74,"seven":52},
    {"id":"bruckfeld-1","name":"Finn","last":"Auerholz","nr":26,"pos":"LA","age":18,"att":54,"def":60,"gk":20,"nerve":50,"stamina":75},
@@ -1937,7 +1937,7 @@
    {"id":"bruckfeld-14","name":"Hannes","last":"Schlehendorf","nr":46,"pos":"RL","age":20,"att":45,"def":71,"gk":20,"nerve":62,"stamina":80},
    {"id":"bruckfeld-15","name":"Tomasz","last":"Nusszahn","nr":56,"pos":"KR","age":18,"att":38,"def":67,"gk":20,"nerve":63,"stamina":71}
   ]},
- {"id":"doernbach","name":"TV Dörnbach","short":"Dörnbach","color":"#073b4c","ink":"#06d6a0","hall":"Dörnhalle","cap":500,"coach":"Lars Heinen","style":"Viele Freunde, ein Team.","level":4,"crest":{"shape":"banner","pat":"uni","sym":"blitz"},
+ {"id":"doernbach","name":"TV Dörnbach","short":"Dörnbach","color":"#073b4c","ink":"#06d6a0","hall":"Dörnhalle","cap":500,"coach":"Lars Heinen","style":"Viele Freunde, ein Team.","level":4,"crest":{"shape":"banner","pat":"uni","sym":"blitz"},"geo":[49.98,8.17],
   "players":[
    {"id":"doernbach-0","name":"Tim","last":"Pfeiferweber","nr":21,"pos":"TW","age":25,"att":40,"def":40,"gk":63,"nerve":74,"stamina":87,"seven":75},
    {"id":"doernbach-1","name":"Janko","last":"Gerberholz","nr":14,"pos":"LA","age":34,"att":66,"def":58,"gk":20,"nerve":82,"stamina":71},
@@ -1956,7 +1956,7 @@
    {"id":"doernbach-14","name":"Malte","last":"Kranichthaler","nr":71,"pos":"RL","age":23,"att":43,"def":68,"gk":20,"nerve":58,"stamina":80},
    {"id":"doernbach-15","name":"Felix","last":"Biederweber","nr":36,"pos":"KR","age":33,"att":41,"def":61,"gk":20,"nerve":88,"stamina":70}
   ]},
- {"id":"ellernau","name":"SG Ellernau","short":"Ellernau","color":"#9a031e","ink":"#fb8b24","hall":"Ellernhalle","cap":500,"coach":"Nico Strobel","style":"Kommt mit zwei Bussen Fans.","level":4,"crest":{"shape":"banner","pat":"uni","sym":""},
+ {"id":"ellernau","name":"SG Ellernau","short":"Ellernau","color":"#9a031e","ink":"#fb8b24","hall":"Ellernhalle","cap":500,"coach":"Nico Strobel","style":"Kommt mit zwei Bussen Fans.","level":4,"crest":{"shape":"banner","pat":"uni","sym":""},"geo":[47.74,10.24],
   "players":[
    {"id":"ellernau-0","name":"Sören","last":"Knollwald","nr":21,"pos":"TW","age":32,"att":40,"def":40,"gk":54,"nerve":68,"stamina":83,"seven":45},
    {"id":"ellernau-1","name":"Pavel","last":"Kirschthaler","nr":76,"pos":"LA","age":25,"att":53,"def":53,"gk":20,"nerve":62,"stamina":68},
@@ -1975,7 +1975,7 @@
    {"id":"ellernau-14","name":"Marko","last":"Freiwald","nr":37,"pos":"RL","age":19,"att":38,"def":56,"gk":20,"nerve":44,"stamina":84},
    {"id":"ellernau-15","name":"Janko","last":"Neuzahn","nr":52,"pos":"KR","age":32,"att":38,"def":59,"gk":20,"nerve":78,"stamina":67}
   ]},
- {"id":"flachsberg","name":"HV Flachsberg","short":"Flachsberg","color":"#5e548e","ink":"#ffffff","hall":"Flachshalle","cap":650,"coach":"Gerrit Ohm","style":"Gewinnt gern knapp.","level":4,"crest":{"shape":"banner","pat":"streifen","sym":"krone"},
+ {"id":"flachsberg","name":"HV Flachsberg","short":"Flachsberg","color":"#5e548e","ink":"#ffffff","hall":"Flachshalle","cap":650,"coach":"Gerrit Ohm","style":"Gewinnt gern knapp.","level":4,"crest":{"shape":"banner","pat":"streifen","sym":"krone"},"geo":[51.12,12.14],
   "players":[
    {"id":"flachsberg-0","name":"Nils","last":"Schlehenstein","nr":1,"pos":"TW","age":19,"att":40,"def":40,"gk":57,"nerve":59,"stamina":81,"seven":58},
    {"id":"flachsberg-1","name":"Kai","last":"Eckermoser","nr":70,"pos":"LA","age":22,"att":60,"def":56,"gk":20,"nerve":65,"stamina":81},
@@ -1994,7 +1994,7 @@
    {"id":"flachsberg-14","name":"Lasse","last":"Ritterzahn","nr":28,"pos":"RL","age":19,"att":42,"def":62,"gk":20,"nerve":57,"stamina":76},
    {"id":"flachsberg-15","name":"Tomasz","last":"Schäferlehner","nr":56,"pos":"KR","age":34,"att":47,"def":68,"gk":20,"nerve":76,"stamina":66}
   ]},
- {"id":"geestrand","name":"MTV Geestrand","short":"Geestrand","color":"#219ebc","ink":"#ffffff","hall":"Geesthalle","cap":550,"coach":"Heiko Thode","style":"Wetterfest und zäh.","level":4,"crest":{"shape":"kreis","pat":"uni","sym":"krone"},
+ {"id":"geestrand","name":"MTV Geestrand","short":"Geestrand","color":"#219ebc","ink":"#ffffff","hall":"Geesthalle","cap":550,"coach":"Heiko Thode","style":"Wetterfest und zäh.","level":4,"crest":{"shape":"kreis","pat":"uni","sym":"krone"},"geo":[51.95,10.24],
   "players":[
    {"id":"geestrand-0","name":"Ole","last":"Nussholz","nr":12,"pos":"TW","age":28,"att":40,"def":40,"gk":57,"nerve":82,"stamina":70,"seven":53},
    {"id":"geestrand-1","name":"Jannik","last":"Kraniching","nr":16,"pos":"LA","age":25,"att":55,"def":61,"gk":20,"nerve":66,"stamina":64},
@@ -2013,7 +2013,7 @@
    {"id":"geestrand-14","name":"Emil","last":"Mardermoser","nr":50,"pos":"RL","age":26,"att":39,"def":71,"gk":20,"nerve":69,"stamina":70},
    {"id":"geestrand-15","name":"Marko","last":"Schäferwald","nr":37,"pos":"KR","age":26,"att":39,"def":69,"gk":20,"nerve":77,"stamina":75}
   ]},
- {"id":"heidgraben","name":"SV Heidgraben","short":"Heidgraben","color":"#6a994e","ink":"#ffffff","hall":"Grabenhalle","cap":500,"coach":"Rita Engels","style":"Neu auf dieser Bühne.","level":4,"crest":{"shape":"kreis","pat":"halb","sym":"blitz"},
+ {"id":"heidgraben","name":"SV Heidgraben","short":"Heidgraben","color":"#6a994e","ink":"#ffffff","hall":"Grabenhalle","cap":500,"coach":"Rita Engels","style":"Neu auf dieser Bühne.","level":4,"crest":{"shape":"kreis","pat":"halb","sym":"blitz"},"geo":[50.46,8.27],
   "players":[
    {"id":"heidgraben-0","name":"Erik","last":"Marderweber","nr":16,"pos":"TW","age":21,"att":40,"def":40,"gk":58,"nerve":73,"stamina":74,"seven":69},
    {"id":"heidgraben-1","name":"Aron","last":"Taubenrode","nr":39,"pos":"LA","age":25,"att":51,"def":45,"gk":20,"nerve":54,"stamina":79},
@@ -2032,7 +2032,7 @@
    {"id":"heidgraben-14","name":"Pavel","last":"Enzenmoser","nr":2,"pos":"RL","age":31,"att":38,"def":67,"gk":20,"nerve":76,"stamina":76},
    {"id":"heidgraben-15","name":"Henrik","last":"Nusshagen","nr":34,"pos":"KR","age":33,"att":38,"def":53,"gk":20,"nerve":82,"stamina":77}
   ]},
- {"id":"innau","name":"TSV Innau","short":"Innau","color":"#d62828","ink":"#ffffff","hall":"Innhalle","cap":600,"coach":"Sepp Gruber","style":"Halb Dorf, halb Mannschaft.","level":4,"crest":{"shape":"raute","pat":"diagonal","sym":"stern"},
+ {"id":"innau","name":"TSV Innau","short":"Innau","color":"#d62828","ink":"#ffffff","hall":"Innhalle","cap":600,"coach":"Sepp Gruber","style":"Halb Dorf, halb Mannschaft.","level":4,"crest":{"shape":"raute","pat":"diagonal","sym":"stern"},"geo":[47.95,8.28],
   "players":[
    {"id":"innau-0","name":"Jannik","last":"Gerberthaler","nr":16,"pos":"TW","age":31,"att":40,"def":40,"gk":60,"nerve":86,"stamina":67,"seven":50},
    {"id":"innau-1","name":"Philipp","last":"Hammerstein","nr":53,"pos":"LA","age":26,"att":60,"def":64,"gk":20,"nerve":66,"stamina":68},
@@ -2051,7 +2051,7 @@
    {"id":"innau-14","name":"Jannik","last":"Quittenmoser","nr":26,"pos":"RL","age":20,"att":41,"def":61,"gk":20,"nerve":57,"stamina":82},
    {"id":"innau-15","name":"Jannik","last":"Enzenweber","nr":9,"pos":"KR","age":19,"att":42,"def":60,"gk":20,"nerve":64,"stamina":74}
   ]},
- {"id":"jossgrund","name":"HSG Jossatal","short":"Jossatal","color":"#344e41","ink":"#dad7cd","hall":"Jossahalle","cap":500,"coach":"Rainer Kress","style":"Spielt, was die Kraft hergibt.","level":4,"crest":{"shape":"raute","pat":"diagonal","sym":"blitz"},
+ {"id":"jossgrund","name":"HSG Jossatal","short":"Jossatal","color":"#344e41","ink":"#dad7cd","hall":"Jossahalle","cap":500,"coach":"Rainer Kress","style":"Spielt, was die Kraft hergibt.","level":4,"crest":{"shape":"raute","pat":"diagonal","sym":"blitz"},"geo":[51.03,14.87],
   "players":[
    {"id":"jossgrund-0","name":"Rasmus","last":"Forsting","nr":1,"pos":"TW","age":34,"att":40,"def":40,"gk":55,"nerve":75,"stamina":60,"seven":56},
    {"id":"jossgrund-1","name":"Kai","last":"Weiherthaler","nr":22,"pos":"LA","age":26,"att":59,"def":59,"gk":20,"nerve":55,"stamina":79},
@@ -2070,7 +2070,7 @@
    {"id":"jossgrund-14","name":"Tim","last":"Kirschwald","nr":62,"pos":"RL","age":22,"att":44,"def":70,"gk":20,"nerve":59,"stamina":73},
    {"id":"jossgrund-15","name":"Miguel","last":"Mittelwald","nr":65,"pos":"KR","age":18,"att":38,"def":70,"gk":20,"nerve":59,"stamina":71}
   ]},
- {"id":"kaiserau","name":"FC Kaiserwald","short":"Kaiserwald","color":"#ffb703","ink":"#023047","hall":"Kaiserhalle","cap":700,"coach":"Miro Banic","style":"Fußballverein mit Handballherz.","level":4,"crest":{"shape":"raute","pat":"streifen","sym":"welle"},
+ {"id":"kaiserau","name":"FC Kaiserwald","short":"Kaiserwald","color":"#ffb703","ink":"#023047","hall":"Kaiserhalle","cap":700,"coach":"Miro Banic","style":"Fußballverein mit Handballherz.","level":4,"crest":{"shape":"raute","pat":"streifen","sym":"welle"},"geo":[51.58,7.38],
   "players":[
    {"id":"kaiserau-0","name":"Sören","last":"Taubenstein","nr":1,"pos":"TW","age":23,"att":40,"def":40,"gk":59,"nerve":81,"stamina":74,"seven":64},
    {"id":"kaiserau-1","name":"Mats","last":"Hellerzahn","nr":75,"pos":"LA","age":30,"att":65,"def":63,"gk":20,"nerve":74,"stamina":63},
@@ -2089,7 +2089,7 @@
    {"id":"kaiserau-14","name":"Jonas","last":"Espening","nr":57,"pos":"RL","age":33,"att":38,"def":62,"gk":20,"nerve":81,"stamina":63},
    {"id":"kaiserau-15","name":"Miguel","last":"Apfelmoser","nr":5,"pos":"KR","age":19,"att":44,"def":63,"gk":20,"nerve":70,"stamina":70}
   ]},
- {"id":"leinefelde","name":"TuS Leinetal","short":"Leinetal","color":"#a663cc","ink":"#ffffff","hall":"Leinehalle","cap":600,"coach":"Jörg Wenzel","style":"Schwer zu lesen, auch für den Trainer.","level":4,"crest":{"shape":"schild","pat":"halb","sym":"stern"},
+ {"id":"leinefelde","name":"TuS Leinetal","short":"Leinetal","color":"#a663cc","ink":"#ffffff","hall":"Leinehalle","cap":600,"coach":"Jörg Wenzel","style":"Schwer zu lesen, auch für den Trainer.","level":4,"crest":{"shape":"schild","pat":"halb","sym":"stern"},"geo":[49.18,7.68],
   "players":[
    {"id":"leinefelde-0","name":"Nils","last":"Pfeifering","nr":1,"pos":"TW","age":27,"att":40,"def":40,"gk":54,"nerve":63,"stamina":66,"seven":45},
    {"id":"leinefelde-1","name":"Miguel","last":"Jägerrode","nr":57,"pos":"LA","age":29,"att":58,"def":60,"gk":20,"nerve":78,"stamina":56},
@@ -2108,7 +2108,7 @@
    {"id":"leinefelde-14","name":"Malte","last":"Hammerwald","nr":72,"pos":"RL","age":22,"att":38,"def":66,"gk":20,"nerve":57,"stamina":69},
    {"id":"leinefelde-15","name":"Ole","last":"Löwenthaler","nr":7,"pos":"KR","age":20,"att":38,"def":61,"gk":20,"nerve":63,"stamina":73}
   ]},
- {"id":"mosbruch","name":"TV Moselbruch","short":"Moselbruch","color":"#b08968","ink":"#ffffff","hall":"Moselhalle","cap":550,"coach":"Theo Kaspers","style":"Gute Laune, gute Würfe.","level":4,"crest":{"shape":"raute","pat":"diagonal","sym":""},
+ {"id":"mosbruch","name":"TV Moselbruch","short":"Moselbruch","color":"#b08968","ink":"#ffffff","hall":"Moselhalle","cap":550,"coach":"Theo Kaspers","style":"Gute Laune, gute Würfe.","level":4,"crest":{"shape":"raute","pat":"diagonal","sym":""},"geo":[49.17,11.91],
   "players":[
    {"id":"mosbruch-0","name":"Till","last":"Jägermoser","nr":1,"pos":"TW","age":25,"att":40,"def":40,"gk":58,"nerve":54,"stamina":75,"seven":39},
    {"id":"mosbruch-1","name":"Pavel","last":"Salzwald","nr":35,"pos":"LA","age":30,"att":57,"def":52,"gk":20,"nerve":76,"stamina":69},
@@ -2127,7 +2127,7 @@
    {"id":"mosbruch-14","name":"Finn","last":"Schlehenzahn","nr":72,"pos":"RL","age":20,"att":40,"def":67,"gk":20,"nerve":69,"stamina":80},
    {"id":"mosbruch-15","name":"Tim","last":"Schlehenmoser","nr":9,"pos":"KR","age":33,"att":41,"def":65,"gk":20,"nerve":87,"stamina":69}
   ]},
- {"id":"nordheide","name":"SG Nordheide","short":"Nordheide","color":"#e76f51","ink":"#264653","hall":"Heidjerhalle","cap":600,"coach":"Inga Bartels","style":"Läuft und läuft.","level":4,"crest":{"shape":"schild","pat":"diagonal","sym":""},
+ {"id":"nordheide","name":"SG Nordheide","short":"Nordheide","color":"#e76f51","ink":"#264653","hall":"Heidjerhalle","cap":600,"coach":"Inga Bartels","style":"Läuft und läuft.","level":4,"crest":{"shape":"schild","pat":"diagonal","sym":""},"geo":[52.8,12.15],
   "players":[
    {"id":"nordheide-0","name":"Tomasz","last":"Biederhagen","nr":21,"pos":"TW","age":31,"att":40,"def":40,"gk":60,"nerve":94,"stamina":71,"seven":58},
    {"id":"nordheide-1","name":"Mikkel","last":"Dammerthaler","nr":28,"pos":"LA","age":31,"att":58,"def":50,"gk":20,"nerve":89,"stamina":75},
@@ -2146,7 +2146,7 @@
    {"id":"nordheide-14","name":"Philipp","last":"Kranichdorf","nr":22,"pos":"RL","age":31,"att":38,"def":66,"gk":20,"nerve":70,"stamina":63},
    {"id":"nordheide-15","name":"Malte","last":"Forststein","nr":16,"pos":"KR","age":26,"att":46,"def":73,"gk":20,"nerve":73,"stamina":78}
   ]},
- {"id":"oderbruch","name":"HC Oderbrück","short":"Oderbrück","color":"#1b263b","ink":"#e0e1dd","hall":"Oderhalle","cap":550,"coach":"Karsten Wilke","style":"Späte Tore sind ihr Markenzeichen.","level":4,"crest":{"shape":"schild","pat":"uni","sym":"ball"},
+ {"id":"oderbruch","name":"HC Oderbrück","short":"Oderbrück","color":"#1b263b","ink":"#e0e1dd","hall":"Oderhalle","cap":550,"coach":"Karsten Wilke","style":"Späte Tore sind ihr Markenzeichen.","level":4,"crest":{"shape":"schild","pat":"uni","sym":"ball"},"geo":[51.97,8.14],
   "players":[
    {"id":"oderbruch-0","name":"Erik","last":"Dachszahn","nr":12,"pos":"TW","age":19,"att":40,"def":40,"gk":56,"nerve":68,"stamina":79,"seven":56},
    {"id":"oderbruch-1","name":"Nils","last":"Adlerdorf","nr":10,"pos":"LA","age":22,"att":61,"def":62,"gk":20,"nerve":70,"stamina":81},
@@ -2165,7 +2165,7 @@
    {"id":"oderbruch-14","name":"Jonas","last":"Hammerdorf","nr":59,"pos":"RL","age":19,"att":46,"def":72,"gk":20,"nerve":61,"stamina":69},
    {"id":"oderbruch-15","name":"Emil","last":"Salzweber","nr":66,"pos":"KR","age":34,"att":43,"def":67,"gk":20,"nerve":80,"stamina":79}
   ]},
- {"id":"paderau","name":"DJK Paderau","short":"Paderau","color":"#ff006e","ink":"#ffffff","hall":"Paderhalle","cap":500,"coach":"Ulf Rensing","style":"Der Außenseiter fühlt sich wohl.","level":4,"crest":{"shape":"schild","pat":"uni","sym":""},
+ {"id":"paderau","name":"DJK Paderau","short":"Paderau","color":"#ff006e","ink":"#ffffff","hall":"Paderhalle","cap":500,"coach":"Ulf Rensing","style":"Der Außenseiter fühlt sich wohl.","level":4,"crest":{"shape":"schild","pat":"uni","sym":""},"geo":[49.65,8.55],
   "players":[
    {"id":"paderau-0","name":"Rasmus","last":"Neuing","nr":1,"pos":"TW","age":22,"att":40,"def":40,"gk":61,"nerve":65,"stamina":73,"seven":61},
    {"id":"paderau-1","name":"Viktor","last":"Kastanienzahn","nr":44,"pos":"LA","age":31,"att":59,"def":57,"gk":20,"nerve":72,"stamina":73},
@@ -2184,7 +2184,7 @@
    {"id":"paderau-14","name":"Rasmus","last":"Breitenthaler","nr":56,"pos":"RL","age":21,"att":38,"def":56,"gk":20,"nerve":72,"stamina":65},
    {"id":"paderau-15","name":"Viktor","last":"Perlenlehner","nr":29,"pos":"KR","age":25,"att":41,"def":65,"gk":20,"nerve":83,"stamina":85}
   ]},
- {"id":"rhoenau","name":"TSV Rhönau","short":"Rhönau","color":"#00509d","ink":"#fdc500","hall":"Rhönhalle","cap":500,"coach":"Peter Hartung","style":"Hoch oben und selten müde.","level":4,"crest":{"shape":"schild","pat":"quer","sym":"stern"},
+ {"id":"rhoenau","name":"TSV Rhönau","short":"Rhönau","color":"#00509d","ink":"#fdc500","hall":"Rhönhalle","cap":500,"coach":"Peter Hartung","style":"Hoch oben und selten müde.","level":4,"crest":{"shape":"schild","pat":"quer","sym":"stern"},"geo":[47.81,10.88],
   "players":[
    {"id":"rhoenau-0","name":"Felix","last":"Kastanienlehner","nr":21,"pos":"TW","age":34,"att":40,"def":40,"gk":51,"nerve":69,"stamina":73,"seven":61},
    {"id":"rhoenau-1","name":"Hannes","last":"Salzrode","nr":58,"pos":"LA","age":26,"att":53,"def":59,"gk":20,"nerve":66,"stamina":73},

@@ -1,6 +1,7 @@
 // Erzeugt data/teams.json. Danach lässt sich die Datei frei von Hand ändern.
 import { writeFileSync } from 'node:fs';
 import { makeRng } from '../js/rng.js';
+import { inside, near, km } from '../js/geo.js';
 const r = makeRng(2027);
 const first = 'Jonas Lukas Mats Henrik Tim Jannik Finn Moritz Felix Nils Ole Bjarne Till Marvin Kai Sören Lasse Malte Hannes Philipp Marko Luka Emil Viktor Aron Pavel Mikkel Rasmus Tomasz Miguel Janko Erik'.split(' ');
 const last = 'Brandhorst Kellinger Vossberg Haberkorn Lindqvist Steinkamp Obermoser Petrovac Dahlgaard Wiechmann Rosenau Tiedemann Kovarik Sandhagen Ehlbeck Harmsen Grothues Marquering Zellhuber Bergstad Novosel Hinrichsen Ackersen Lohbrink Feldhaus Mertesheim Kaltenbach Rautenberg Schierholz Damgaard Juraschek Uhlenbrock Pollmeier Sigurdvik Wendlandt Czerny Bassermann Oltmanns Thorwald Kirchhoff Ravnsborg Dreessen Eickmann Holtkamp Jessen Krajnik Lammers Moorhof Nissen Osterwald Pfannstiel Quast Reinders Stolberg Trautwein Ulmer Vahlkamp Westrup Ziemann Althoff Bonhage Clasen Dierks Espeloh Freytag Gerling Hovestadt Immelmann Janssen Kummerow Leitgeb Maiwald Norden Oppermann Priebe Riekena Sievert Tönnies Uphoff Vietor Wulfert Zumbrock Asmussen Bruhns Claassen Detering Evers Fokken Gravenhorst Hülsmann Ihde Jürgens Knudsen Langhorst Middendorf Niemeyer Overbeck'.split(' ');
@@ -178,4 +179,6 @@ L = 0; for (const [st, id, name, color, ink, hall, coach, base, cap, style] of T
   teams.push({ ...x, level: st === '-' ? 4 : 3, ...(st === '-' ? {} : { st: +st }), crest: { shape: r3.pick(SHAPE), pat: r3.pick(PAT), sym: r3.pick(SYM) } });
 }
 if (L > pool3.length) throw new Error('zu wenige Nachnamen in den Staffeln');
+// Standorte: Drittligisten in der Gegend ihrer Staffel, alle anderen gleichmäßig über das Land
+const rg = makeRng(555), all4 = {}; for (const t of teams) { const n = all4[t.level] = (all4[t.level] ?? -1) + 1, st = t.st ?? n % 4; let g, tries = 0; do g = [Math.round(rg.range(47.3, 55) * 100) / 100, Math.round(rg.range(5.9, 15) * 100) / 100]; while (!inside(g) || near(g) !== st || tries++ < 4000 && teams.some(x => x.geo && km(x.geo, g) < 26)); t.geo = g; }
 writeFileSync(new URL('../data/teams.json', import.meta.url), '[\n' + teams.map(t => { const { players, ...h } = t; return ` {${JSON.stringify(h).slice(1, -1)},\n  "players":[\n${players.map(p => '   ' + JSON.stringify(p)).join(',\n')}\n  ]}`; }).join(',\n') + '\n]\n');

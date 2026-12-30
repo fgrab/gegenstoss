@@ -2,12 +2,14 @@
 import { SHAPES, PATS, SYMS, KITS } from './crest.js';
 const text = (v, max, old) => { const s = typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : ''; return s || old; };
 const col = (v, old) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : old), num = (v, a, b, old) => (v !== '' && v !== null && Number.isFinite(+v) ? Math.max(a, Math.min(b, Math.round(+v))) : old), pick = (v, o, old) => (Object.hasOwn(o, v ?? ' ') ? v : old);
+import { valid } from './geo.js';
 export const LOOK = ['name', 'short', 'hall', 'coach', 'style', 'color', 'ink', 'crest', 'kit'];
 // Übernimmt nur gültige Werte aus x, sonst bleibt der alte Stand t
 export function cleanClub(x, t, full = true) {
   x ||= {}; const c = x.crest || {}, k = x.kit || {}, o = t.crest || {}, q = t.kit;
   const color = col(x.color, t.color), ink = col(x.ink, t.ink);
-  return { ...t, name: text(x.name, 28, t.name), short: text(x.short, 13, t.short), hall: text(x.hall, 32, t.hall), coach: text(x.coach, 28, t.coach), style: text(x.style, 90, t.style), color, ink,
+  const geo = valid(x.geo) ? x.geo.map(v => Math.round(v * 100) / 100) : t.geo;
+  return { ...t, ...(geo ? { geo } : {}), name: text(x.name, 28, t.name), short: text(x.short, 13, t.short), hall: text(x.hall, 32, t.hall), coach: text(x.coach, 28, t.coach), style: text(x.style, 90, t.style), color, ink,
     crest: { shape: pick(c.shape, SHAPES, o.shape || 'schild'), pat: pick(c.pat, PATS, o.pat || 'uni'), sym: pick(c.sym, SYMS, o.sym || '') }, kit: { pat: pick(k.pat, KITS, q?.pat || 'uni'), a: col(k.a, q?.a || color), b: col(k.b, q?.b || ink) },
     players: t.players.map(p => cleanPlayer(x.players?.[p.id] || (Array.isArray(x.players) && x.players.find(y => y?.id === p.id)), p, full)) };
 }
