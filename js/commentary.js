@@ -51,7 +51,7 @@ const TWO = ['Der Schiedsrichter unterbricht. {p} hat da hingelangt …', 'Das w
 const TWO2 = ['Zwei Minuten! {A} jetzt in Unterzahl.', 'Zwei Finger gehen hoch: Zeitstrafe für {p}.', 'Zwei Minuten für {p}. Er versteht die Welt nicht mehr.'];
 const TWOX = ['Seine {n}. Zeitstrafe schon. Jetzt muss er aufpassen.', 'Zwei davon hat er. Bei der dritten darf er duschen gehen.'];
 const RED = ['ROT! {p} muss runter! Das Spiel ist für ihn vorbei.', 'Und er zieht die Rote Karte! {p} ist raus!'];
-const REDX = ['Die dritte Zeitstrafe, da gibt es keine Diskussion.', 'Dritte Strafe, Feierabend. {A} muss umbauen.'], REDD = ['Glatt Rot. Hart, aber das geht so in Ordnung.', 'So darf man nicht in den Wurfarm greifen.'];
+const REDX = ['Die dritte Zeitstrafe, da gibt es keine Diskussion.', 'Dritte Strafe, Feierabend. {A} muss umbauen.'], REDB = ['Und dann auch noch Blau! Das gibt einen Bericht und eine Sperre.', 'Die Blaue Karte hinterher. Den sehen wir nächste Woche nicht.'], REDD = ['Glatt Rot. Hart, aber das geht so in Ordnung.', 'So darf man nicht in den Wurfarm greifen.'];
 
 export function pick(bag, key, arr) { // wiederholt sich erst, wenn alle Varianten dran waren
   let s = bag.seen[key]; if (!s || !s.length) s = bag.seen[key] = arr.map((_, i) => i);
@@ -63,7 +63,7 @@ export function sceneLines(e, tags, m, bag) {
   const v = { p: e.p?.last, k: e.k?.last, v: aider.last, t: e.thief?.last, A: A.team.short, D: D.team.short, s: `${h[0]}:${h[1]}`, n: has('wall') ? e.k.streak : e.type === 'two' ? e.nth : e.run, m: Math.min(60, Math.floor(e.t / 60) + 1), age: e.p?.age };
   const say = (who, key, arr, hit) => ({ who, hit: !!hit, text: pick(bag, key, arr).replace(/\{(\w+)\}/g, (_, k) => v[k]) });
   if (e.type === 'two') return [say('R', 'TWO', TWO), say('R', 'TWO2', TWO2, 1), ...(e.nth > 1 ? [say('E', 'TWOX', TWOX)] : [])];
-  if (e.type === 'red') return [say('R', 'TWO', TWO), say('R', 'RED', RED, 1), e.direct ? say('E', 'REDD', REDD) : say('E', 'REDX', REDX)];
+  if (e.type === 'red') return [say('R', 'TWO', TWO), say('R', 'RED', RED, 1), e.blue ? say('E', 'REDB', REDB) : e.direct ? say('E', 'REDD', REDD) : say('E', 'REDX', REDX)];
   const out = [], tight = Math.abs(h[0] - h[1]) <= 2 && e.t > 3000;
   if (!['konter', 'leer', 'sieben'].includes(e.how)) {
     const k = e.seven ? 'seven' : e.man > 0 ? 'up' : e.man < 0 ? 'down' : tight ? 'tight' : 'any'; out.push(say('R', 'O' + k, OPEN[k]));
@@ -92,7 +92,7 @@ export function tickerLine(e, m) {
     case 'turnover': return e.thief ? `Ballgewinn ${e.thief.last}` : `Technischer Fehler ${p}`;
     case 'yellow': return `Gelbe Karte ${p} (${A})`;
     case 'two': return `Zwei Minuten für ${p} (${A})`;
-    case 'red': return `Rote Karte für ${p} (${A})`;
+    case 'red': return `Rote ${e.blue ? 'und Blaue ' : ''}Karte für ${p} (${A})`;
     case 'timeout': return `Auszeit ${A}`;
     case 'half': return 'Halbzeit';
     case 'talk': return { lob: 'Du lobst die Mannschaft.', plan: 'Du gehst ruhig die Fehler durch.', laut: 'Man hört dich bis auf den Parkplatz.' }[e.talk] + (e.worked ? ' Die Spieler nicken.' : ' So richtig zündet das nicht.');

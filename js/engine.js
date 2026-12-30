@@ -10,7 +10,8 @@ export const POS_NAME = { TW: 'Tor', LA: 'Linksaußen', RL: 'Rückraum links', R
 export const TUNE = {
   goal: { rueck: .50, kreis: .64, aussen: .585, konter: .77, sieben: .76, leer: .88 },
   place: { rueck: .45, kreis: .27, aussen: .28 },
-  turnover: .165, two: .06, seven: .07, red: .0015, rebound: .11,
+  turnover: .165, two: .06, seven: .07, red: .0015, blue: .3, // blue = Anteil der direkten Roten Karten, die mit Bericht und Sperre enden
+  rebound: .11,
   attW: .0045, defW: .004, gkW: .005, home: .012, man: .075,
   def: {
     '6-0': { rueck: .035, kreis: -.05, aussen: 0, to: -.01, drain: 1 },
@@ -23,6 +24,8 @@ export const TUNE = {
 };
 // Laufwege: Kreis und Mitte ackern, Außen haben mehr Pausen
 export const LOAD = { LA: .72, RL: 1.02, RM: 1.12, RR: 1.02, RA: .72, KR: 1.2 };
+const HOLE = { LA: 0, RL: 4, RM: 8, RR: 4, RA: 0, KR: 8 }; // so schwer wiegt ein leerer Platz
+export const LATE = 3300; // ab hier gilt die Regel für die Schlussphase
 export const TIRED = 75; // erst darunter sinkt die Leistung
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cdf = x => 1 / (1 + Math.exp(-1.7 * x));
@@ -40,7 +43,7 @@ export class Match {
   side(team, key) {
     // In der Saison bringen Spieler Frische und Form mit, Verletzte und Gesperrte fehlen
     const players = team.players.filter(p => !p.inj && !p.ban).map(p => ({ ...p, energy: p.fresh ?? 100, form: clamp((p.mood ?? 0) + this.r.norm() * (p.mood === undefined ? 3.5 : 2.2), -9, 9) + (this.user && key !== this.user ? this.edge : 0), wear: clamp(1 + this.r.norm() * .1, .8, 1.25), ast: 0, goals7: 0, goals: 0, shots: 0, saves: 0, faced: 0, saves7: 0, faced7: 0, two: 0, yellow: 0, red: false, outUntil: 0, sec: 0, lost: 0, won: 0, streak: 0 }));
-    const S = { key, team, players, by: Object.fromEntries(players.map(p => [p.id, p])), line: {}, duo: {}, base: null, lock: {}, score: 0, run: 0, timeouts: 3, toHalf: 0, wantTO: false, pens: [], buffs: [], yellows: 0,
+    const S = { key, team, players, by: Object.fromEntries(players.map(p => [p.id, p])), line: {}, duo: {}, base: null, lock: {}, score: 0, run: 0, timeouts: 3, toHalf: 0, late: 0, wantTO: false, pens: [], buffs: [], yellows: 0,
       tac: { def: '6-0', focus: 'alle', tempo: 'normal', hard: 'normal', seven: false, sevenMode: 'aus', auto: true },
       st: { poss: 0, shots: 0, turnovers: 0, saves: 0, two: 0, konter: 0, seven: 0, sevenGoals: 0, power: 0 } };
     const val = (p, s) => p.att * 2 + p.def + p.gk + this.fit(p, s) * 6 - Math.max(0, TIRED - p.energy) * .7;
@@ -79,6 +82,8 @@ export class Match {
   }
   avg(list, k) { return list.reduce((n, [s, p]) => n + this.rate(p, k, k === 'def' && p.pos !== s ? p.pos : s), 0) / list.length; }
   keeper(S) { return S.by[S.line.TW]; }
+  // Stärke der Spieler, die gerade auf dem Feld stehen, mit Form und Müdigkeit. Der Torwart zählt doppelt wie bei der Stärke eines Vereins
+  power(S) { const n = 6, a = this.field(S), d = this.defenders(S); return ((this.avg(a, 'att') + this.avg(d, 'def')) / 2 * n + 2 * this.rate(this.keeper(S), 'gk')) / (n + 2); }
   // Siegchance fürs Heimteam aus Tordifferenz und Restzeit; steuert Spannung und Szenenauswahl
   wp(diff, t = this.t) { return cdf((diff + .001) / (.52 * Math.sqrt(Math.max(.25, (3600 - t) / 36)) + .12)); }
   swing(a) { const d = this.home.score - this.away.score, g = a === 'home' ? 1 : -1; return Math.abs(this.wp(d + g) - this.wp(d)); }
@@ -94,7 +99,21 @@ export class Match {
     S.line[slot] = id; S.lock[slot] = this.t + 480; if (from) S.lock[from] = this.t + 480;
     return true;
   }
-  canTimeout(key) { const S = this[key]; return S.timeouts > 0 && S.toHalf < 2 && !S.wantTO; }
+  // Drei Auszeiten je Spiel, höchstens zwei je Halbzeit und eine in den letzten fünf Minuten
+  toLeft(S) { return Math.max(0, Math.min(S.timeouts, 2 - S.toHalf, this.t >= LATE ? 1 - S.late : 2)); }
+  canTimeout(key) { const S = this[key]; return this.toLeft(S) > 0 && !S.wantTO; }
+  // Unterzahl: welcher Platz bleibt leer? Kommt der Bestrafte dadurch nicht mehr aufs Feld, spielt der Beste der Bank für ihn
+  setHole(key, slot, pen = this[key].pens.at(-1)) {
+    const S = this[key]; if (!pen || !FIELD.includes(slot) || this.closed(S).includes(slot)) return false;
+    const from = pen.slot, cur = S.by[S.line[from]];
+    if (!this.free(S, cur)) { const b = this.best(S, from); if (!b) return false; S.line[from] = b.id; if (!cur.red && cur.two < 2) pen.back = { slot: from, id: cur.id, by: b.id }; }
+    if (pen.back?.slot === slot && S.line[slot] === pen.back.by) { S.line[slot] = pen.back.id; delete pen.back; }
+    pen.slot = slot; return true;
+  }
+  holeIdea(S, pen = S.pens.at(-1)) { // der Platz, der am wenigsten fehlt
+    const x = pen.slot, shut = this.closed(S), cur = S.by[S.line[x]], own = this.free(S, cur) ? cur : this.best(S, x), cost = (s, p) => this.val(p, s) + HOLE[s]; if (!own) return x;
+    const y = FIELD.filter(s => !shut.includes(s)).map(s => [s, cost(s, S.by[S.line[s]])]).sort((a, b) => a[1] - b[1])[0]; return y && y[1] < cost(x, own) - 2 ? y[0] : x;
+  }
 
   // ---------- Ablauf ----------
   ev(type, side, x = {}) {
@@ -146,6 +165,7 @@ export class Match {
         else if (p === k) { p.sec += dur; p.energy = Math.max(40, p.energy - dur / 60 * .25); }
         else p.energy = Math.min(100, p.energy + dur / 60 * 1.1);
       }
+      for (const { until, back } of S.pens) if (back && until <= this.t && S.line[back.slot] === back.by && !Object.values(S.line).includes(back.id)) S.line[back.slot] = back.id; // die Strafe ist abgesessen
       S.pens = S.pens.filter(x => x.until > this.t);
       S.buffs = S.buffs.filter(b => b.until > this.t);
     }
@@ -184,7 +204,7 @@ export class Match {
   }
 
   *timeout(S) {
-    S.wantTO = false; S.timeouts--; S.toHalf++;
+    S.wantTO = false; S.timeouts--; S.toHalf++; if (this.t >= LATE) S.late++;
     const a = yield* this.ask(S.key, { id: 'timeout', ai: this.r.pick(['ruhe', 'zug']), title: 'Auszeit! Du hast eine Minute.', options: [
       { id: 'ruhe', label: 'Ruhe reinbringen', hint: 'Fünf Minuten lang weniger Ballverluste.' }, { id: 'zug', label: 'Spielzug ansagen', hint: 'Der nächste Angriff wird deutlich gefährlicher.' }, { id: 'feuer', label: 'Anfeuern', hint: 'Mehr Schwung im Angriff, aber auch mehr Zeitstrafen.' }] }, true);
     S.buffs.push(a === 'ruhe' ? { to: -.05, until: this.t + 300 } : a === 'zug' ? { goal: .14, until: this.t + 30 } : { goal: .035, two: .6, until: this.t + 300 });
@@ -216,10 +236,10 @@ export class Match {
     if (a === this.user && D.run >= 4 && this.canTimeout(a) && !(A.asked > this.t - 420)) {
       A.asked = this.t;
       const x = yield* this.ask(a, { id: 'run', ai: 'ja', title: `${D.team.short} trifft und trifft: ${D.run} Tore in Folge. Dein Co-Trainer hält die grüne Karte bereit.`, options: [
-        { id: 'ja', label: 'Auszeit nehmen', hint: `Bricht den Lauf. Du hast noch ${A.timeouts}.` }, { id: 'nein', label: 'Durchspielen lassen', hint: 'Spart die Auszeit für die Schlussphase.' }] });
+        { id: 'ja', label: 'Auszeit nehmen', hint: `Bricht den Lauf. Du kannst noch ${this.toLeft(A)} nehmen.` }, { id: 'nein', label: 'Durchspielen lassen', hint: 'Spart die Auszeit für die Schlussphase.' }] });
       if (x === 'ja') A.wantTO = true;
     }
-    if (A.wantTO) { if (A.timeouts > 0 && A.toHalf < 2) yield* this.timeout(A); else A.wantTO = false; }
+    if (A.wantTO) { if (this.toLeft(A)) yield* this.timeout(A); else A.wantTO = false; }
     A.st.poss++;
     const tempo = TUNE.tempo[A.tac.tempo], form = TUNE.def[D.tac.def], hard = TUNE.hard[D.tac.hard];
     const isKonter = r.chance(konterP * tempo.konter * (1 - .1 * this.pairs(A).length) * (1 + .08 * this.pairs(D).length));
@@ -300,11 +320,12 @@ export class Match {
   }
   *punish(S, [slot, p0], direct) {
     // Trifft es den eingewechselten Abwehrspezialisten, fehlt trotzdem der Platz, den er eingenommen hat.
-    const p = p0; p.two++; S.st.two++; this.cur.two++; p.outUntil = this.t + 120;
+    const p = p0, robot = S.key !== this.user || S.robot || S.tac.auto; p.two++; S.st.two++; this.cur.two++; p.outUntil = this.t + 120;
     S.pens.push({ slot, pid: p.id, until: this.t + 120 });
     if (direct || p.two >= 3) {
       p.red = true; for (const s of FIELD) if (S.duo[s] === p.id) delete S.duo[s]; this.shift(S.key, -.25); this.coach(S);
-      yield this.ev('red', S.key, { p, direct }); return;
+      if (direct && this.r.chance(TUNE.blue)) p.blue = true; if (robot) this.setHole(S.key, this.holeIdea(S));
+      yield this.ev('red', S.key, { p, direct, blue: !!p.blue }); return;
     }
     this.shift(S.key, -.08);
     yield this.ev('two', S.key, { p, nth: p.two });
@@ -314,6 +335,7 @@ export class Match {
         { id: 'raus', label: `${b.last} bringen`, hint: `Angriff ${Math.round(this.rate(b, 'att', slot))}, Abwehr ${Math.round(this.rate(b, 'def', slot))}. Sicher ist sicher.` }, { id: 'bleibt', label: `${p.last} vertrauen`, hint: `Angriff ${Math.round(this.rate(p, 'att', slot))}, Abwehr ${Math.round(this.rate(p, 'def', slot))}. Mit Risiko.` }] });
         if (x === 'raus') S.line[slot] = b.id; S.lock[slot] = this.t + 900; }
     }
+    const pen = S.pens.find(x => x.pid === p.id); if (robot && pen) this.setHole(S.key, this.holeIdea(S, pen), pen);
   }
   keep7(k) { return (k.seven ?? k.gk) + k.form - this.tired(k); } // Torwart beim Siebenmeter
   sevenSkill(p) { return this.rate(p, 'att') * .55 + p.nerve * .45; }

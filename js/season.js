@@ -230,7 +230,7 @@ function book(S, m, r, hurt) {
       const p = t.players.find(x => x.id === q.id), g = grade(q), min = q.sec / 60; p.fresh = Math.round(q.energy); p.lastMin = min; p.lastGrade = g;
       if (min >= 1 || q.shots || q.faced) { const s = p.s; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7]]) s[k] = (s[k] || 0) + v; s.grades += g || 3.5; }
       p.mood = clamp(p.mood * .75 + (g ? (3.4 - g) * .8 : 0) + r.norm() * .5, -5, 5);
-      if (q.red && q.two < 3) { p.ban = 1; hurt.push({ t, p, ban: true }); }
+      if (q.blue) { p.ban = 1; hurt.push({ t, p, ban: true }); }
       const phys = t.id === S.me ? (1 - S.up.physio * .15) * M.risk(S) : 1;
       if (r.chance(.014 * min / 60 * (p.fresh < 50 ? 1.8 : 1) * phys) && injure(S, t, p, r)) hurt.push({ t, p });
     }
@@ -324,7 +324,7 @@ function paper(S, before, res, hurt, story, gate, r) {
   const up = !po && S.results.length > 3 && others.map(x => ({ x, w: x.hs > x.as ? x.h : x.a, l: x.hs > x.as ? x.a : x.h })).filter(o => o.x.hs !== o.x.as && rk(o.w) - rk(o.l) >= 4).sort((a, b) => (rk(b.w) - rk(b.l)) - (rk(a.w) - rk(a.l)))[0];
   if (up) out.push({ t: `Überraschung: ${nm(up.w)} schlägt ${nm(up.l)}`, x: `${up.x.hs}:${up.x.as} hieß es am Ende. ${up.x.best.last} kam auf ${up.x.best.goals} Tore.` });
   else if (!po) { const big = others.sort((a, b) => Math.abs(b.hs - b.as) - Math.abs(a.hs - a.as))[0]; if (Math.abs(big.hs - big.as) >= 9) { const w = big.hs > big.as ? big.h : big.a; out.push({ t: `Kantersieg für ${nm(w)}`, x: `${nm(big.h)} gegen ${nm(big.a)} endete ${big.hs}:${big.as}.` }); } else { const s = others.sort((a, b) => b.best.goals - a.best.goals)[0]; out.push({ t: `${s.best.last} trifft ${s.best.goals} Mal`, x: `Der Mann von ${s.best.team} war beim ${s.hs}:${s.as} zwischen ${nm(s.h)} und ${nm(s.a)} kaum zu halten.` }); } }
-  const mineHurt = hurt.filter(x => x.t.id === S.me); for (const { p, ban } of mineHurt) out.push(ban ? { t: `Sperre für ${p.last}`, x: 'Nach der direkten Roten Karte fehlt er im nächsten Spiel.' } : { t: `${p.last} fällt aus`, x: `Diagnose ${p.injName}, ${weeks(p.inj)} Pause.` });
+  const mineHurt = hurt.filter(x => x.t.id === S.me); for (const { p, ban } of mineHurt) out.push(ban ? { t: `Sperre für ${p.last}`, x: 'Nach der Blauen Karte fehlt er im nächsten Spiel.' } : { t: `${p.last} fällt aus`, x: `Diagnose ${p.injName}, ${weeks(p.inj)} Pause.` });
   if (!mineHurt.length) { const o = hurt.find(x => !x.ban); if (o) out.push({ t: `${o.t.short} bangt um ${o.p.last}`, x: `${o.p.injName}, voraussichtlich ${weeks(o.p.inj)} Pause.` }); }
   const mv = place(S, S.me, S.results.length - 1) - place(S); if (S.results.length > 1 && mv && !po) out.push({ t: `${mine(S).short} ${mv > 0 ? 'klettert' : 'rutscht ab'} auf Platz ${place(S)}`, x: mv > 0 ? r.pick(['Der Vorstand soll beim Mittagessen gelächelt haben.', 'Am Kiosk vor der Halle wird schon gerechnet.']) : r.pick(['Im Umfeld wird es unruhiger.', 'Der Hausmeister sagt, er habe es kommen sehen.']) });
   if (gate) out.push({ t: gate >= mine(S).cap ? 'Ausverkauft!' : `${gate.toLocaleString('de-DE')} Zuschauer`, x: gate >= mine(S).cap ? `Alle ${gate.toLocaleString('de-DE')} Plätze waren besetzt.` : `Platz wäre für ${mine(S).cap.toLocaleString('de-DE')} gewesen.` });

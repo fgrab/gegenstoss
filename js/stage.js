@@ -15,7 +15,7 @@ export function size() {
 }
 export const colors = o => { for (const [k, v] of Object.entries(o)) app.style.setProperty(`--${k}`, v); };
 export const clubColors = t => colors({ club: t.color, ink: readable(t.color, t.ink) });
-export const side = (t, r) => `<div class="team${r ? ' r' : ''}">${r ? '' : crest(t)}<b>${esc(t.short)}</b>${r ? crest(t) : ''}</div>`;
+export const side = (t, r, sub = '') => `<div class="team${r ? ' r' : ''}">${r ? '' : crest(t)}<b>${esc(t.short)}${sub ? `<small>${sub}</small>` : ''}</b>${r ? crest(t) : ''}</div>`;
 export const tabs = (name, o, cur) => `<div class="reiter" role="group" aria-label="${esc(name)}">${Object.entries(o).map(([k, n]) => `<button id="s-${k}" data-act="sub" data-v="${k}" aria-pressed="${k === cur}">${esc(n)}</button>`).join('')}</div>`;
 export const seg = (act, o, cur, label) => `<div class="chips" role="group" aria-label="${label}">${Object.entries(o).map(([k, n]) => `<button id="${act}-${k}" data-act="${act}" data-v="${k}" aria-pressed="${cur === k}">${esc(n)}</button>`).join('')}</div>`;
 export const wert = (n, v, pct, neg) => `<div class="wert${neg ? ' neg' : ''}"><span>${n}</span><b>${v}</b><div><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div></div>`;

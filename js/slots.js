@@ -11,6 +11,9 @@ const FORMAT = 'gegenstoss-spielstand', MAX = 2e7, when = t => new Date(t).toLoc
 export const toFile = list => JSON.stringify({ format: FORMAT, v: 1, created: Date.now(), saves: list.map(S => JSON.parse(pack(S))), wappen: exportPics(list.map(S => S.me)) });
 const day = () => new Date().toISOString().slice(0, 10);
 export const rescue = () => saveFile(`gegenstoss-notfall-${day()}.json`, toFile([save.current])); // wenn das Speichern scheitert
+const nameOf = S => `gegenstoss-${mine(S).short.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-')}-${day()}.json`;
+const store = async (list, name) => { const m = await saveFile(name, toFile(list)); return m === 'Datei gesichert' ? `Gesichert: ${name}` : /kurz warten/.test(m) ? m : m === 'Datei herunterladen' ? 'Die Datei wurde nicht gesichert.' : 'Auf diesem Gerät lässt sich hier keine Datei speichern.'; };
+export const backup = S => store([S], nameOf(S)); // aus der laufenden Karriere
 // Fremde Dateien: keine Zeichen durchlassen, aus denen in der Seite Code werden könnte
 const tidy = v => (typeof v === 'string' ? v.replace(/[<>"]/g, '') : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== '__proto__').map(([k, x]) => [tidy(k), tidy(x)])) : v);
 export function fromFile(txt, base) { // gibt { saves, wappen, created } oder { error }
@@ -39,12 +42,12 @@ export function slots({ base, back, open, note = '' }) {
     if (focus) $(focus)?.focus({ preventScroll: true });
   };
   const say = (m, f) => { if (!$('inf')) return; msg = m; draw(f); if (m || found) app.scrollTop = 0; }, S = n => save.list()[n - 1].S;
-  const write = async (list, name, f) => { const m = await saveFile(name, toFile(list)); say(m === 'Datei gesichert' ? `Gesichert: ${name}` : /kurz warten/.test(m) ? m : m === 'Datei herunterladen' ? 'Die Datei wurde nicht gesichert.' : 'Auf diesem Gerät lässt sich hier keine Datei speichern.', f); };
+  const write = async (list, name, f) => { say(await store(list, name), f); };
   const ACT = {
     back() { back(); }, open(v) { open(+v); }, ask(v) { sure = +v; msg = ''; draw(`p-no-${v}`); }, no() { sure = 0; draw(); },
     del(v) { const t = mine(S(+v)).name; save.remove(+v); sure = 0; say(`${t} wurde gelöscht. Platz ${v} ist wieder frei.`); },
     copy(v) { const a = S(+v), n = save.free(); if (!n) return; const c = JSON.parse(pack(a)); c.played = (a.played ?? a.savedAt) - 1; c.mark = `Kopie vom ${when(Date.now())} Uhr`; save.write(n, c); say(`Die Kopie liegt auf Platz ${n}.`, `p-copy-${v}`); },
-    file(v) { const a = S(+v), slug = mine(a).short.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-'); write([a], `gegenstoss-${slug}-${day()}.json`, `p-file-${v}`); },
+    file(v) { write([S(+v)], nameOf(S(+v)), `p-file-${v}`); },
     all() { write(save.list().filter(x => x.S).map(x => x.S), `gegenstoss-alle-${day()}.json`, 'all'); }, up() { $('inf').value = ''; $('inf').click(); }, cancel() { found = null; say(''); },
     yes() { const { saves, wappen, created } = found; if (saves.length > save.list().filter(x => !x.S).length) return; saves.forEach((s, i) => { s.played = Date.now() - i; s.mark = `Aus einer Sicherung vom ${when(created)} Uhr`; save.write(save.free(), s); }); for (const [k, v] of Object.entries(wappen)) setPic(k, v); found = null; say(`Eingelesen: ${count(saves.length)}.`); },
   };
