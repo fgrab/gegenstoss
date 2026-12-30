@@ -41,7 +41,7 @@ function freeAgents(S, r) {
 export const value = (S, p) => r1000(Z.fee(p) * (till(S, p) === S.year ? DEAL.expiring : 1));
 export function interest(S, p, t) { // will der Spieler überhaupt, und zu welchem Aufschlag?
   const q = Z.main(p) - Z.strength(Z.mine(S)), mine = S.level || 1, his = levelOf(S, t);
-  if (q > 7 && p.age < 32) return { why: 'Er sucht einen stärkeren Verein.' }; if (t && mine > his && p.age < 30 && q > 2) return { why: `Er will nicht in die ${Z.leagueName(S)} wechseln.` };
+  if (q > 7 && p.age < 32) return { why: 'Er sucht einen stärkeren Verein.' }; if (t && mine > his && p.age < 30 && q > 2) return { why: `Er will nicht in die ${Z.leagueName(S, mine)} wechseln.` };
   return { f: 1 + Math.max(0, q) * .025 + (t && mine > his ? .12 : 0) - (t && mine < his ? .06 : 0) };
 }
 const count = S => Z.mine(S).players.length;

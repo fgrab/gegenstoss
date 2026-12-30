@@ -2,7 +2,7 @@
 import { crest, jersey, kitOf, picOf, SHAPES, PATS, SYMS, KITS } from './crest.js';
 import { shrink, setPic, exportPics, importPics, saveFile, INFO, ACCEPT } from './pics.js';
 import { cleanClub, clean, parseList, applyTo } from './clubs.js';
-import { strength, makeClub, SQUAD, DIFF, leagueName } from './season.js';
+import { strength, makeClub, SQUAD, DIFF, leagueName, STAFFEL, keyOf } from './season.js';
 import { save, clubs } from './save.js';
 import { app as stage, id as $, esc } from './stage.js';
 
@@ -36,10 +36,10 @@ function bind(root, t, changed) {
 }
 
 // ---------- Verein gründen ----------
-export function found({ app, back, done, old }) {
-  const t = { name: '', short: '', hall: '', color: '#e0561f', ink: '#ffffff', crest: { shape: 'schild', pat: 'uni', sym: 'blitz' } }, w = { squad: 'mix', diff: 'normal' }; let auto = true, sure = false;
+export function found({ app, teams, back, done, old }) {
+  const t = { name: '', short: '', hall: '', color: '#e0561f', ink: '#ffffff', crest: { shape: 'schild', pat: 'uni', sym: 'blitz' } }, w = { squad: 'mix', diff: 'normal', st: '1' }, STAFF = Object.fromEntries(STAFFEL.map((name, i) => [i, { name, text: `Mit ${teams.filter(x => x.level === 3 && x.st === i).sort((a, b) => strength(b) - strength(a)).slice(0, 3).map(x => esc(x.short)).join(', ')} und anderen.` }])); let auto = true, sure = false;
   const more = (k, l, o) => `<h2>${l}</h2><div class="teams">${Object.entries(o).map(([v, x]) => `<button type="button" class="plainb" id="w-${v}" data-w="${k}" data-v="${v}" aria-pressed="${w[k] === v}"><b>${x.name}</b><span>${x.text}</span></button>`).join('')}</div>`;
-  app.innerHTML = `${top('Verein gründen', 'Du beginnst in der untersten von drei Ligen. Die ersten zwei steigen auf.', 'Abbrechen')}<div class="in pad found"><div id="pic" class="pic">${picture(t)}</div><div id="form">${lookForm(t, true)}${more('squad', 'Mannschaft', SQUAD)}${more('diff', 'Schwierigkeit', DIFF)}<p id="msg" class="coach" role="alert" hidden></p><button id="go" class="main big">Verein gründen</button><p class="note">Aussehen und Namen kannst du später unter „Verein“ ändern.</p></div></div>`;
+  app.innerHTML = `${top('Verein gründen', 'Du beginnst in der 3. Liga. Die ersten zwei jeder Staffel spielen um den Aufstieg.', 'Abbrechen')}<div class="in pad found"><div id="pic" class="pic">${picture(t)}</div><div id="form">${lookForm(t, true)}${more('st', 'Staffel', STAFF)}${more('squad', 'Mannschaft', SQUAD)}${more('diff', 'Schwierigkeit', DIFF)}<p id="msg" class="coach" role="alert" hidden></p><button id="go" class="main big">Verein gründen</button><p class="note">Aussehen und Namen kannst du später unter „Verein“ ändern.</p></div></div>`;
   toTop(); bind($('form'), t, () => {});
   $('f-name').addEventListener('input', e => { if (!sure) $('msg').hidden = true; if (auto) { const v = e.target.value.trim(), p = v.split(/\s+/); const w = p.length > 1 && p[0].length <= 4 ? p.slice(1).join(' ') : v; t.short = (w.length > 13 ? p.at(-1) : w).slice(0, 13).trim(); $('f-short').value = t.short; } });
   $('f-short').addEventListener('input', () => { auto = false; });
@@ -51,7 +51,7 @@ export function found({ app, back, done, old }) {
     if (old && !sure) { sure = true; say(`Deine laufende Saison mit ${old} geht dabei verloren.`); $('go').textContent = 'Ja, neu beginnen'; return; }
     const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, raw = makeClub({ color: t.color, ink: t.ink }, w.squad, seed), name = t.name.trim();
     if (t.pic) setPic(raw.id, t.pic);
-    done(cleanClub({ ...t, players: null }, { ...raw, name, short: t.short.trim() || name.slice(0, 13), hall: t.hall.trim() || `${t.short.trim() || name}-Halle`.slice(0, 32) }), w.diff, seed);
+    done(cleanClub({ ...t, players: null }, { ...raw, name, short: t.short.trim() || name.slice(0, 13), hall: t.hall.trim() || `${t.short.trim() || name}-Halle`.slice(0, 32) }), w.diff, seed, +w.st);
   };
 }
 
@@ -78,24 +78,24 @@ export function editOwn({ app, S, me, back }) {
   clubForm({ app, t: me, full: false, title: 'Mein Verein', sub: 'Name, Wappen, Trikot und Spielernamen', back, store(x) { Object.assign(me, x); S.rev++; save.put(S); } });
 }
 export function editor({ app, raw, teams, refresh, back }) {
-  let level = 1; const data = () => clubs.current || { v: 1, leagues: [1, 2, 3].map(l => leagueName({ level: l })), teams: {} };
+  let key = '1'; const LK = ['1', '2', '30', '31', '32', '33', '4'], lvl = () => +key[0], data = () => clubs.current || { v: 1, leagues: [1, 2, 3].map(l => leagueName({ level: l })), teams: {} };
   const commit = d => { clubs.put(d); refresh(); const S = save.current; if (S) { applyTo(S, d); save.put(S); } };
   const draw = m => {
     const d = data(), T = teams();
     app.innerHTML = `${top('Editor', 'Vereine, Wappen, Spieler und Ligen', 'Zurück')}<div class="in pad"><p>Namen, Farben und Nummern gelten sofort, auch in deiner laufenden Saison. Alter und Stärken gelten erst, wenn du ein neues Spiel beginnst.</p>${m ? `<p class="coach" role="status" style="margin-top:12px">${esc(m)}</p>` : ''}
-      <div class="seg" role="group" aria-label="Liga" style="margin:16px 0">${[...d.leagues, 'Weitere Vereine'].map((n, i) => `<button id="l-${i + 1}" data-l="${i + 1}" aria-pressed="${level === i + 1}">${esc(n)}</button>`).join('')}</div>
-      ${level < 4 ? `<div class="form"><label class="fld"><span>Name dieser Liga</span><input id="lname" maxlength="24" value="${esc(d.leagues[level - 1])}"></label></div>` : '<p class="note">Diese Vereine spielen in anderen Staffeln der 3. Liga oder darunter. Du triffst sie in der Aufstiegsrunde, oder sie rücken nach, wenn jemand absteigt.</p>'}
-      <div class="teams">${T.filter(t => t.level === level).map(t => `<button id="e-${esc(t.id)}" data-e="${esc(t.id)}">${crest(t)}<b>${esc(t.name)}</b><span>${d.teams[t.id] || picOf(t) ? 'Bearbeitet' : 'Original'}, Stärke ${strength(t)}</span></button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Liga" style="margin:16px 0">${LK.map(k => `<button id="l-${k}" data-l="${k}" aria-pressed="${key === k}">${k === '4' ? 'Nachrücker' : esc(k[1] ? `${d.leagues[2].length < 9 ? d.leagues[2] : '3. Liga'} ${STAFFEL[k[1]]}` : d.leagues[k - 1])}</button>`).join('')}</div>
+      ${lvl() < 4 ? `<div class="form"><label class="fld"><span>Name dieser Liga${lvl() === 3 ? ', für alle vier Staffeln' : ''}</span><input id="lname" maxlength="24" value="${esc(d.leagues[lvl() - 1])}"></label></div>` : '<p class="note">Diese Vereine spielen unterhalb der 3. Liga. Sie rücken nach, wenn dort jemand absteigt.</p>'}
+      <div class="teams">${T.filter(t => keyOf(t) === key).map(t => `<button id="e-${esc(t.id)}" data-e="${esc(t.id)}">${crest(t)}<b>${esc(t.name)}</b><span>${d.teams[t.id] || picOf(t) ? 'Bearbeitet' : 'Original'}, Stärke ${strength(t)}</span></button>`).join('')}</div>
       <h2>Sichern und weitergeben</h2><p class="note">Die Datei enthält alle ${raw.length} Vereine mit Spielern, Farben, Liganamen und hochgeladenen Wappen. Du kannst sie auch am Computer mit einem Texteditor bearbeiten und wieder hochladen. Dein Spielstand steckt nicht darin.</p>
       <div class="seg acts"><button id="out" class="main">Datei herunterladen</button><button id="up">Datei hochladen</button><input type="file" id="inf" accept=".json,application/json" hidden></div><div id="ask" class="coach" hidden></div>
       <details><summary>Als Text kopieren oder einfügen</summary><p class="note">Falls dein Gerät keine Dateien speichern kann.</p><textarea id="io" rows="5" aria-label="Datensatz"></textarea><div class="seg acts"><button id="copy">Daten anzeigen und kopieren</button><button id="inn">Text einlesen</button></div></details></div>`;
     $('back').onclick = back;
-    app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { level = +b.dataset.l; draw(); });
-    if ($('lname')) $('lname').onchange = e => { const x = JSON.parse(JSON.stringify(d)); x.leagues[level - 1] = e.target.value; commit(clean(x, raw)); draw('Liganame gespeichert.'); };
+    app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { key = b.dataset.l; draw(); });
+    if ($('lname')) $('lname').onchange = e => { const x = JSON.parse(JSON.stringify(d)); x.leagues[lvl() - 1] = e.target.value; commit(clean(x, raw)); draw('Liganame gespeichert.'); };
     app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const t = T.find(x => x.id === b.dataset.e), had = !!d.teams[t.id] || !!picOf(t);
       const put = x => { const n = JSON.parse(JSON.stringify(data())); n.teams[t.id] = x; commit(clean(n, raw)); };
-      clubForm({ app, t, full: true, title: 'Verein bearbeiten', sub: esc(d.leagues[level - 1] || 'Weitere Vereine'), back: () => draw(), store: put, reset: had ? () => { put(raw.find(x => x.id === t.id)); const n = JSON.parse(JSON.stringify(data())); delete n.teams[t.id]; clubs.put(n); refresh(); setPic(t.id, null); } : null }); });
-    const pack = () => JSON.stringify({ format: 'gegenstoss-vereine', v: 1, leagues: d.leagues, teams: Object.fromEntries(T.map(({ id, level, cap, players, pic, ...t }) => [id, { ...t, players: players.map(({ id, pos, nr, name, last, age, att, def, gk }) => (pos === 'TW' ? { id, pos, nr, name, last, age, gk } : { id, pos, nr, name, last, age, att, def })) }])), wappen: exportPics(T.map(t => t.id)) }, null, 1);
+      clubForm({ app, t, full: true, title: 'Verein bearbeiten', sub: esc(lvl() < 4 ? leagueName(d, lvl(), t.st) : 'Nachrücker'), back: () => draw(), store: put, reset: had ? () => { put(raw.find(x => x.id === t.id)); const n = JSON.parse(JSON.stringify(data())); delete n.teams[t.id]; clubs.put(n); refresh(); setPic(t.id, null); } : null }); });
+    const pack = () => JSON.stringify({ format: 'gegenstoss-vereine', v: 1, leagues: d.leagues, teams: Object.fromEntries(T.map(({ id, level, st, cap, players, pic, ...t }) => [id, { ...t, players: players.map(({ id, pos, nr, name, last, age, att, def, gk }) => (pos === 'TW' ? { id, pos, nr, name, last, age, gk } : { id, pos, nr, name, last, age, att, def })) }])), wappen: exportPics(T.map(t => t.id)) }, null, 1);
     const read = txt => { // erst prüfen und zeigen, was drinsteckt, dann nach Rückfrage ersetzen
       const box = $('ask'), tell = m => { box.hidden = false; box.textContent = m; box.scrollIntoView({ block: 'nearest' }); }; let x; try { x = JSON.parse(txt); } catch { return tell('Das ist keine vollständige Gegenstoß-Datei. Es wurde nichts geändert.'); }
       if (!x?.teams || typeof x.teams !== 'object') return tell('In der Datei stehen keine Vereine. Es wurde nichts geändert.');

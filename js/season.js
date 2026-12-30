@@ -7,7 +7,7 @@ import { init, turn, start } from './transfer.js';
 import * as M from './staff.js';
 import * as Y from './youth.js';
 import * as G from './leagues.js';
-export { dayName, inPo, reg, real, UP, DOWN } from './leagues.js';
+export { dayName, inPo, reg, real, UP, DOWN, STAFFEL, groups, group, keyOf, tabs, tabName } from './leagues.js';
 const staffed = S => Y.init(M.init(init(S)));
 
 // ref = übliche Stärke, money = Geldfluss gegenüber der 1. Liga
@@ -18,7 +18,7 @@ export const LEVELS = {
 };
 export const DIFF = { leicht: { name: 'Leicht', text: 'Mehr Geld, Gegner etwas schwächer.', money: 1.2, edge: -1.6 }, normal: { name: 'Normal', text: 'Ausgewogen.', money: 1, edge: 0 }, schwer: { name: 'Schwer', text: 'Weniger Geld, Gegner etwas stärker.', money: .88, edge: 1.4 } };
 export const lv = S => LEVELS[S.level || 1];
-export const leagueName = (S, l = S.level || 1) => S.leagues?.[l - 1] || LEVELS[l].name;
+export const leagueName = (S, l, st = l ? undefined : S.st) => `${S.leagues?.[(l || S.level || 1) - 1] || LEVELS[l || S.level || 1].name}${st === undefined ? '' : ` ${G.STAFFEL[st]}`}`; // ohne l die eigene, mit Staffel
 const diff = S => DIFF[S.diff] || DIFF.normal;
 export const RULES = {
   wageUnit: 1500,
@@ -71,12 +71,12 @@ function setup(S) {
 export const KEEP = ['id', 'name', 'last', 'nr', 'pos', 'age', 'att', 'def', 'gk', 'nerve', 'stamina', 'seven', 'pot']; // das genügt für Spieler anderer Ligen
 export const slim = ({ id, name, last, nr, pos, age, att, def, gk, nerve, stamina, seven, pot }) => ({ id, name, last, nr, pos, age, att, def, gk, nerve, stamina, seven, pot });
 export const potential = (p, r) => { p.pot ??= main(p) + (p.age <= 20 ? r.range(7, 20) : p.age <= 24 ? r.range(2, 10) : p.age <= 28 ? r.range(0, 4) : 0); };
-// club: selbst gegründeter Verein, er ersetzt den schwächsten der untersten Liga
-export function newSeason(base, me, seed, { diff: d = 'normal', club = null, leagues = null } = {}) {
+// club: selbst gegründeter Verein, er ersetzt den schwächsten der untersten Liga oder der gewünschten Staffel st
+export function newSeason(base, me, seed, { diff: d = 'normal', club = null, leagues = null, st = null } = {}) {
   G.setBase(base); const all = JSON.parse(JSON.stringify(base)); for (const t of all) t.level ||= 1;
-  if (club) { const low = all.filter(t => t.level === 3), out = low.sort((a, b) => strength(a) - strength(b))[0]; all[all.indexOf(out)] = { ...club, level: 3 }; me = club.id; }
-  const level = all.find(t => t.id === me).level, parts = l => all.filter(t => t.level === l);
-  const S = { level, diff: d, leagues, own: !!club, others: [1, 2, 3].filter(l => l !== level && parts(l).length).map(l => ({ level: l, teams: parts(l) })), v: 1, rev: 1, seed, me, year: 1, teams: parts(level), money: Math.round(LEVELS[level].cash * DIFF[d].money / 1000) * 1000, price: LEVELS[level].price, fans: 50, up: { geraete: 0, physio: 0, halle: 0, ambiente: club ? 0 : 3 - level }, works: [], plan: { auto: true, mode: 'balance', focus: 'angriff', intens: 'normal' }, history: [] };
+  if (club) { const low = all.filter(t => t.level === 3 && (st === null || t.st === st)), out = low.sort((a, b) => strength(a) - strength(b))[0]; all[all.indexOf(out)] = { ...club, level: 3, st: out.st }; me = club.id; }
+  const [own, ...others] = G.split(all.filter(t => t.level < 4).map(t => ({ t, level: t.level, st: t.st })), me), { level } = own;
+  const S = { level, ...(own.st === undefined ? {} : { st: own.st }), diff: d, leagues, own: !!club, others, v: 1, rev: 1, seed, me, year: 1, teams: own.teams, money: Math.round(LEVELS[level].cash * DIFF[d].money / 1000) * 1000, price: LEVELS[level].price, fans: 50, up: { geraete: 0, physio: 0, halle: 0, ambiente: club ? 0 : 3 - level }, works: [], plan: { auto: true, mode: 'balance', focus: 'angriff', intens: 'normal' }, history: [] };
   const r = makeRng(seed + 17);
   // Entwicklungsgrenze je Spieler; sie bleibt im Spiel verborgen
   for (const t of all) for (const p of t.players) potential(p, r);
@@ -170,7 +170,7 @@ function injure(S, t, p, r) {
 }
 export function train(S) { // vor jedem Spieltag genau einmal
   if (S.trained) return S.trainNote; const r = rngAt(S, 2), lines = [];
-  for (const t of [...S.teams, ...(S.po?.teams || [])]) {
+  for (const t of [...S.teams, ...G.guests(S)]) {
     const own = t.id === S.me, plan = own ? currentPlan(S) : autoPlan(S, t, 'balance'), d = develop(S, t, plan, r);
     const hurt = r.chance((own ? RULES.risk[plan.intens] * (1 - S.up.physio * .15) * M.risk(S) : 1) * (plan.focus === 'erholung' ? .2 : 1) * .06) ? injure(S, t, r.pick(ready(t)), r) : null;
     if (own) {
@@ -304,7 +304,7 @@ function paper(S, before, res, hurt, story, gate, r) {
   if (po) for (const x of res.filter(x => ![x.h, x.a].includes(S.me))) out.push({ t: `Aufstiegsrunde: ${nm(x.h)} gegen ${nm(x.a)} ${x.hs}:${x.as}`, x: `${x.best.last} traf ${x.best.goals} Mal.` });
   const lead = now[0], was = before[0];
   if (S.results.length > 1 && !po) out.push(lead.id !== was.id ? { t: `${nm(lead.id)} übernimmt die Spitze`, x: `Mit ${lead.pts} Punkten zieht ${nm(lead.id)} an ${nm(was.id)} vorbei.` } : { t: r.pick([`${nm(lead.id)} bleibt vorn`, `Niemand holt ${nm(lead.id)} ein`]), x: `${lead.pts} Punkte aus ${lead.g} Spielen, Verfolger ${nm(now[1].id)} hat ${now[1].pts}.` });
-  if (S.others?.length && S.day % 6 === 5 && !po) { const o = S.others[S.day % S.others.length], [a, b] = table(o); out.push({ t: `${leagueName(S, o.level)}: ${nm(a.id)} führt`, x: `${a.pts} Punkte aus ${a.g} Spielen, dahinter lauert ${nm(b.id)} mit ${b.pts}.` }); }
+  if (S.others?.length && S.day % 6 === 5 && !po) { const o = S.others[S.day % S.others.length], [a, b] = table(o); out.push({ t: `${leagueName(S, o.level, o.st)}: ${nm(a.id)} führt`, x: `${a.pts} Punkte aus ${a.g} Spielen, dahinter lauert ${nm(b.id)} mit ${b.pts}.` }); }
   const others = res.filter(x => ![x.h, x.a].includes(S.me));
   const up = !po && S.results.length > 3 && others.map(x => ({ x, w: x.hs > x.as ? x.h : x.a, l: x.hs > x.as ? x.a : x.h })).filter(o => o.x.hs !== o.x.as && rk(o.w) - rk(o.l) >= 4).sort((a, b) => (rk(b.w) - rk(b.l)) - (rk(a.w) - rk(a.l)))[0];
   if (up) out.push({ t: `Überraschung: ${nm(up.w)} schlägt ${nm(up.l)}`, x: `${up.x.hs}:${up.x.as} hieß es am Ende. ${up.x.best.last} kam auf ${up.x.best.goals} Tore.` });
@@ -324,14 +324,15 @@ function finishSeason(S) {
   if (up && S.level === 3) items.push(['Aufstiegsprämie', 50000]); if (stay) { items.push(['Nachrücker-Auflage', -G.STAY]); S.fans = clamp(S.fans - 6, 5, 95); }
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
   const g = scorers(S)[0]; S.over = true;
-  S.moved = up ? 'up' : down ? 'down' : stay ? 'stay' : ''; S.history.push({ year: S.year, level: S.level || 1, moved: S.moved, place: pl, goal: S.goal, champion: team(S, tab[0].id).name, scorer: `${g.p.last} (${g.t.short}), ${g.p.s.goals} Tore` });
+  S.moved = up ? 'up' : down ? 'down' : stay ? 'stay' : ''; S.history.push({ year: S.year, level: S.level || 1, st: S.st, moved: S.moved, place: pl, goal: S.goal, champion: team(S, tab[0].id).name, scorer: `${g.p.last} (${g.t.short}), ${g.p.s.goals} Tore` });
 }
 export function nextSeason(S) {
-  const r = rngAt(S, 5), gone = turn(S, r), mv = G.moves(S), rise = (S.po?.teams || []).filter(t => S.po.up.includes(t.id)), all = [{ level: S.level || 1, teams: S.teams }, ...(S.others || [])].flatMap(o => o.teams.map(t => ({ t, level: mv.find(m => m.id === t.id)?.to || o.level, far: o.teams !== S.teams }))).filter(x => x.level < 4).concat(rise.map(t => ({ t, level: 2, far: true })));
-  for (const l of [1, 2, 3]) for (const t of G.fillUp(S, l, all.filter(x => x.level === l).map(x => x.t), r)) all.push({ t, level: l, far: true });
-  for (const { t, level, far } of all) {
+  const r = rngAt(S, 5), gone = turn(S, r), mv = G.moves(S), rise = (S.po?.teams || []).filter(t => S.po.up.includes(t.id)), all = G.groups(S).flatMap(o => o.teams.map(t => ({ t, level: mv.find(m => m.id === t.id)?.to || o.level || 1, st: o.st, far: o !== S }))).filter(x => x.level < 4).concat(rise.map(t => ({ t, level: 2, far: true })));
+  for (const l of [1, 2, 3]) for (const t of G.fillUp(S, l, all.filter(x => x.level === l).map(x => x.t), r, l === 3 ? { n: 64, mix: true } : {})) all.push({ t, level: l, far: true });
+  for (const x of all) if (x.level < 3) delete x.st; G.deal(all.filter(x => x.level === 3), S.me);
+  for (const { t, level, st, far } of all) {
     const used = new Set(t.players.map(p => p.last)), ref = LEVELS[level].ref;
-    t.level = level; t.players = t.players.map((p, i) => {
+    t.level = level; delete t.st; if (st !== undefined) t.st = st; t.players = t.players.map((p, i) => {
       p.age++; delete p.lastMin;
       if (far && p.age <= 28) { const g = clamp(p.pot - main(p), 0, 7) / 7 * (p.age <= 21 ? 3.2 : 1.6) * r.range(.5, 1.4); for (const k of p.pos === 'TW' ? ['gk', 'seven'] : ['att', 'def']) p[k] += g; }
       if (p.age < 36) return p;
@@ -343,7 +344,6 @@ export function nextSeason(S) {
   }
   // und jede Liga bleibt im Schnitt auf ihrem Niveau
   for (const l of [1, 2, 3]) { const T = all.filter(x => x.level === l && x.t.id !== S.me).map(x => x.t); if (!T.length) continue; const d = LEVELS[l].ref - T.reduce((n, t) => n + strength(t), 0) / T.length; for (const t of T) shift(t, d * .8); }
-  const was = S.level || 1; S.level = all.find(x => x.t.id === S.me).level;
-  S.teams = all.filter(x => x.level === S.level).map(x => x.t); if (S.others) S.others = [1, 2, 3].filter(l => l !== S.level).map(level => ({ level, teams: all.filter(x => x.level === level).map(x => x.t) }));
+  const was = S.level || 1, [own, ...others] = G.split(all, S.me); S.level = own.level; delete S.st; if (own.st !== undefined) S.st = own.st; S.teams = own.teams; if (S.others) S.others = others;
   if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r), ...Y.turn(S)); M.jobs(S); setup(S); S.note = gone.join(' '); S.rev++; return S;
 }

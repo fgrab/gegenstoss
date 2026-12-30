@@ -21,7 +21,7 @@ const leagues = l => [0, 1, 2].map(i => text(l?.[i], 24, `${i + 1}. Liga`));
 // Unveränderte Vereine lässt sie weg, so kann eine Datei immer alle enthalten
 export function clean(data, base) {
   const out = { v: 1, leagues: leagues(data?.leagues), teams: {} }, full = t => JSON.stringify(cleanClub({}, t));
-  for (const t of base) if (data?.teams && Object.hasOwn(data.teams, t.id)) { const { level, cap, id, ...x } = cleanClub(data.teams[t.id], t); if (JSON.stringify(cleanClub(data.teams[t.id], t)) !== full(t)) out.teams[t.id] = x; }
+  for (const t of base) if (data?.teams && Object.hasOwn(data.teams, t.id)) { const { level, st, cap, id, ...x } = cleanClub(data.teams[t.id], t); if (JSON.stringify(cleanClub(data.teams[t.id], t)) !== full(t)) out.teams[t.id] = x; }
   return out;
 }
 export const merge = (base, data) => (data ? base.map(t => (Object.hasOwn(data.teams, t.id) ? cleanClub(data.teams[t.id], t) : t)) : base);
