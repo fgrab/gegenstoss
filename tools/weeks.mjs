@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import * as Z from '../js/season.js';
 import * as C from '../js/calendar.js';
 import * as T from '../js/transfer.js';
+import * as M from '../js/staff.js';
+import * as Y from '../js/youth.js';
 import { makeRng } from '../js/rng.js';
 const base = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url))), N = +process.argv[2] || 4, from = +process.argv[3] || 1, seen = {}, did = {}; let weeks = 0, stops = 0;
 const bad = s => /undefined|NaN|null|\[object/.test(s);
@@ -15,7 +17,7 @@ for (let i = 0; i < N; i++) {
       S = JSON.parse(JSON.stringify(S)); // jeder Tag muss sich speichern lassen
       for (const e of C.items(S)) { if (bad(e.t + e.x + JSON.stringify(e.o || ''))) throw new Error(e.t + e.x); if (e.ev) seen[e.id] = (seen[e.id] || 0) + (e.day === S.wd); if (e.o && (C.isOpen(e) || r.chance(.4))) { if (e.stop) stops++; if (e.stop || r.chance(.7)) C.choose(S, e.id, r.pick(e.o)[0]); } }
       for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
-      if (r.chance(.5)) trade(S, r);
+      if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r);
       if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
       if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); weeks++; } else { const d = S.wd; C.step(S); if (S.wd === d) throw new Error('Die Zeit steht'); }
     }
@@ -37,4 +39,11 @@ function check(S) {
   const me = Z.mine(S), teams = [...S.teams, ...S.others.flatMap(o => o.teams)], ids = teams.flatMap(t => t.players.map(p => p.id)); if (new Set(ids).size !== ids.length) throw new Error('doppelter Spieler');
   for (const t of teams) { if (t !== me && t.players.length !== 16) throw new Error('Kadergröße'); if (new Set(t.players.map(p => p.nr)).size !== t.players.length && t === me) throw new Error('Rückennummer doppelt'); if (t !== me && t.players.some(p => p.pay || p.till)) throw new Error('fremder Vertrag'); for (const pos of ['TW', 'LA', 'RL', 'RM', 'RR', 'RA', 'KR']) if (!t.players.some(p => p.pos === pos)) throw new Error('Position leer'); }
   if (me.players.length < 14 || me.players.length > 20 || me.players.filter(p => p.pos === 'TW').length < 2 || me.players.some(p => !p.till || !(p.pay > 0) || p.till < S.year)) throw new Error(`eigener Kader ${me.players.length}`);
+}
+// Personal und Jugend, ebenfalls ohne Sinn und Verstand
+function verein(S, r) {
+  const n = k => { did[k] = (did[k] || 0) + 1; }, k = r.pick(Object.keys(M.ROLES)), j = S.staff.jobs[k], y = S.youth.list; if (j.length && M.hire(S, k, r.pick(j).id)) n('eingestellt'); if (r.chance(.15) && M.dismiss(S, k)) n('entlassen'); if (S.youth.cand.length && Y.invite(S, S.youth.cand[0].id)) n('eingeladen');
+  if (y.length) { Y.toggle(S, r.pick(y).id); if (r.chance(.12) && Y.promote(S, r.pick(S.youth.list).id)) n('hochgeholt'); if (r.chance(.08) && S.youth.list.length && Y.drop(S, r.pick(S.youth.list).id)) n('verabschiedet'); }
+  for (const p of [...S.youth.list, ...S.youth.cand]) { const [a, b] = Y.guess(S, p); if (!(b > a && a >= Math.round(Z.main(p)) && p.age >= 15 && p.age <= 18)) throw new Error('Talent'); if (Z.mine(S).players.some(q => q.id === p.id)) throw new Error('doppelt in Jugend und Mannschaft'); }
+  if (S.youth.list.length > 14 || S.youth.boost.some(id => !Y.get(S, id))) throw new Error('Jugendkader'); if (!M.at(S, 'co')) throw new Error('kein Co-Trainer'); for (const [k, p] of Object.entries(S.staff.team)) if (!(p.pay > 0) || bad(M.ROLES[k].does(p.stars))) throw new Error('Personal'); check(S);
 }

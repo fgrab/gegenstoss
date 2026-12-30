@@ -4,6 +4,9 @@ import { Match, SLOTS, TIRED, grade, rawGrade } from './engine.js';
 export { TIRED };
 import { makeRng } from './rng.js';
 import { init, turn, start } from './transfer.js';
+import * as M from './staff.js';
+import * as Y from './youth.js';
+const staffed = S => Y.init(M.init(init(S)));
 
 // ref = übliche Stärke, money = Geldfluss gegenüber der 1. Liga
 export const LEVELS = {
@@ -19,7 +22,7 @@ const diff = S => DIFF[S.diff] || DIFF.normal;
 export const RULES = {
   wageUnit: 1500,
   recover: { locker: 40, normal: 31, hart: 22 }, gain: { locker: .65, normal: 1, hart: 1.35 }, risk: { locker: .5, normal: 1, hart: 1.7 },
-  upgrades: { geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Halle', text: 'Je Stufe eine Reihe und 350 Plätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Ausstattung', text: 'Sporthalle, dann Arena: Je Stufe kommen 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 } },
+  upgrades: { geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Halle', text: 'Je Stufe eine Reihe und 350 Plätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Ausstattung', text: 'Sporthalle, dann Arena: Je Stufe kommen 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 }, jugend: { name: 'Jugendzentrum', text: 'Je Stufe lernt die A-Jugend 15 % schneller, und im Sommer kommen bessere Talente.', cost: [35000, 70000, 120000], weeks: 2 } },
 };
 export const FOCUS = { angriff: 'Angriff', abwehr: 'Abwehr', tor: 'Torhüter', kondition: 'Kondition', talente: 'Talente', erholung: 'Erholung' };
 export const INTENS = { locker: 'Locker', normal: 'Normal', hart: 'Hart' };
@@ -75,17 +78,17 @@ export function newSeason(base, me, seed, { diff: d = 'normal', club = null, lea
   const r = makeRng(seed + 17);
   // Entwicklungsgrenze je Spieler; sie bleibt im Spiel verborgen
   for (const t of all) for (const p of t.players) potential(p, r);
-  setup(S); return init(S);
+  setup(S); return staffed(S);
 }
 // Spielstände aus der Zeit vor den drei Ligen bekommen die unteren Ligen nachgereicht
 export function migrate(S, base) {
   S.works ||= []; if (S.up.ambiente === undefined) S.up.ambiente = S.own ? 0 : 3 - (S.level || 1);
-  if (S.others) return init(S);
+  if (S.others) return staffed(S);
   const r = makeRng(S.seed + 23); S.level = 1; S.diff = 'normal'; S.up.halle = 0;
   S.others = [2, 3].map(l => ({ level: l, teams: JSON.parse(JSON.stringify(base.filter(t => t.level === l))) }));
   for (const t of S.teams) { const b = base.find(x => x.id === t.id); if (b) t.crest ||= b.crest; }
   for (const o of S.others) { for (const t of o.teams) t.players = t.players.map(p => { potential(p, r); return slim(p); }); o.fixtures = schedule(o.teams.map(t => t.id), r); o.results = []; for (let d = 0; d < S.results.length; d++) playOther(S, o, d, r); }
-  return init(S);
+  return staffed(S);
 }
 // Andere Ligen: Ergebnis aus der Stärke, ohne einzelne Angriffe
 function playOther(S, o, d, r) {
@@ -134,7 +137,7 @@ export function autoPlan(S, t = mine(S), mode = S.plan.mode) {
 // Entscheidungen der laufenden Woche gehen vor, sonst gilt der Co-Trainer oder die eigene Vorgabe
 export const currentPlan = S => { const w = S.wk?.pick || {}, p = S.plan.auto ? autoPlan(S) : { focus: S.plan.focus, intens: S.plan.intens }; return { focus: w.focus || p.focus, intens: w.intens || p.intens, mon: w.mon || 'aus' }; };
 export function recovered(S, p, plan, own = true) {
-  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + ({ frei: 5, lauf: -3 }[plan.mon] || 0) + (own ? S.up.physio * 3 : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
+  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + ({ frei: 5, lauf: -3 }[plan.mon] || 0) + (own ? S.up.physio * 3 + M.rest(S) : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
   return clamp(p.fresh + back + Math.max(0, 62 - p.fresh) * .45, 20, 100); // wer ganz leer ist, erholt sich am stärksten
 }
 function develop(S, t, plan, r) {
@@ -143,7 +146,7 @@ function develop(S, t, plan, r) {
     const was = main(p), played = clamp((p.lastMin || 0) / 45, 0, 1), room = clamp((p.pot - was) / 7, 0, 1);
     const speed = p.age <= 20 ? .24 : p.age <= 24 ? .13 : p.age <= 28 ? .06 : 0;
     const fit = plan.focus === 'talente' ? (p.age <= 21 ? 1.9 : .4) : plan.focus === 'erholung' ? .4 : plan.focus === 'kondition' ? .6 : 1;
-    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * (plan.mon === 'frei' ? .85 : 1) * RULES.gain[plan.intens] * kit * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5);
+    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * (plan.mon === 'frei' ? .85 : 1) * RULES.gain[plan.intens] * kit * (own ? M.teach(S, p, plan.focus) : 1) * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5);
     const old = p.age >= 32 ? -(p.age - 31) * .018 : 0;
     if (p.pos === 'TW') { p.gk = clamp(p.gk + g * (plan.focus === 'tor' ? 1.9 : 1) + old, 38, 97); if (p.seven) p.seven = clamp(p.seven + g + old, 38, 97); }
     else { p.att = clamp(p.att + g * (plan.focus === 'angriff' ? 1.6 : plan.focus === 'abwehr' ? .6 : 1) + old, 38, 97); p.def = clamp(p.def + g * (plan.focus === 'abwehr' ? 1.9 : plan.focus === 'angriff' ? .6 : 1) + old, 38, 97); }
@@ -163,14 +166,14 @@ export function train(S) { // vor jedem Spieltag genau einmal
   if (S.trained) return S.trainNote; const r = rngAt(S, 2), lines = [];
   for (const t of S.teams) {
     const own = t.id === S.me, plan = own ? currentPlan(S) : autoPlan(S, t, 'balance'), d = develop(S, t, plan, r);
-    const hurt = r.chance((own ? RULES.risk[plan.intens] * (1 - S.up.physio * .15) : 1) * (plan.focus === 'erholung' ? .2 : 1) * .06) ? injure(S, t, r.pick(ready(t)), r) : null;
+    const hurt = r.chance((own ? RULES.risk[plan.intens] * (1 - S.up.physio * .15) * M.risk(S) : 1) * (plan.focus === 'erholung' ? .2 : 1) * .06) ? injure(S, t, r.pick(ready(t)), r) : null;
     if (own) {
       lines.push(`Training: ${FOCUS[plan.focus]}, ${INTENS[plan.intens].toLowerCase()}.`);
       const b = d.sort((x, y) => y[1] - x[1])[0]; if (b[1] > .12) lines.push(`${b[0].last} hat in dieser Woche den größten Schritt gemacht.`);
       if (hurt) lines.push(`${hurt.last} hat sich im Training verletzt: ${hurt.injName}, ${weeks(hurt.inj)} Pause.`);
     }
   }
-  S.trained = true; S.trainNote = lines.join(' '); S.rev++; return S.trainNote;
+  if (S.youth) Y.train(S); S.trained = true; S.trainNote = lines.join(' '); S.rev++; return S.trainNote;
 }
 export const weeks = n => (n === 1 ? 'eine Woche' : `${n} Wochen`);
 
@@ -211,7 +214,7 @@ function book(S, m, r, hurt) {
       if (min >= 1 || q.shots || q.faced) { const s = p.s; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7]]) s[k] = (s[k] || 0) + v; s.grades += g || 3.5; }
       p.mood = clamp(p.mood * .75 + (g ? (3.4 - g) * .8 : 0) + r.norm() * .5, -5, 5);
       if (q.red && q.two < 3) { p.ban = 1; hurt.push({ t, p, ban: true }); }
-      const phys = t.id === S.me ? 1 - S.up.physio * .15 : 1;
+      const phys = t.id === S.me ? (1 - S.up.physio * .15) * M.risk(S) : 1;
       if (r.chance(.014 * min / 60 * (p.fresh < 50 ? 1.8 : 1) * phys) && injure(S, t, p, r)) hurt.push({ t, p });
     }
   }
@@ -226,7 +229,7 @@ export function finishDay(S, um, story) {
   const my = res.find(x => [x.h, x.a].includes(S.me)), d = (my.h === S.me ? 1 : -1) * (my.hs - my.as), items = [];
   if (gate) { items.push(['Eintritt', gate * S.price]); S.fans = clamp(S.fans + (lv(S).price - S.price) * 1.92 / lv(S).price, 5, 95); }
   if (S.sponsor) { items.push(['Sponsor', S.sponsor.week]); if (d > 0 && S.sponsor.win) items.push(['Siegprämie', S.sponsor.win]); }
-  items.push(['Gehälter', -wages(mine(S))], ['Laufende Kosten', -lv(S).running]);
+  items.push(['Gehälter', -wages(mine(S))], ['Laufende Kosten', -lv(S).running]); if (M.cost(S)) items.push(['Mitarbeiter', -M.cost(S)]); if (S.youth) Y.play(S, n.op);
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
   S.fans = clamp(S.fans + (d > 0 ? 1.4 : d < 0 ? -1 : .2), 5, 95);
   for (const o of S.others || []) playOther(S, o, S.day, r);
@@ -270,7 +273,7 @@ export function toggleExtra(S, id) { S.extra ||= []; if (S.extra.includes(id)) S
 const winP = (S, h, a) => 1 / (1 + Math.exp(-((strength(team(S, h)) - strength(team(S, a))) * .2 + .12)));
 // Rechnet den Rest der Saison hoch: erwartet und vorsichtig (halb so viele Siege, weniger Zuschauer, zwei Plätze schlechter)
 export function forecast(S, sp = S.sponsor) {
-  const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running; let e = S.money, l = S.money; const exp = [e], low = [l];
+  const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money; const exp = [e], low = [l];
   for (let d = S.day; d < days(S); d++) for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); pts[h] += 2 * p; pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
     const w = h === S.me ? p : 1 - p, gate = h === S.me ? crowdFor(S, S.price, a) * S.price : 0;
@@ -328,7 +331,7 @@ export function nextSeason(S) {
       p.age++; delete p.lastMin;
       if (far && p.age <= 28) { const g = clamp(p.pot - main(p), 0, 7) / 7 * (p.age <= 21 ? 3.2 : 1.6) * r.range(.5, 1.4); for (const k of p.pos === 'TW' ? ['gk', 'seven'] : ['att', 'def']) p[k] += g; }
       if (p.age < 36) return p;
-      const own = t.id === S.me, lvl = own ? clamp(main(p) - r.range(6, 13), 46, 68) : ref - r.range(1, 7), y = makePlayer(r, `${t.id}-j${S.year}-${i}`, p.pos, lvl, 18, used); y.nr = p.nr;
+      const own = t.id === S.me, lvl = own ? clamp(main(p) - r.range(6, 13), 46, 68) : ref - r.range(1, 7), y = (own && Y.fill(S, p.pos, 46)) || makePlayer(r, `${t.id}-j${S.year}-${i}`, p.pos, lvl, 18, used); y.nr = p.nr;
       if (own) gone.push(`${p.name} ${p.last} beendet seine Karriere, aus der Jugend rückt ${y.name} ${y.last} (${y.pos}) nach.`); return y;
     });
     // Computervereine passen ihren Kader der Liga an, sonst fielen sie auseinander
@@ -339,5 +342,5 @@ export function nextSeason(S) {
   function shift(t, d) { for (const p of t.players) for (const k of ['pot', ...(p.pos === 'TW' ? ['gk', 'seven'] : ['att', 'def'])]) p[k] = clamp((p[k] ?? 50) + d, 38, 97); }
   const was = S.level || 1; S.level = all.find(x => x.t.id === S.me).level;
   S.teams = all.filter(x => x.level === S.level).map(x => x.t); if (S.others) S.others = [1, 2, 3].filter(l => l !== S.level).map(level => ({ level, teams: all.filter(x => x.level === level).map(x => x.t) }));
-  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r)); setup(S); S.note = gone.join(' '); S.rev++; return S;
+  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r), ...Y.turn(S)); M.jobs(S); setup(S); S.note = gone.join(' '); S.rev++; return S;
 }

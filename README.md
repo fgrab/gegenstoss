@@ -19,6 +19,8 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel |
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
+| `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Aufrücken; Stellschrauben in `YOUTH` |
+| `js/staff.js` | Mitarbeiter: Posten, Bewerber, Wirkung; Stellschrauben in `STAFF` |
 | `js/pics.js` | hochgeladene Wappen verkleinern und sichern, Dateien herunterladen |
 | `js/editor.js` | Vereinsgründung und Editor |
 | `tools/career.mjs` | rechnet Karrieren eines gegründeten Vereins durch: `node tools/career.mjs 3 6 normal mix` |

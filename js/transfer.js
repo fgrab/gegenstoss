@@ -2,6 +2,7 @@
 // Nur der eigene Verein hat gespeicherte Verträge (p.till = letzte Spielzeit, p.pay = Gehalt je Spieltag); bei allen anderen ergibt sich das Ende aus der Spieler-Kennung.
 import * as Z from './season.js';
 import { SLOTS } from './engine.js';
+import { fill } from './youth.js';
 import { makeRng } from './rng.js';
 
 export const DEAL = {
@@ -89,6 +90,7 @@ function fillGap(S, t, p, r) { // der abgebende Verein holt Ersatz, damit sein K
   const n = Z.makePlayer(r, `${t.id}-e${S.year}-${S.tm.n++}`, p.pos, Z.main(p) - r.range(0, 4), r.int(20, 29), new Set(t.players.map(x => x.last))); if (inLeague(S, t)) Object.assign(n, seasonal(n)); t.players[t.players.indexOf(p)] = n; number(t, n);
 }
 const clearOwn = p => { for (const k of ['till', 'pay', 'role', 'gone', 'list', 'since']) delete p[k]; };
+export function join(S, p, deal) { const me = Z.mine(S); me.players.push(p); Object.assign(p, seasonal(p), deal, { since: S.year }); number(me, p); S.rev++; return p; } // rückt aus der Jugend auf
 function sign(S, d, pay) {
   const { p, t } = find(S, d.id), me = Z.mine(S); delete S.tm.deals[d.id];
   if (d.kind === 'renew') { Object.assign(p, { till: d.end, pay, role: d.role, list: false }); p.mood = clamp(p.mood + 1, -5, 5); return { ok: true, end: true, msg: `${p.last} verlängert bis ${summer(d.end)}.` }; }
@@ -159,6 +161,6 @@ export function turn(S, r) {
 }
 export function start(S, r) { // nach dem Saisonwechsel: Verträge für Aufgerückte, Kader auffüllen, neuer Markt
   const me = Z.mine(S), used = new Set(me.players.map(p => p.last)), out = [], need = pos => me.players.filter(p => p.pos === pos).length < (pos === 'TW' || me.players.length < 16 ? 2 : 1), lvl = () => Z.lv(S).ref - r.range(6, 11);
-  while (SLOTS.some(need) || me.players.length < DEAL.min) { const pos = SLOTS.find(need) || r.pick(['RL', 'RM', 'KR']), p = Z.makePlayer(r, `${me.id}-a${S.year}-${S.tm.n++}`, pos, lvl(), 18, used); me.players.push(p); number(me, p); out.push(`${p.last} (${pos})`); }
+  while (SLOTS.some(need) || me.players.length < DEAL.min) { const pos = SLOTS.find(need) || r.pick(['RL', 'RM', 'KR']), p = fill(S, pos, 44) || Z.makePlayer(r, `${me.id}-a${S.year}-${S.tm.n++}`, pos, lvl(), 18, used); me.players.push(p); number(me, p); out.push(`${p.last} (${pos})`); }
   for (const p of me.players) { if (!p.till) contract(S, p, r, r.int(1, 2)); delete p.list; } Object.assign(S.tm, { bids: [], moves: [], coming: [], deals: {}, notes: [] }); freeAgents(S, r); return out.length ? [`Aus der Jugend rücken auf: ${out.join(', ')}.`] : [];
 }
