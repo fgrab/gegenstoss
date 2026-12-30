@@ -25,7 +25,10 @@ const SYM = {
   welle: '<path d="M-9 -2Q-4.500 -7 0 -2T9 -2V1Q4.500 -4 0 1T-9 1ZM-9 4Q-4.500 -1 0 4T9 4V7Q4.500 2 0 7T-9 7Z"/>', baum: '<path d="M0 -9L6 -1H3.500L7.500 5H1.500V9H-1.500V5H-7.500L-3.500 -1H-6Z"/>',
 };
 let n = 0;
+export const PICS = {}; // hochgeladene Wappen je Verein, verwaltet von pics.js
+export const picOf = t => (t.pic === undefined ? PICS[t.id] : t.pic) || null;
 export function crest(t) {
+  const pic = picOf(t); if (pic) return `<svg class="crest" viewBox="0 0 34 40" aria-hidden="true"><image href="${esc(pic)}" width="34" height="40" preserveAspectRatio="xMidYMid meet"/></svg>`;
   const { shape = 'schild', pat = 'uni', sym = '' } = t.crest || {}, d = PATH[shape] || PATH.schild, y = CY[shape] || 18, id = `w${++n}`, a = esc(t.color), b = esc(t.ink), plain = pat === 'uni';
   const deco = { halb: '<path d="M17 0H34V40H17Z"/>', streifen: '<path d="M6 0H11V40H6ZM23 0H28V40H23Z"/>', quer: `<path d="M0 ${y - 9}H34V${y + 9}H0Z"/>`, diagonal: '<path d="M-2 30L30 -4H40V6L6 42H-2Z"/>' }[pat] || '';
   // Auf gemusterten Wappen bekommt das Zeichen eine ruhige Scheibe als Untergrund

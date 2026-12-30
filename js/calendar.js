@@ -1,6 +1,7 @@
 // Die Woche als Takt der Saison: ein Schritt je Tag, mit Meldungen und Entscheidungen. Ohne Oberfläche.
 // S.wd ist der Wochentag (0 Montag bis 6 Sonntag), S.wk die laufende Woche mit Antworten und Ereignissen.
 import * as Z from './season.js';
+import * as T from './transfer.js';
 import { makeRng } from './rng.js';
 export const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 export const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -37,7 +38,7 @@ const fee = S => Math.round(2200 * Z.lv(S).money / 100) * 100;
 // Neue Woche: höchstens zwei besondere Ereignisse
 export function begin(S) {
   const r = rng(S, 41), ev = []; if (S.day && winter(S) && !S.over) for (const t of S.teams) for (const p of t.players) { p.fresh = 100; p.inj = 0; }
-  S.wd = 0; S.wk = { day: S.day, pick: {}, ev };
+  S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) T.tick(S);
   if (S.day) for (const k of [r.pick(Object.keys(TYPES)), r.pick(Object.keys(TYPES))]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
   S.rev++;
 }
@@ -52,7 +53,13 @@ export function entries(S) {
   if (sun) { const N = S.news.at(-1), m = S.results.at(-1).find(x => [x.h, x.a].includes(S.me)), sum = S.ledger.filter(x => x.day === N.day).reduce((a, x) => a + x.sum, 0); add('er', 6, N.title, `${Z.team(S, m.h).short} gegen ${Z.team(S, m.a).short} ${m.hs}:${m.as}. ${N.lead}`, { s: 'Ergebnisse', go: ['start', 'zeitung', 'Zur Zeitung'] }); for (const [i, x] of (S.wk.after || []).entries()) add(`n${i}`, 6, x.t, x.x); add('kasse', 6, `Kasse: ${sum >= 0 ? '+' : ''}${eur(sum)} an diesem Spieltag`, `Der Kontostand liegt bei ${eur(S.money)}.`, { go: ['verein', 'geld', 'Zu den Finanzen'] }); }
   else add('er', 6, 'Die Liga spielt', 'Am Sonntag erscheint die Zeitung mit allen Ergebnissen.', { s: 'Ergebnisse' });
   if (S.day === 0 && !S.sponsor && !sun) add('sponsor', 0, 'Wähle deinen Hauptsponsor', 'Drei Firmen wollen auf dein Trikot.', { stop: 1, o: S.offers.map(o => [o.id, o.name, `${eur(o.week)} je Spieltag${o.win ? `, ${eur(o.win)} je Sieg` : ''}${o.bonus ? `, ${eur(o.bonus)} bei Platz ${S.goal} oder besser` : ''}`]) });
-  if (S.day === 0 && !sun && Z.windowOpen(S)) add('markt', 0, 'Das Transferfenster ist offen', `Bis zum Anwurf am Samstag sind ${S.market.length} Spieler zu haben.`, { bis: 4, info: 1, go: ['markt', 'transfer', 'Zum Transfermarkt'] });
+  if (!sun) {
+    const w = T.win(S), M = S.tm, ex = T.expiring(S), names = l => `${l.slice(0, 5).map(p => p.last).join(', ')}${l.length > 5 ? ` und ${l.length - 5} weitere` : ''}`;
+    for (const b of M.bids) { const p = me.players.find(x => x.id === b.pid); if (p) add(`bid${b.n}`, 0, `${Z.team(S, b.to).short} will ${p.last}`, `Das Angebot: ${eur(b.fee)}. Sein Marktwert liegt bei ${eur(T.value(S, p))}.`, { bis: 4, info: 1, go: ['markt', 'angebote', 'Zum Angebot'] }); }
+    if (w) add('markt', 0, w.last ? 'Das Transferfenster schließt am Samstag' : 'Das Transferfenster ist offen', w.last ? 'Danach geht erst wieder etwas in der nächsten Wechselfrist.' : `Bis zum ${w.end}. Spieltag kannst du Spieler holen und verkaufen.`, { bis: 4, info: 1, go: ['markt', 'suche', 'Zum Transfermarkt'] });
+    M.notes.forEach((x, i) => add(`tm${i}`, 0, x.t, x.x, { go: x.warn ? ['team', 'vertrag', 'Zu den Verträgen'] : ['markt', 'wechsel', 'Alle Wechsel'] }));
+    if (ex.length && [Z.days(S) / 2, Z.days(S) - 5, Z.days(S) - 1].includes(S.day)) add('vertrag', 0, ex.length > 1 ? `${ex.length} Verträge laufen im Sommer aus` : 'Ein Vertrag läuft im Sommer aus', `${names(ex)}. Andere Vereine dürfen schon mit ihnen reden.`, { go: ['team', 'vertrag', 'Zu den Verträgen'] });
+  }
   if (S.day === 0 && S.note && !sun) add('note', 0, 'Abschied und Nachwuchs', S.note);
   if (winter(S) && !sun) add('winter', 0, 'Die Winterpause ist vorbei', 'Alle Spieler sind ausgeruht und gesund zurück.');
   const tired = Z.ready(me).filter(p => p.fresh < Z.TIRED).map(p => p.last);
@@ -82,7 +89,7 @@ export function choose(S, id, v) {
 export const blocked = S => items(S).find(e => e.stop && isOpen(e));
 export function step(S) { // ein Tag vergeht
   if (S.wd === 6) { begin(S); return; } if (S.wd === 5 || blocked(S)) return;
-  for (const e of entries(S)) if (e.ev && !e.ev.done && e.day <= S.wd && (e.pick || e.bis <= S.wd)) { const v = e.pick || e.def; e.ev.done = v; TYPES[e.ev.k].done(S, v, e.ev.pid && P(S, e.ev.pid)); }
+  for (const e of entries(S)) if (e.ev && !e.ev.done && e.day <= S.wd && (e.pick || e.bis <= S.wd)) { const v = e.pick || e.def; e.ev.done = v; if (!e.ev.pid || P(S, e.ev.pid)) TYPES[e.ev.k].done(S, v, e.ev.pid && P(S, e.ev.pid)); }
   S.wd++; if (S.wd === 4) Z.train(S); S.rev++;
 }
 // Nach dem verbuchten Spiel: Sonntag, mit den Folgen der Versprechen
@@ -90,7 +97,7 @@ export function sunday(S) {
   const after = [], m = S.results.at(-1).find(x => [x.h, x.a].includes(S.me)), lost = (m.h === S.me ? 1 : -1) * (m.hs - m.as) < 0, d = S.day - 1;
   if (S.promise?.day === d) { const p = P(S, S.promise.id); if (p) { const ok = p.lastMin >= 15; p.mood = clamp(p.mood + (ok ? 1 : -3), -5, 5); after.push(ok ? { t: `${p.last} dankt für das Vertrauen`, x: `Er hat ${Math.round(p.lastMin)} Minuten gespielt, wie versprochen.` } : { t: `${p.last} ist enttäuscht`, x: 'Du hattest ihm Einsatzzeit versprochen. Seine Form leidet.' }); } }
   if (S.boast === d && lost) { S.fans = clamp(S.fans - 2.2, 5, 95); after.push({ t: 'Deine Ansage fällt dir auf die Füße', x: 'Nach „Wir gewinnen das“ und einer Niederlage sind einige Fans verärgert.' }); }
-  delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
+  after.push(...T.promises(S)); delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
 }
 // Frische zum heutigen Tag: Sie wächst von Tag zu Tag bis zum Ende des Trainings
 export const freshNow = (S, p) => (S.trained || S.wd >= 4 || p.inj ? p.fresh : p.fresh + (Z.recovered(S, p, Z.currentPlan(S)) - p.fresh) * S.wd / 4);

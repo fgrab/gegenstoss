@@ -18,15 +18,17 @@ export function cleanPlayer(y, p, full) {
 }
 const leagues = l => [0, 1, 2].map(i => text(l?.[i], 24, `${i + 1}. Liga`));
 // Prüft einen kompletten Datensatz, etwa nach dem Einlesen
+// Unveränderte Vereine lässt sie weg, so kann eine Datei immer alle enthalten
 export function clean(data, base) {
-  const out = { v: 1, leagues: leagues(data?.leagues), teams: {} };
-  for (const t of base) if (data?.teams && Object.hasOwn(data.teams, t.id)) { const { level, cap, id, ...x } = cleanClub(data.teams[t.id], t); out.teams[t.id] = x; }
+  const out = { v: 1, leagues: leagues(data?.leagues), teams: {} }, full = t => JSON.stringify(cleanClub({}, t));
+  for (const t of base) if (data?.teams && Object.hasOwn(data.teams, t.id)) { const { level, cap, id, ...x } = cleanClub(data.teams[t.id], t); if (JSON.stringify(cleanClub(data.teams[t.id], t)) !== full(t)) out.teams[t.id] = x; }
   return out;
 }
 export const merge = (base, data) => (data ? base.map(t => (Object.hasOwn(data.teams, t.id) ? cleanClub(data.teams[t.id], t) : t)) : base);
 // Namen, Farben und Rückennummern in eine laufende Saison übernehmen; Stärken und Alter bleiben dort unberührt
 export function applyTo(S, data, only) {
-  for (const g of [S, ...(S.others || [])]) g.teams.forEach(t => { if (t.id === S.me && S.own) return; const x = data.teams[t.id]; if (x && (!only || only === t.id)) Object.assign(t, cleanClub(x, t, false)); });
+  const by = Object.fromEntries(Object.values(data.teams).flatMap(x => (x.players || []).map(p => [p.id, p]))); // Spieler können inzwischen woanders spielen
+  for (const g of [S, ...(S.others || [])]) g.teams.forEach(t => { const x = data.teams[t.id]; if (x && !(t.id === S.me && S.own) && (!only || only === t.id)) Object.assign(t, cleanClub(x, t, false)); for (const p of t.players) { const y = by[p.id]; if (y) { p.name = cleanPlayer(y, p, false).name; p.last = cleanPlayer(y, p, false).last; } } });
   S.leagues = data.leagues; S.rev++;
 }
 // Kaderliste: je Zeile ein Spieler, etwa "RL 23 Max Beispiel 27". Position, Nummer und Alter sind freiwillig.

@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 import * as Z from '../js/season.js';
 import * as C from '../js/calendar.js';
+import * as T from '../js/transfer.js';
 import { makeRng } from '../js/rng.js';
-const base = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url))), N = +process.argv[2] || 4, from = +process.argv[3] || 1, seen = {}; let weeks = 0, stops = 0;
+const base = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url))), N = +process.argv[2] || 4, from = +process.argv[3] || 1, seen = {}, did = {}; let weeks = 0, stops = 0;
 const bad = s => /undefined|NaN|null|\[object/.test(s);
 for (let i = 0; i < N; i++) {
   const r = makeRng(from + i * 71), club = Z.makeClub({ name: 'SV Test', short: 'Test', color: '#123456', ink: '#ffffff', hall: 'Testhalle' }, 'mix', from + i);
@@ -14,11 +15,26 @@ for (let i = 0; i < N; i++) {
       S = JSON.parse(JSON.stringify(S)); // jeder Tag muss sich speichern lassen
       for (const e of C.items(S)) { if (bad(e.t + e.x + JSON.stringify(e.o || ''))) throw new Error(e.t + e.x); if (e.ev) seen[e.id] = (seen[e.id] || 0) + (e.day === S.wd); if (e.o && (C.isOpen(e) || r.chance(.4))) { if (e.stop) stops++; if (e.stop || r.chance(.7)) C.choose(S, e.id, r.pick(e.o)[0]); } }
       for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
+      if (r.chance(.5)) trade(S, r);
       if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
       if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); weeks++; } else { const d = S.wd; C.step(S); if (S.wd === d) throw new Error('Die Zeit steht'); }
     }
-    Z.nextSeason(S); C.begin(S);
+    if (r.chance(.5)) T.renewAll(S); Z.nextSeason(S); check(S); C.begin(S);
   }
   console.log(S.me.slice(0, 8), S.history.map(h => `L${h.level} P${h.place}`).join(' '), Math.round(S.money / 1000), 'T€, Halle', JSON.stringify(S.up), JSON.stringify(Z.hallOf(S, Z.mine(S))), C.long(C.dateOf(S)));
 }
 console.log(weeks, 'Wochen, Ereignisse je Woche', (Object.values(seen).reduce((a, b) => a + b, 0) / weeks).toFixed(2), JSON.stringify(seen), 'Pflichtentscheidungen', stops);
+console.log('Transfers', JSON.stringify(did));
+// Handelt zufällig, auch unvernünftig, und prüft danach die Kader
+function trade(S, r) {
+  const all = [...S.teams, ...S.others.flatMap(o => o.teams)].flatMap(t => t.players).concat(S.tm.free), p = r.chance(.4) ? r.pick(Z.mine(S).players) : r.pick(all), c = T.can(S, p.id), say = x => { if (x?.msg && bad(x.msg)) throw new Error(x.msg); return x; }, cash = S.money;
+  if (r.chance(.2)) T.toggleList(S, r.pick(Z.mine(S).players).id); for (const b of [...S.tm.bids]) if (r.chance(.5)) { const x = say(T.answer(S, b.n, r.pick(['ja', 'mehr', 'nein']))); if (x?.ok) did.verkauft = (did.verkauft || 0) + 1; }
+  if (!c.kind) { if (bad(c.why)) throw new Error(c.why); return check(S); }
+  T.open(S, p.id); for (let i = 0; i < 9 && T.deal(S, p.id); i++) { const d = T.deal(S, p.id), x = d.step === 'club' ? (S.money < d.ask ? { end: 1 } : say(T.offerFee(S, p.id, Math.round(d.ask * r.range(.6, 1))))) : ((d.end = r.pick(T.ends(S, d.kind))), (d.role = r.pick(Object.keys(T.ROLES))), say(T.offerPay(S, p.id, Math.round(T.wish(S, d) * r.range(.6, 1.05))))); if (x.end) { const k = d.kind + (x.ok ? '' : '-gescheitert'); did[k] = (did[k] || 0) + 1; break; } }
+  if (S.money < 0 && cash >= 0) throw new Error('Kauf ins Minus'); check(S);
+}
+function check(S) {
+  const me = Z.mine(S), teams = [...S.teams, ...S.others.flatMap(o => o.teams)], ids = teams.flatMap(t => t.players.map(p => p.id)); if (new Set(ids).size !== ids.length) throw new Error('doppelter Spieler');
+  for (const t of teams) { if (t !== me && t.players.length !== 16) throw new Error('Kadergröße'); if (new Set(t.players.map(p => p.nr)).size !== t.players.length && t === me) throw new Error('Rückennummer doppelt'); if (t !== me && t.players.some(p => p.pay || p.till)) throw new Error('fremder Vertrag'); for (const pos of ['TW', 'LA', 'RL', 'RM', 'RR', 'RA', 'KR']) if (!t.players.some(p => p.pos === pos)) throw new Error('Position leer'); }
+  if (me.players.length < 14 || me.players.length > 20 || me.players.filter(p => p.pos === 'TW').length < 2 || me.players.some(p => !p.till || !(p.pay > 0) || p.till < S.year)) throw new Error(`eigener Kader ${me.players.length}`);
+}

@@ -18,6 +18,8 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/stage.js` | Bühne, die sich dem Bildschirm anpasst, und kleine Helfer |
 | `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel |
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
+| `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
+| `js/pics.js` | hochgeladene Wappen verkleinern und sichern, Dateien herunterladen |
 | `js/editor.js` | Vereinsgründung und Editor |
 | `tools/career.mjs` | rechnet Karrieren eines gegründeten Vereins durch: `node tools/career.mjs 3 6 normal mix` |
 | `js/save.js` | Spielstand im Browser und in der Datenbank der Seite |

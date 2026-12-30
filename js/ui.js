@@ -8,6 +8,7 @@ import { office } from './office.js';
 import { playMatch } from './match.js';
 import { hall, people } from './hall.js';
 import { save, clubs } from './save.js';
+import { initPics } from './pics.js';
 import { sound } from './sound.js';
 import { app, id as $, esc, num, size, side, seg, dl, wert, clubColors, lookOf, onSize, refocus } from './stage.js';
 
@@ -48,5 +49,5 @@ const colorsForForm = () => clubColors({ color: '#d9391f', ink: '#ffffff' });
 
 try {
   size(); const r = await fetch('data/teams.json'); if (!r.ok) throw new Error(r.status);
-  raw = await r.json(); teams = raw; const ready = () => { refresh(); if (here && $('home')) start(); }; save.init(ready); clubs.init(ready); refresh(); start(); size();
+  raw = await r.json(); teams = raw; const ready = () => { refresh(); if (here && $('home')) start(); }; save.init(ready); clubs.init(ready); initPics(() => { if (here && $('home')) start(); }); refresh(); start(); size();
 } catch (e) { app.innerHTML = '<p class="wait">Die Teamdaten konnten nicht geladen werden. Lade die Seite bitte neu.</p>'; console.error(e); }

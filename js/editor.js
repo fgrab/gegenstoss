@@ -1,5 +1,6 @@
 // Vereinsgründung und Editor. Beide nutzen dieselben Felder für Name, Wappen und Trikot.
-import { crest, jersey, kitOf, SHAPES, PATS, SYMS, KITS } from './crest.js';
+import { crest, jersey, kitOf, picOf, SHAPES, PATS, SYMS, KITS } from './crest.js';
+import { shrink, setPic, exportPics, importPics, saveFile, INFO, ACCEPT } from './pics.js';
 import { cleanClub, clean, parseList, applyTo } from './clubs.js';
 import { strength, makeClub, SQUAD, DIFF, leagueName } from './season.js';
 import { save, clubs } from './save.js';
@@ -14,13 +15,15 @@ const picture = t => `<div class="look">${crest(t)}${jersey(t)}<b>${esc(t.name |
 function lookForm(t, own) {
   const k = kitOf(t), c = { shape: 'schild', pat: 'uni', sym: '', ...t.crest };
   return `<div class="form">${field('name', 'Vereinsname', t.name, 28)}${field('short', 'Kurzname', t.short, 13)}${field('hall', 'Halle', t.hall, 32)}${own ? '' : field('coach', 'Trainer', t.coach, 28)}${own ? '' : field('style', 'Beschreibung', t.style, 90)}</div>
-    <h2>Wappen</h2><div class="form cols2">${color('color', 'Hauptfarbe', t.color)}${color('ink', 'Zweitfarbe', t.ink)}</div>${choice('shape', 'Form', SHAPES, c.shape)}${choice('pat', 'Muster', PATS, c.pat)}${choice('sym', 'Zeichen', SYMS, c.sym)}
+    <h2>Wappen</h2><div class="fld upl"><input type="file" id="f-pic" accept="${ACCEPT}" hidden><button type="button" id="pic-up">Eigenes Bild hochladen</button><button type="button" id="pic-x" ${picOf(t) ? '' : 'hidden'}>Bild entfernen</button><p class="note">${INFO}</p><p id="picmsg" class="note warn" role="alert"></p></div><div id="bau" ${picOf(t) ? 'hidden' : ''}><p class="note">Oder aus Bausteinen:</p>${choice('shape', 'Form', SHAPES, c.shape)}${choice('pat', 'Muster', PATS, c.pat)}${choice('sym', 'Zeichen', SYMS, c.sym)}</div><h2>Vereinsfarben</h2><div class="form cols2">${color('color', 'Hauptfarbe', t.color)}${color('ink', 'Zweitfarbe', t.ink)}</div>
     <h2>Trikot</h2><div class="form cols2">${color('kita', 'Trikotfarbe', k.a)}${color('kitb', 'Akzent und Nummer', k.b)}</div>${choice('kit', 'Muster', KITS, k.pat)}`;
 }
 // Bindet die Felder an t und meldet jede Änderung; gezeichnet wird nur das Bild neu, damit der Cursor stehen bleibt
 function bind(root, t, changed) {
   t.crest = { shape: 'schild', pat: 'uni', sym: '', ...t.crest }; t.kit = kitOf(t); let same = [t.kit.a === t.color, t.kit.b === t.ink];
-  const show = () => { $('pic').innerHTML = picture(t); changed(); };
+  const show = () => { $('pic').innerHTML = picture(t); changed(); }, swap = p => { t.pic = p; $('pic-x').hidden = $('bau').hidden = !!p; $('pic-x').hidden = !p; show(); };
+  $('pic-up').onclick = () => $('f-pic').click(); $('pic-x').onclick = () => swap(null);
+  $('f-pic').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('picmsg').classList.add('warn'); $('picmsg').textContent = 'Das Bild wird verkleinert …'; try { const x = await shrink(f); if (!$('picmsg')) return; $('picmsg').textContent = x.note; $('picmsg').classList.remove('warn'); swap(x.url); } catch (err) { if ($('picmsg')) $('picmsg').textContent = err.message; } };
   root.addEventListener('input', e => {
     const f = e.target.dataset?.f; if (!f) return; const v = e.target.value;
     if (f === 'kita') { t.kit.a = v; same[0] = false; } else if (f === 'kitb') { t.kit.b = v; same[1] = false; } else t[f] = v;
@@ -47,6 +50,7 @@ export function found({ app, back, done, old }) {
     if (!t.name.trim()) { say('Dein Verein braucht noch einen Namen.'); $('f-name').focus(); return; }
     if (old && !sure) { sure = true; say(`Deine laufende Saison mit ${old} geht dabei verloren.`); $('go').textContent = 'Ja, neu beginnen'; return; }
     const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, raw = makeClub({ color: t.color, ink: t.ink }, w.squad, seed), name = t.name.trim();
+    if (t.pic) setPic(raw.id, t.pic);
     done(cleanClub({ ...t, players: null }, { ...raw, name, short: t.short.trim() || name.slice(0, 13), hall: t.hall.trim() || `${t.short.trim() || name}-Halle`.slice(0, 32) }), w.diff, seed);
   };
 }
@@ -63,7 +67,7 @@ function clubForm({ app, t, full, title, sub, back, store, reset }) {
     bind($('form'), d, () => { dirty = true; });
     $('form').addEventListener('input', e => { const { p, k } = e.target.dataset; if (k) { d.players[p][k] = e.target.value; dirty = true; } });
     $('read').onclick = () => { const r = parseList($('list').value, cleanClub(d, t, full).players); d.players = r.players.map((p, i) => (full ? p : { ...p, age: t.players[i].age })); dirty = r.count > 0; draw(); say(`${r.count} Spieler übernommen${r.extra ? `, ${r.extra} Zeilen passten auf keine freie Position` : ''}. Noch nicht gespeichert.`); };
-    $('ok').onclick = () => { store(cleanClub(d, t, full)); back(); };
+    $('ok').onclick = () => { if (d.pic !== undefined) setPic(t.id, d.pic); delete d.pic; store(cleanClub(d, t, full)); back(); };
     $('back').onclick = () => { if (dirty && !leave) { leave = true; say('Du hast ungespeicherte Änderungen. Noch einmal „Zurück“ verwirft sie.'); return; } back(); };
     if (reset) $('reset').onclick = () => { reset(); back(); };
   };
@@ -81,16 +85,28 @@ export function editor({ app, raw, teams, refresh, back }) {
     app.innerHTML = `${top('Editor', 'Vereine, Wappen, Spieler und Ligen', 'Zurück')}<div class="in pad"><p>Namen, Farben und Nummern gelten sofort, auch in deiner laufenden Saison. Alter und Stärken gelten erst, wenn du ein neues Spiel beginnst.</p>${m ? `<p class="coach" role="status" style="margin-top:12px">${esc(m)}</p>` : ''}
       <div class="seg" role="group" aria-label="Liga" style="margin:16px 0">${d.leagues.map((n, i) => `<button id="l-${i + 1}" data-l="${i + 1}" aria-pressed="${level === i + 1}">${esc(n)}</button>`).join('')}</div>
       <div class="form"><label class="fld"><span>Name dieser Liga</span><input id="lname" maxlength="24" value="${esc(d.leagues[level - 1])}"></label></div>
-      <div class="teams">${T.filter(t => t.level === level).map(t => `<button id="e-${esc(t.id)}" data-e="${esc(t.id)}">${crest(t)}<b>${esc(t.name)}</b><span>${d.teams[t.id] ? 'Bearbeitet' : 'Original'}, Stärke ${strength(t)}</span></button>`).join('')}</div>
-      <h2>Datensatz weitergeben</h2><p class="note">Kopiere den Text, um deine Vereine zu sichern oder weiterzugeben. Zum Einlesen fügst du ihn hier ein; deine bisherigen Änderungen werden dabei ersetzt.</p><textarea id="io" rows="5" aria-label="Datensatz"></textarea><div class="seg acts"><button id="out">Meine Daten anzeigen und kopieren</button><button id="inn">Text einlesen</button></div></div>`;
+      <div class="teams">${T.filter(t => t.level === level).map(t => `<button id="e-${esc(t.id)}" data-e="${esc(t.id)}">${crest(t)}<b>${esc(t.name)}</b><span>${d.teams[t.id] || picOf(t) ? 'Bearbeitet' : 'Original'}, Stärke ${strength(t)}</span></button>`).join('')}</div>
+      <h2>Sichern und weitergeben</h2><p class="note">Die Datei enthält alle 30 Vereine mit Spielern, Farben, Liganamen und hochgeladenen Wappen. Du kannst sie auch am Computer mit einem Texteditor bearbeiten und wieder hochladen. Dein Spielstand steckt nicht darin.</p>
+      <div class="seg acts"><button id="out" class="main">Datei herunterladen</button><button id="up">Datei hochladen</button><input type="file" id="inf" accept=".json,application/json" hidden></div><div id="ask" class="coach" hidden></div>
+      <details><summary>Als Text kopieren oder einfügen</summary><p class="note">Falls dein Gerät keine Dateien speichern kann.</p><textarea id="io" rows="5" aria-label="Datensatz"></textarea><div class="seg acts"><button id="copy">Daten anzeigen und kopieren</button><button id="inn">Text einlesen</button></div></details></div>`;
     $('back').onclick = back;
     app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { level = +b.dataset.l; draw(); });
     $('lname').onchange = e => { const x = JSON.parse(JSON.stringify(d)); x.leagues[level - 1] = e.target.value; commit(clean(x, raw)); draw('Liganame gespeichert.'); };
-    app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const t = T.find(x => x.id === b.dataset.e), had = !!d.teams[t.id];
+    app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const t = T.find(x => x.id === b.dataset.e), had = !!d.teams[t.id] || !!picOf(t);
       const put = x => { const n = JSON.parse(JSON.stringify(data())); n.teams[t.id] = x; commit(clean(n, raw)); };
-      clubForm({ app, t, full: true, title: 'Verein bearbeiten', sub: esc(d.leagues[level - 1]), back: () => draw(), store: put, reset: had ? () => { put(raw.find(x => x.id === t.id)); const n = JSON.parse(JSON.stringify(data())); delete n.teams[t.id]; clubs.put(n); refresh(); } : null }); });
-    $('out').onclick = async () => { const io = $('io'); io.value = JSON.stringify({ leagues: d.leagues, teams: d.teams }); io.select(); let ok = false; try { await navigator.clipboard.writeText(io.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch { /* von Hand kopieren */ } } $('out').textContent = ok ? 'Kopiert' : 'Text ist markiert, bitte kopieren'; };
-    $('inn').onclick = () => { let x; try { x = JSON.parse($('io').value); } catch { return draw('Der Text ist kein vollständiger Datensatz. Es wurde nichts geändert.'); } if (!x?.teams || typeof x.teams !== 'object') return draw('In dem Text stehen keine Vereine. Es wurde nichts geändert.'); const c = clean(x, raw); commit(c); draw(`Eingelesene Vereine: ${Object.keys(c.teams).length}.`); };
+      clubForm({ app, t, full: true, title: 'Verein bearbeiten', sub: esc(d.leagues[level - 1]), back: () => draw(), store: put, reset: had ? () => { put(raw.find(x => x.id === t.id)); const n = JSON.parse(JSON.stringify(data())); delete n.teams[t.id]; clubs.put(n); refresh(); setPic(t.id, null); } : null }); });
+    const pack = () => JSON.stringify({ format: 'gegenstoss-vereine', v: 1, leagues: d.leagues, teams: Object.fromEntries(T.map(({ id, level, cap, players, pic, ...t }) => [id, { ...t, players: players.map(({ id, pos, nr, name, last, age, att, def, gk }) => (pos === 'TW' ? { id, pos, nr, name, last, age, gk } : { id, pos, nr, name, last, age, att, def })) }])), wappen: exportPics(T.map(t => t.id)) }, null, 1);
+    const read = txt => { // erst prüfen und zeigen, was drinsteckt, dann nach Rückfrage ersetzen
+      const box = $('ask'), tell = m => { box.hidden = false; box.textContent = m; box.scrollIntoView({ block: 'nearest' }); }; let x; try { x = JSON.parse(txt); } catch { return tell('Das ist keine vollständige Gegenstoß-Datei. Es wurde nichts geändert.'); }
+      if (!x?.teams || typeof x.teams !== 'object') return tell('In der Datei stehen keine Vereine. Es wurde nichts geändert.');
+      const c = clean(x, raw), n = Object.keys(c.teams).length, w = Object.keys(x.wappen || {}).filter(id => raw.some(t => t.id === id)).length; box.hidden = false;
+      box.innerHTML = `<p>Gefunden: <b>${n}</b> ${n === 1 ? 'geänderter Verein' : 'geänderte Vereine'} und <b>${w}</b> ${w === 1 ? 'eigenes Wappen' : 'eigene Wappen'}. Deine bisherigen Änderungen im Editor werden ersetzt.</p><div class="seg acts"><button id="yes" class="main">Übernehmen</button><button id="no">Abbrechen</button></div>`; box.scrollIntoView({ block: 'nearest' });
+      $('no').onclick = () => { box.hidden = true; }; $('yes').onclick = async () => { $('yes').disabled = true; const bad = await importPics(x.wappen || {}, raw.map(t => t.id)); commit(c); draw(`Übernommen: ${n} ${n === 1 ? 'Verein' : 'Vereine'} und ${w - bad} Wappen.${bad ? ` ${bad} Bilder waren nicht lesbar.` : ''}`); stage.scrollTop = 0; };
+    };
+    $('out').onclick = async () => { const m = await saveFile('gegenstoss-vereine.json', pack()); if ($('out') && m) $('out').textContent = m; };
+    $('up').onclick = () => $('inf').click(); $('inf').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) read(f.size > 2e7 ? '' : await f.text()); };
+    $('copy').onclick = async () => { const io = $('io'); io.value = pack(); io.select(); let ok = false; try { await navigator.clipboard.writeText(io.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch { /* von Hand kopieren */ } } $('copy').textContent = ok ? 'Kopiert' : 'Text ist markiert, bitte kopieren'; };
+    $('inn').onclick = () => read($('io').value);
   };
   draw(); toTop();
 }
