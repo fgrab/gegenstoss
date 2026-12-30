@@ -11,7 +11,11 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/director.js` | wählt aus, was eine Radio-Szene wird; Zielwert in `SCENES` |
 | `js/commentary.js` | Radio-, Ticker- und Zeitungstexte |
 | `js/season.js` | Saison: Spielplan, Tabelle, Training, Form, Verletzungen, Geld, Zeitung; Stellschrauben in `RULES` |
-| `js/office.js` | Büro zwischen den Spieltagen |
+| `js/calendar.js` | Die Woche: Datum, Tageseingang, Entscheidungen, Ereignisse in `TYPES` |
+| `js/office.js` | alles zwischen zwei Spielen, Menü in `AREAS` |
+| `js/match.js` | laufendes Spiel und Spielbericht |
+| `js/hall.js` | gezeichnete Halle, Spielfeld und Figuren |
+| `js/stage.js` | Bühne, die sich dem Bildschirm anpasst, und kleine Helfer |
 | `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel |
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
 | `js/editor.js` | Vereinsgründung und Editor |
@@ -21,5 +25,15 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/pace.js` | Zeitbudget eines Spiels |
 | `js/effects.js` | Wirkung der Taktik und Urteil des Co-Trainers |
 | `js/sound.js` | erzeugte Klänge |
-| `js/ui.js`, `js/court.js` | Oberfläche und Spielfeld |
+| `js/ui.js` | Einstieg und Startbildschirm |
+| `tools/weeks.mjs` | spielt Saisons Tag für Tag mit zufälligen Entscheidungen durch: `node tools/weeks.mjs 4` |
 | `tools/simulate.mjs` | Kontrolle der Balance: `npm run sim -- 1000 spiele` oder `npm run sim -- 400 taktik` |
+
+## Gestaltung
+
+- **Halle:** Alles spielt in der eigenen Halle. Reihen folgen den Plätzen, die Ausstattung (Schulsporthalle, Sporthalle, Arena) dem Ausbau. Unter der Woche ist sie leer, am Spieltag voll.
+- **Feste Plätze:** oben die Anzeigetafel, darunter links die Reiter, unten die Bereiche und rechts der Knopf, der die Zeit weiterlaufen lässt.
+- **Zwei Flächen:** Dunkles Glas liegt über der Halle, helle Tafeln tragen Tabellen und Texte.
+- **Farben:** Vereinsfarbe für Hauptknöpfe, Rot der Anzeigetafel für heute und offen, Gelb für das eigene Team, Dunkelblau für Auswahl und Balken.
+- **Meldungen** landen im Tageseingang, nicht in Fenstern. Nur Entscheidungen mitten im Spiel unterbrechen.
+- **Zielgeräte:** Tablets und Computer, Querformat bevorzugt.

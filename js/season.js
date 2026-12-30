@@ -1,6 +1,7 @@
 // Saisonlogik ohne Oberfläche: Spielplan, Tabelle, Training, Form, Verletzungen, Finanzen, Zeitung.
 // Der Spielstand S ist reines JSON und lässt sich so speichern, wie er ist.
 import { Match, SLOTS, TIRED, grade, rawGrade } from './engine.js';
+export { TIRED };
 import { makeRng } from './rng.js';
 
 // ref = übliche Stärke, money = Geldfluss gegenüber der 1. Liga
@@ -17,7 +18,7 @@ const diff = S => DIFF[S.diff] || DIFF.normal;
 export const RULES = {
   wageUnit: 1500,
   recover: { locker: 40, normal: 31, hart: 22 }, gain: { locker: .65, normal: 1, hart: 1.35 }, risk: { locker: .5, normal: 1, hart: 1.7 },
-  upgrades: { geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000] }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000] }, halle: { name: 'Halle', text: 'Je Stufe 350 Plätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true } },
+  upgrades: { geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Halle', text: 'Je Stufe eine Reihe und 350 Plätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Ausstattung', text: 'Sporthalle, dann Arena: Je Stufe kommen 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 } },
 };
 export const FOCUS = { angriff: 'Angriff', abwehr: 'Abwehr', tor: 'Torhüter', kondition: 'Kondition', talente: 'Talente', erholung: 'Erholung' };
 export const INTENS = { locker: 'Locker', normal: 'Normal', hart: 'Hart' };
@@ -68,7 +69,7 @@ export function newSeason(base, me, seed, { diff: d = 'normal', club = null, lea
   const all = JSON.parse(JSON.stringify(base)); for (const t of all) t.level ||= 1;
   if (club) { const low = all.filter(t => t.level === 3), out = low.sort((a, b) => strength(a) - strength(b))[0]; all[all.indexOf(out)] = { ...club, level: 3 }; me = club.id; }
   const level = all.find(t => t.id === me).level, parts = l => all.filter(t => t.level === l);
-  const S = { level, diff: d, leagues, own: !!club, others: [1, 2, 3].filter(l => l !== level && parts(l).length).map(l => ({ level: l, teams: parts(l) })), v: 1, rev: 1, seed, me, year: 1, teams: parts(level), money: Math.round(LEVELS[level].cash * DIFF[d].money / 1000) * 1000, price: LEVELS[level].price, fans: 50, up: { geraete: 0, physio: 0, halle: 0 }, plan: { auto: true, mode: 'balance', focus: 'angriff', intens: 'normal' }, history: [] };
+  const S = { level, diff: d, leagues, own: !!club, others: [1, 2, 3].filter(l => l !== level && parts(l).length).map(l => ({ level: l, teams: parts(l) })), v: 1, rev: 1, seed, me, year: 1, teams: parts(level), money: Math.round(LEVELS[level].cash * DIFF[d].money / 1000) * 1000, price: LEVELS[level].price, fans: 50, up: { geraete: 0, physio: 0, halle: 0, ambiente: club ? 0 : 3 - level }, works: [], plan: { auto: true, mode: 'balance', focus: 'angriff', intens: 'normal' }, history: [] };
   const r = makeRng(seed + 17);
   // Entwicklungsgrenze je Spieler; sie bleibt im Spiel verborgen
   for (const t of all) for (const p of t.players) potential(p, r);
@@ -76,6 +77,7 @@ export function newSeason(base, me, seed, { diff: d = 'normal', club = null, lea
 }
 // Spielstände aus der Zeit vor den drei Ligen bekommen die unteren Ligen nachgereicht
 export function migrate(S, base) {
+  S.works ||= []; if (S.up.ambiente === undefined) S.up.ambiente = S.own ? 0 : 3 - (S.level || 1);
   if (S.others) return S;
   const r = makeRng(S.seed + 23); S.level = 1; S.diff = 'normal'; S.up.halle = 0; S.market = []; S.signed = 0;
   S.others = [2, 3].map(l => ({ level: l, teams: JSON.parse(JSON.stringify(base.filter(t => t.level === l))) }));
@@ -139,9 +141,10 @@ export function autoPlan(S, t = mine(S), mode = S.plan.mode) {
   if (tired) return { focus: 'erholung', intens: 'locker' };
   return { focus: ['angriff', 'abwehr', 'angriff', 'tor'][S.day % 4], intens: mode === 'gewinnen' ? 'locker' : 'normal' };
 }
-export const currentPlan = S => (S.plan.auto ? autoPlan(S) : { focus: S.plan.focus, intens: S.plan.intens });
+// Entscheidungen der laufenden Woche gehen vor, sonst gilt der Co-Trainer oder die eigene Vorgabe
+export const currentPlan = S => { const w = S.wk?.pick || {}, p = S.plan.auto ? autoPlan(S) : { focus: S.plan.focus, intens: S.plan.intens }; return { focus: w.focus || p.focus, intens: w.intens || p.intens, mon: w.mon || 'aus' }; };
 export function recovered(S, p, plan, own = true) {
-  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + (own ? S.up.physio * 3 : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
+  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + ({ frei: 5, lauf: -3 }[plan.mon] || 0) + (own ? S.up.physio * 3 : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
   return clamp(p.fresh + back + Math.max(0, 62 - p.fresh) * .45, 20, 100); // wer ganz leer ist, erholt sich am stärksten
 }
 function develop(S, t, plan, r) {
@@ -150,11 +153,12 @@ function develop(S, t, plan, r) {
     const was = main(p), played = clamp((p.lastMin || 0) / 45, 0, 1), room = clamp((p.pot - was) / 7, 0, 1);
     const speed = p.age <= 20 ? .24 : p.age <= 24 ? .13 : p.age <= 28 ? .06 : 0;
     const fit = plan.focus === 'talente' ? (p.age <= 21 ? 1.9 : .4) : plan.focus === 'erholung' ? .4 : plan.focus === 'kondition' ? .6 : 1;
-    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * RULES.gain[plan.intens] * kit * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5);
+    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * (plan.mon === 'frei' ? .85 : 1) * RULES.gain[plan.intens] * kit * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5);
     const old = p.age >= 32 ? -(p.age - 31) * .018 : 0;
     if (p.pos === 'TW') { p.gk = clamp(p.gk + g * (plan.focus === 'tor' ? 1.9 : 1) + old, 38, 97); if (p.seven) p.seven = clamp(p.seven + g + old, 38, 97); }
     else { p.att = clamp(p.att + g * (plan.focus === 'angriff' ? 1.6 : plan.focus === 'abwehr' ? .6 : 1) + old, 38, 97); p.def = clamp(p.def + g * (plan.focus === 'abwehr' ? 1.9 : plan.focus === 'angriff' ? .6 : 1) + old, 38, 97); }
     if (!p.inj && plan.focus === 'kondition') p.stamina = clamp(p.stamina + .35 * RULES.gain[plan.intens] * (p.stamina < 85 ? 1 : .3), 30, 95);
+    if (!p.inj && plan.mon === 'lauf') p.stamina = clamp(p.stamina + (p.stamina < 85 ? .15 : .05), 30, 95);
     p.fresh = recovered(S, p, plan, own);
     out.push([p, main(p) - was]);
   }
@@ -184,11 +188,21 @@ export const weeks = n => (n === 1 ? 'eine Woche' : `${n} Wochen`);
 export function crowdFor(S, price = S.price, opId = next(S)?.op) {
   const t = mine(S), n = S.teams.length, tab = table(S), rank = tab.findIndex(x => x.id === S.me), L = lv(S), op = opId ? strength(team(S, opId)) : L.ref - .5;
   const form = tab[rank].last.slice(-4).reduce((x, k) => x + (k === 'w' ? 1 : k === 'l' ? -1 : 0), 0) / 4;
-  const want = t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * Math.pow(L.price / price, 1.15);
+  const want = t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
   return Math.round(clamp(want, t.cap * .1, t.cap));
 }
 export const wages = t => Math.round(t.players.reduce((n, p) => n + wage(p), 0) / 100) * 100;
-export function invest(S, k) { const c = upCost(S, k); if (!c || S.money < c) return false; S.money -= c; S.up[k] = upLevel(S, k) + 1; if (k === 'halle') mine(S).cap += 350; S.ledger.push({ day: S.day, label: `${RULES.upgrades[k].name}, Stufe ${S.up[k]}`, sum: -c }); S.rev++; return true; }
+export const work = (S, k) => S.works?.find(w => w.k === k);
+export function invest(S, k) { // bezahlt sofort, fertig nach der Bauzeit
+  const c = upCost(S, k), u = RULES.upgrades[k]; if (!c || S.money < c || work(S, k)) return false;
+  S.money -= c; (S.works ||= []).push({ k, left: u.weeks }); S.ledger.push({ day: S.day, label: `${u.name}, Stufe ${upLevel(S, k) + 1}`, sum: -c }); S.rev++; return true;
+}
+function build(S) {
+  const done = []; for (const w of S.works || []) if (--w.left <= 0) { S.up[w.k] = upLevel(S, w.k) + 1; if (w.k === 'halle') mine(S).cap += 350; done.push({ t: `Fertig: ${RULES.upgrades[w.k].name}, Stufe ${S.up[w.k]}`, x: RULES.upgrades[w.k].text }); }
+  S.works = (S.works || []).filter(w => w.left > 0); return done;
+}
+// So sieht eine Halle aus: Reihen nach Plätzen, Ausstattung nach Liga oder Ausbau
+export const hallOf = (S, t) => ({ rows: clamp(Math.round(2 + (t.cap - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2) });
 
 // ---------- Spieltag ----------
 export function autoMatch(S, h, a) { const m = new Match({ home: team(S, h), away: team(S, a), user: null, seed: rngAt(S, h.length * 7 + S.teams.findIndex(t => t.id === h) * 13).int(1, 1e9) }), g = m.play(); let x = g.next(); while (!x.done) x = g.next(); return m; }
@@ -221,7 +235,8 @@ export function finishDay(S, um, story) {
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
   S.fans = clamp(S.fans + (d > 0 ? 1.4 : d < 0 ? -1 : .2), 5, 95);
   for (const o of S.others || []) playOther(S, o, S.day, r);
-  S.news.push({ ...paper(S, before, res, hurt, story, gate, r), seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
+  const built = build(S), pap = paper(S, before, res, hurt, story, gate, r); pap.items = [...built, ...pap.items].slice(0, 6);
+  S.news.push({ ...pap, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
   if (S.day >= days(S)) finishSeason(S);
   S.rev++; return S.news.at(-1);
 }

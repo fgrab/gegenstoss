@@ -105,5 +105,5 @@ export function headline(m) {
   const title = d >= 8 ? `${u} überrollt ${o}` : d >= 3 ? `${u} lässt ${o} keine Chance` : d > 0 ? `Zittersieg! ${u} rettet sich ins Ziel` : d === 0 ? `Punkteteilung nach Nervenkrimi` : d > -3 ? `So knapp! ${u} verpasst die Punkte` : d > -8 ? `${o} eine Nummer zu groß` : `Debakel für ${u}`;
   const lead = k.saves >= 14 ? `Torwart ${k.name} ${k.last} hielt ${k.saves} Bälle` : `${star.name} ${star.last} traf ${star.goals} Mal`;
   const quote = d >= 3 ? 'Die Jungs haben den Plan durchgezogen. Mehr sage ich nicht, sonst werden sie übermütig.' : d > 0 ? 'Ich bin heute um fünf Jahre gealtert.' : d === 0 ? 'Fragen Sie mich morgen, ob das ein Gewinn war.' : d > -3 ? 'Zwei, drei Szenen, und wir reden hier ganz anders.' : 'Das Video schauen wir uns an. Komplett. Zweimal.';
-  return { title, lead: `${lead}, am Ende stand es ${m.home.score}:${m.away.score} in der ${m.home.team.hall}.`, quote };
+  return { title, lead: `${lead}, am Ende stand es ${m.home.score}:${m.away.score} (${m.home.team.hall}).`, quote };
 }

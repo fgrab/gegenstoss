@@ -12,9 +12,9 @@ const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => (v - rgb(b)[i]) * [1, 
 export const kitOf = t => ({ pat: 'uni', a: t.color, b: t.ink, ...t.kit });
 // Trikotfarben für ein Spiel: Der Gast weicht aus, wenn sich beide zu ähnlich sehen
 export function matchColors(home, away) {
-  const h = kitOf(home), a = kitOf(away), H = { color: h.a, ink: readable(h.a, h.b) }; let c = a.a;
+  const h = kitOf(home), a = kitOf(away), H = { color: h.a, ink: readable(h.a, h.b), kit: h.pat }; let c = a.a;
   if (dist(h.a, c) < 110) c = [a.b, '#ffffff', '#1b1d22', '#ffd84d'].find(x => dist(h.a, x) >= 110) || c;
-  return [H, { color: c, ink: readable(c, c === a.a ? a.b : a.a) }];
+  return [H, { color: c, ink: readable(c, c === a.a ? a.b : a.a), kit: c === a.a ? a.pat : 'uni' }];
 }
 const PATH = { schild: 'M2 2H32V22Q32 33 17 39Q2 33 2 22Z', kreis: 'M17 5A15.500 15.500 0 1 1 16.990 5Z', raute: 'M17 1L33 20L17 39L1 20Z', banner: 'M3 2H31V38L17 31L3 38Z' };
 const CY = { schild: 18, kreis: 20.5, raute: 20, banner: 16 };

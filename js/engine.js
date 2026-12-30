@@ -199,7 +199,10 @@ export class Match {
     const A = this[a].tac, D = this[d].tac;
     const c = this.cur = { side: a, t: this.t, focus: A.focus, tempo: A.tempo, seven: A.seven, short: this[a].pens.length > 0, def: D.def, hard: D.hard, goal: 0, exp: 0, lost: 0, empty: 0, two: 0, done: false };
     this.log.push(c);
+    // Ansage im Angriff: überrascht drei Angriffe lang, danach stellt sich die Abwehr darauf ein
+    const S = this[a]; S.said = A.focus === 'alle' ? Math.max(0, (S.said || 0) - .5) : (S.said || 0) + 1;
     const k = yield* this.possession(a, d, end, konterP);
+    if (A.call && !--A.call) A.focus = 'alle'; // Ansage gilt nur für die nächsten Angriffe
     c.done = true; return k;
   }
   // zu erwartende Tore des Angriffs; ein Abpraller zählt als zweite Chance desselben Angriffs
@@ -266,7 +269,7 @@ export class Match {
     const [slot, p] = r.weighted(cand), k = this.keeper(D);
     const mates = al.filter(e => e[1] !== p), assist = mates.length && r.chance(how === 'rueck' ? .45 : .8) ? r.weighted(mates.map(e => [e, e[0] === 'RM' ? 3 : 1]))[1] : null;
     let q = TUNE.goal[how] + (this.rate(p, 'att', slot) - 70) * TUNE.attW - (this.rate(k, 'gk') - 70) * TUNE.gkW + mom * .035 + (a === 'home' ? TUNE.home : -TUNE.home) * this.crowd + this.buff(A, 'goal') + tempo.goal;
-    if (how !== 'konter') q += form[how] - (dAvg - 70) * TUNE.defW + man() * TUNE.man + hard.goal - (A.tac.focus === how ? .015 : 0);
+    if (how !== 'konter') q += form[how] - (dAvg - 70) * TUNE.defW + man() * TUNE.man + hard.goal + (A.tac.focus === how ? (A.said <= 3 ? .035 : Math.max(-.09, (3 - A.said) * .025)) : 0);
     if (press > .12) q += (p.nerve - k.nerve) * .0025;
     if (last && rem < 15) q -= .12;
     const blockP = how === 'rueck' ? .2 : 0;

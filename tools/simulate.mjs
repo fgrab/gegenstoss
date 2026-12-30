@@ -5,7 +5,7 @@ import { Match } from '../js/engine.js';
 import { Director } from '../js/director.js';
 import { makeRng } from '../js/rng.js';
 import { sceneLines, tickerLine } from '../js/commentary.js';
-import { lineMs, CLOCK_MS } from '../js/pace.js';
+import { lineMs, CLOCK_MS, GOAL_MS } from '../js/pace.js';
 const teams = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url)));
 // gleiche Mannschaft gegen sich selbst: ist der Mensch gegenüber dem Computer benachteiligt?
 const N = +process.argv[2] || 1000, PART = process.argv[3] || 'spiele';
@@ -18,6 +18,7 @@ export function run(home, away, seed, tac = {}, answer = d => d.ai) {
     const tags = dir.judge(e), lines = tags ? sceneLines(e, tags, m, bag) : [];
     for (const l of lines) { ms += lineMs(l.text); if (/undefined|NaN|null/.test(l.text)) throw new Error(l.text); }
     if (!tags && /undefined|NaN|null/.test(tickerLine(e, m) || '')) throw new Error(tickerLine(e, m));
+    if (!tags) ms += e.type === 'goal' ? GOAL_MS + 260 : e.type === 'save' ? 680 : 120; // so lange hält die Anzeige ohne Szene an
     x = g.next();
   }
   return { m, scenes: dir.used, ms, dec, log: dir.log };

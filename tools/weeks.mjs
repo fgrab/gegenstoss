@@ -1,0 +1,24 @@
+// Spielt Saisons Tag für Tag mit zufälligen Entscheidungen durch und prüft dabei alle Regeln: node tools/weeks.mjs [Saisons] [Startwert]
+import { readFileSync } from 'node:fs';
+import * as Z from '../js/season.js';
+import * as C from '../js/calendar.js';
+import { makeRng } from '../js/rng.js';
+const base = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url))), N = +process.argv[2] || 4, from = +process.argv[3] || 1, seen = {}; let weeks = 0, stops = 0;
+const bad = s => /undefined|NaN|null|\[object/.test(s);
+for (let i = 0; i < N; i++) {
+  const r = makeRng(from + i * 71), club = Z.makeClub({ name: 'SV Test', short: 'Test', color: '#123456', ink: '#ffffff', hall: 'Testhalle' }, 'mix', from + i);
+  let S = Z.newSeason(base, i % 2 ? 'moosach' : club.id, from + i * 13, i % 2 ? {} : { club }); C.ensure(S); let last = 0;
+  for (let y = 0; y < 2; y++) {
+    while (!S.over) {
+      const now = +C.dateOf(S); if (now <= last) throw new Error(`Datum läuft nicht vorwärts: ${C.long(C.dateOf(S))}`); if (C.dateOf(S).getUTCDay() !== (S.wd + 1) % 7) throw new Error('Wochentag'); last = now;
+      S = JSON.parse(JSON.stringify(S)); // jeder Tag muss sich speichern lassen
+      for (const e of C.items(S)) { if (bad(e.t + e.x + JSON.stringify(e.o || ''))) throw new Error(e.t + e.x); if (e.ev) seen[e.id] = (seen[e.id] || 0) + (e.day === S.wd); if (e.o && (C.isOpen(e) || r.chance(.4))) { if (e.stop) stops++; if (e.stop || r.chance(.7)) C.choose(S, e.id, r.pick(e.o)[0]); } }
+      for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
+      if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
+      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); weeks++; } else { const d = S.wd; C.step(S); if (S.wd === d) throw new Error('Die Zeit steht'); }
+    }
+    Z.nextSeason(S); C.begin(S);
+  }
+  console.log(S.me.slice(0, 8), S.history.map(h => `L${h.level} P${h.place}`).join(' '), Math.round(S.money / 1000), 'T€, Halle', JSON.stringify(S.up), JSON.stringify(Z.hallOf(S, Z.mine(S))), C.long(C.dateOf(S)));
+}
+console.log(weeks, 'Wochen, Ereignisse je Woche', (Object.values(seen).reduce((a, b) => a + b, 0) / weeks).toFixed(2), JSON.stringify(seen), 'Pflichtentscheidungen', stops);

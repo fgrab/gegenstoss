@@ -3,8 +3,9 @@ import { crest, jersey, kitOf, SHAPES, PATS, SYMS, KITS } from './crest.js';
 import { cleanClub, clean, parseList, applyTo } from './clubs.js';
 import { strength, makeClub, SQUAD, DIFF, leagueName } from './season.js';
 import { save, clubs } from './save.js';
+import { app as stage, id as $, esc } from './stage.js';
 
-const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const toTop = () => { stage.className = 'v-form'; stage.scrollTop = 0; };
 const top = (h, p, back) => `<div class="top hub"><div class="in"><div class="hd"><div><h1>${h}</h1><p>${p}</p></div><button id="back">${back}</button></div></div></div>`;
 const field = (k, l, v, max) => `<label class="fld"><span>${l}</span><input id="f-${k}" data-f="${k}" value="${esc(v)}" maxlength="${max}" autocomplete="off"></label>`;
 const color = (k, l, v) => `<label class="fld col"><span>${l}</span><input type="color" id="f-${k}" data-f="${k}" value="${esc(v)}"></label>`;
@@ -35,8 +36,8 @@ function bind(root, t, changed) {
 export function found({ app, back, done, old }) {
   const t = { name: '', short: '', hall: '', color: '#e0561f', ink: '#ffffff', crest: { shape: 'schild', pat: 'uni', sym: 'blitz' } }, w = { squad: 'mix', diff: 'normal' }; let auto = true, sure = false;
   const more = (k, l, o) => `<h2>${l}</h2><div class="teams">${Object.entries(o).map(([v, x]) => `<button type="button" class="plainb" id="w-${v}" data-w="${k}" data-v="${v}" aria-pressed="${w[k] === v}"><b>${x.name}</b><span>${x.text}</span></button>`).join('')}</div>`;
-  app.innerHTML = `${top('Verein gründen', 'Du beginnst in der untersten von drei Ligen. Die ersten zwei steigen auf.', 'Abbrechen')}<div class="in pad found"><div id="pic" class="pic">${picture(t)}</div><div id="form">${lookForm(t, true)}${more('squad', 'Mannschaft', SQUAD)}${more('diff', 'Schwierigkeit', DIFF)}<p id="msg" class="coach" role="alert" hidden></p><button id="go" class="main big">Verein gründen</button><p class="note">Alles außer der Schwierigkeit kannst du später im Büro ändern.</p></div></div>`;
-  window.scrollTo(0, 0); bind($('form'), t, () => {});
+  app.innerHTML = `${top('Verein gründen', 'Du beginnst in der untersten von drei Ligen. Die ersten zwei steigen auf.', 'Abbrechen')}<div class="in pad found"><div id="pic" class="pic">${picture(t)}</div><div id="form">${lookForm(t, true)}${more('squad', 'Mannschaft', SQUAD)}${more('diff', 'Schwierigkeit', DIFF)}<p id="msg" class="coach" role="alert" hidden></p><button id="go" class="main big">Verein gründen</button><p class="note">Aussehen und Namen kannst du später unter „Verein“ ändern.</p></div></div>`;
+  toTop(); bind($('form'), t, () => {});
   $('f-name').addEventListener('input', e => { if (!sure) $('msg').hidden = true; if (auto) { const v = e.target.value.trim(), p = v.split(/\s+/); const w = p.length > 1 && p[0].length <= 4 ? p.slice(1).join(' ') : v; t.short = (w.length > 13 ? p.at(-1) : w).slice(0, 13).trim(); $('f-short').value = t.short; } });
   $('f-short').addEventListener('input', () => { auto = false; });
   $('form').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; w[b.dataset.w] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
@@ -67,7 +68,7 @@ function clubForm({ app, t, full, title, sub, back, store, reset }) {
     if (reset) $('reset').onclick = () => { reset(); back(); };
   };
   const say = m => { $('msg').hidden = false; $('msg').textContent = m; $('msg').scrollIntoView({ block: 'nearest' }); };
-  draw(); window.scrollTo(0, 0);
+  draw(); toTop();
 }
 export function editOwn({ app, S, me, back }) {
   clubForm({ app, t: me, full: false, title: 'Mein Verein', sub: 'Name, Wappen, Trikot und Spielernamen', back, store(x) { Object.assign(me, x); S.rev++; save.put(S); } });
@@ -91,5 +92,5 @@ export function editor({ app, raw, teams, refresh, back }) {
     $('out').onclick = async () => { const io = $('io'); io.value = JSON.stringify({ leagues: d.leagues, teams: d.teams }); io.select(); let ok = false; try { await navigator.clipboard.writeText(io.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch { /* von Hand kopieren */ } } $('out').textContent = ok ? 'Kopiert' : 'Text ist markiert, bitte kopieren'; };
     $('inn').onclick = () => { let x; try { x = JSON.parse($('io').value); } catch { return draw('Der Text ist kein vollständiger Datensatz. Es wurde nichts geändert.'); } if (!x?.teams || typeof x.teams !== 'object') return draw('In dem Text stehen keine Vereine. Es wurde nichts geändert.'); const c = clean(x, raw); commit(c); draw(`Eingelesene Vereine: ${Object.keys(c.teams).length}.`); };
   };
-  draw(); window.scrollTo(0, 0);
+  draw(); toTop();
 }

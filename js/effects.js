@@ -50,7 +50,7 @@ export function tip(m, user, log, done) {
   if (left < 900 && d <= -3 && T.tempo !== 'hoch') add('hoch', `${-d} Tore zurück und noch ${Math.ceil(left / 60)} Minuten: Wir brauchen mehr Angriffe.`, 'Tempo hoch', { k: 'tempo', v: 'hoch' });
   if (g.length >= 7 && share('rueck') >= 5 && T.def === '6-0') add('r51', `${share('rueck')} der letzten ${g.length} Gegentore kamen aus dem Rückraum. Eine 5-1 stört die Werfer.`, 'Auf 5-1', { k: 'def', v: '5-1' });
   if (g.length >= 7 && share('kreis') >= 4 && T.def !== '6-0') add('k60', `${share('kreis')} der letzten ${g.length} Gegentore fielen am Kreis. Eine 6-0 macht dort dicht.`, 'Auf 6-0', { k: 'def', v: '6-0' });
-  if (m.t > 300 && O.tac.def !== '6-0' && T.focus !== 'kreis') add(`f${O.tac.def}`, `${O.team.short} deckt ${O.tac.def}. Dahinter ist am Kreis Platz.`, 'Über den Kreis', { k: 'focus', v: 'kreis' });
+  if (m.t > 300 && O.tac.def !== '6-0' && T.focus !== 'kreis') add(`f${O.tac.def}`, `${O.team.short} deckt ${O.tac.def}. Dahinter ist am Kreis Platz.`, 'Ansage: Kreis', { k: 'focus', v: 'kreis' });
   if (m.t > 240 && left > 600) { const o = m.duoIdea(S); if (o && o.gain >= 7 && m.pairs(S).length < 2) add(`duo${o.s}`, `${o.p.last} verteidigt deutlich besser als ${S.by[S.line[o.s]].last}. Als Wechselpaar schonen sich beide.`, 'Paar bilden', { duo: [o.s, o.p.id] }); }
   if (m.t > 2100 && d >= 7) { const y = m.bench(S).filter(p => p.age <= 20 && p.pos !== 'TW' && p.sec < 600 && m.free(S, p) && !m.closed(S).includes(p.pos)).sort((a, b) => b.att - a.att)[0]; if (y) add(`y${y.id}`, `Bei ${d} Toren Vorsprung könnte ${y.last} (${y.age}) Spielpraxis sammeln.`, `${y.last} bringen`, { sub: [y.pos, y.id] }); }
   return out.find(x => !done.has(x.id));
