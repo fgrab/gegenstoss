@@ -20,6 +20,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
 | `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Aufrücken; Stellschrauben in `YOUTH` |
+| `js/leagues.js` | Ligasystem: 18, 18 und 16 Vereine, Auf- und Abstieg, Aufstiegsrunde, Umstellung alter Spielstände |
 | `js/staff.js` | Mitarbeiter: Posten, Bewerber, Wirkung; Stellschrauben in `STAFF` |
 | `js/pics.js` | hochgeladene Wappen verkleinern und sichern, Dateien herunterladen |
 | `js/editor.js` | Vereinsgründung und Editor |

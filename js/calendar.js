@@ -4,6 +4,7 @@ import * as Z from './season.js';
 import * as T from './transfer.js';
 import * as M from './staff.js';
 import * as Y from './youth.js';
+import { reg, real, inPo, dayName } from './leagues.js';
 import { makeRng } from './rng.js';
 export const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 export const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -14,10 +15,11 @@ export const year = S => 2025 + S.year;
 export const season = (S, y = year(S)) => `Saison ${y}/${String(y + 1).slice(2)}`;
 const saturday = (y, m, d) => { const x = new Date(Date.UTC(y, m, d)); x.setUTCDate(d + (6 - x.getUTCDay() + 7) % 7); return x; };
 // Spieltag d (ab 0): Hinrunde ab Oktober, Winterpause, Rückrunde ab Februar
-export function matchDate(S, d) { const h = Z.days(S) / 2, x = d < h ? saturday(year(S), 9, 8) : saturday(year(S) + 1, 1, 3); x.setUTCDate(x.getUTCDate() + (d < h ? d : d - h) * 7); return x; }
+// Ligen in voller Größe beginnen Ende August, alte Spielstände mit zehn Vereinen im Oktober
+export function matchDate(S, d) { const h = reg(S) / 2, x = d < h ? (real(S) ? saturday(year(S), 7, 27) : saturday(year(S), 9, 8)) : saturday(year(S) + 1, 1, 3); x.setUTCDate(x.getUTCDate() + (d < h ? d : d - h) * 7); return x; }
 export function dateOf(S, wd = S.wd) { const sun = S.wd === 6 || S.over, x = matchDate(S, sun ? S.day - 1 : S.day); x.setUTCDate(x.getUTCDate() + wd - 5); return x; }
 export const long = x => `${x.getUTCDate()}. ${MONTHS[x.getUTCMonth()]} ${x.getUTCFullYear()}`, short = x => `${x.getUTCDate()}.${x.getUTCMonth() + 1}.`;
-export const winter = S => S.day === Z.days(S) / 2;
+export const winter = S => S.day === reg(S) / 2;
 
 // ---------- Ereignisse ----------
 const rng = (S, salt) => makeRng((S.seed + S.year * 6007 + S.day * 7717 + salt) >>> 0);
@@ -68,12 +70,12 @@ export function entries(S) {
     for (const b of M.bids) { const p = me.players.find(x => x.id === b.pid); if (p) add(`bid${b.n}`, 0, `${Z.team(S, b.to).short} will ${p.last}`, `Das Angebot: ${eur(b.fee)}. Sein Marktwert liegt bei ${eur(T.value(S, p))}.`, { bis: 4, info: 1, go: ['markt', 'angebote', 'Zum Angebot'] }); }
     if (w) add('markt', 0, w.last ? 'Das Transferfenster schließt am Samstag' : 'Das Transferfenster ist offen', w.last ? 'Danach geht erst wieder etwas in der nächsten Wechselfrist.' : `Bis zum ${w.end}. Spieltag kannst du Spieler holen und verkaufen.`, { bis: 4, info: 1, go: ['markt', 'suche', 'Zum Transfermarkt'] });
     M.notes.forEach((x, i) => add(`tm${i}`, 0, x.t, x.x, { go: x.warn ? ['team', 'vertrag', 'Zu den Verträgen'] : ['markt', 'wechsel', 'Alle Wechsel'] }));
-    if (ex.length && [Z.days(S) / 2, Z.days(S) - 5, Z.days(S) - 1].includes(S.day)) add('vertrag', 0, ex.length > 1 ? `${ex.length} Verträge laufen im Sommer aus` : 'Ein Vertrag läuft im Sommer aus', `${names(ex)}. Andere Vereine dürfen schon mit ihnen reden.`, { go: ['team', 'vertrag', 'Zu den Verträgen'] });
+    if (ex.length && [reg(S) / 2, reg(S) - 5, reg(S) - 1].includes(S.day)) add('vertrag', 0, ex.length > 1 ? `${ex.length} Verträge laufen im Sommer aus` : 'Ein Vertrag läuft im Sommer aus', `${names(ex)}. Andere Vereine dürfen schon mit ihnen reden.`, { go: ['team', 'vertrag', 'Zu den Verträgen'] });
   }
   if (!sun) {
     const c = S.youth.cand.find(p => p.id === S.youth.fresh), old = Y.leaving(S); if (c) add('talent', 0, `Talent entdeckt: ${c.name} ${c.last}`, `${c.age} Jahre, ${c.pos}. Er überlegt noch drei Wochen, ob er in deine A-Jugend kommt.`, { go: ['team', 'jugend', 'Zur Jugend'] });
     if (S.staff.news) add('jobs', 0, 'Neue Bewerbungen liegen vor', 'Für jeden Posten im Verein gibt es neue Kandidaten.', { go: ['verein', 'stab', 'Zu den Mitarbeitern'] });
-    if (old.length && S.day === Z.days(S) - 3) add('alt', 0, old.length > 1 ? `${old.length} Talente sind bald zu alt für die A-Jugend` : `${old[0].last} ist bald zu alt für die A-Jugend`, `${old.map(p => `${p.last} (${p.pos})`).join(', ')}. Hol sie bis zum Saisonwechsel in die Mannschaft, sonst verlassen sie den Verein.`, { go: ['team', 'jugend', 'Zur Jugend'] });
+    if (old.length && S.day === reg(S) - 3) add('alt', 0, old.length > 1 ? `${old.length} Talente sind bald zu alt für die A-Jugend` : `${old[0].last} ist bald zu alt für die A-Jugend`, `${old.map(p => `${p.last} (${p.pos})`).join(', ')}. Hol sie bis zum Saisonwechsel in die Mannschaft, sonst verlassen sie den Verein.`, { go: ['team', 'jugend', 'Zur Jugend'] });
   }
   if (S.day === 0 && S.note && !sun) add('note', 0, 'Abschied und Nachwuchs', S.note);
   if (winter(S) && !sun) add('winter', 0, 'Die Winterpause ist vorbei', 'Alle Spieler sind ausgeruht und gesund zurück.');
@@ -88,7 +90,7 @@ export function entries(S) {
     if (S.trained) add('be', 4, 'Bericht aus dem Training', S.trainNote || 'Die Trainingswoche ist abgeschlossen.');
     add('def', 4, `Besprechung: ${op.short}`, `Gefährlich sind ${top.map(p => `${p.last} (${p.pos})`).join(', ')}.${miss.length ? ` Es ${miss.length > 1 ? 'fehlen' : 'fehlt'} ${miss.join(', ')}.` : ''} Womit deckt ihr?`, { s: 'Gegner', cur: S.tac?.def || '6-0', plan: 1, o: [['6-0', '6-0', 'Macht den Kreis dicht, lässt Rückraumwürfe zu'], ['5-1', '5-1', 'Stört den Spielaufbau, kostet etwas Kraft'], ['3-2-1', '3-2-1', 'Viele Ballgewinne, offen am Kreis, kostet viel Kraft']] });
     const tb = Z.table(S), pl = id => tb.findIndex(t => t.id === id) + 1, home = n.venue === 'home';
-    add('sp', 5, `${home ? 'Heimspiel' : 'Auswärts'} gegen ${op.short}`, `${S.results.length ? `Platz ${pl(S.me)} gegen Platz ${pl(op.id)}` : 'Der erste Spieltag'}. Halle: ${(home ? me : op).hall}.${home ? ` Erwartet werden ${Z.crowdFor(S).toLocaleString('de-DE')} Zuschauer.` : ''}`, { s: 'Spieltag' });
+    add('sp', 5, `${home ? 'Heimspiel' : 'Auswärts'} gegen ${op.short}`, `${inPo(S) ? `${dayName(S, S.day)}${(S.day - reg(S)) % 2 ? `. Das Hinspiel endete ${(m => `${m.hs}:${m.as} für ${m.hs === m.as ? 'niemanden' : Z.team(S, m.hs > m.as ? m.h : m.a).short}`)(S.results.at(-1).find(x => [x.h, x.a].includes(S.me)))}` : ''}` : S.results.length ? `Platz ${pl(S.me)} gegen Platz ${pl(op.id)}` : 'Der erste Spieltag'}. Halle: ${(home ? me : op).hall}.${home ? ` Erwartet werden ${Z.crowdFor(S).toLocaleString('de-DE')} Zuschauer.` : ''}`, { s: 'Spieltag' });
   } else { add('def', 4, 'Gegner', '', { s: 'Gegner' }); add('sp', 5, 'Spieltag', '', { s: 'Spieltag' }); }
   for (const e of S.wk.ev) { const T = TYPES[e.k], p = e.pid && P(S, e.pid); if (e.pid && !p) continue; const x = T.show(S, e, p); if (!x) continue; out.push({ id: e.k, day: T.day, bis: T.bis ?? T.day, stop: T.stop, def: T.def, ev: e, ...x }); }
   return out.map(e => ({ ...e, pick: e.ev?.done || w[e.id] || (e.id === 'sponsor' ? S.sponsor?.id : null) || (e.plan ? e.cur : null) }));
@@ -112,7 +114,7 @@ export function sunday(S) {
   const after = [], m = S.results.at(-1).find(x => [x.h, x.a].includes(S.me)), lost = (m.h === S.me ? 1 : -1) * (m.hs - m.as) < 0, d = S.day - 1;
   if (S.promise?.day === d) { const p = P(S, S.promise.id); if (p) { const ok = p.lastMin >= 15; p.mood = clamp(p.mood + (ok ? 1 : -3), -5, 5); after.push(ok ? { t: `${p.last} dankt für das Vertrauen`, x: `Er hat ${Math.round(p.lastMin)} Minuten gespielt, wie versprochen.` } : { t: `${p.last} ist enttäuscht`, x: 'Du hattest ihm Einsatzzeit versprochen. Seine Form leidet.' }); } }
   if (S.boast === d && lost) { S.fans = clamp(S.fans - 2.2, 5, 95); after.push({ t: 'Deine Ansage fällt dir auf die Füße', x: 'Nach „Wir gewinnen das“ und einer Niederlage sind einige Fans verärgert.' }); }
-  after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
+  if (S.po?.note) { after.unshift(S.po.note); delete S.po.note; } after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
 }
 // Frische zum heutigen Tag: Sie wächst von Tag zu Tag bis zum Ende des Trainings
 export const freshNow = (S, p) => (S.trained || S.wd >= 4 || p.inj ? p.fresh : p.fresh + (Z.recovered(S, p, Z.currentPlan(S)) - p.fresh) * S.wd / 4);

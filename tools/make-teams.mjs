@@ -43,6 +43,43 @@ const LOWER = [
   [3, 'wiesental', 'SpVgg Wiesenthal', 'Wiesenthal', '#a7d129', '#1f3b14', 'Mehrzweckhalle Wiesenthal', 'Udo Pfeifer', 55, 'Dorfverein, bei dem die Halle nach Bratwurst riecht.', { b: 0, k: 0, a: 0, g: 1, bench: -3 }, 550, 'banner', 'halb', 'stern'],
   [3, 'niederau', 'SC Niederaue', 'Niederaue', '#7d8b99', '#ffffff', 'Turnhalle Niederaue', 'Horst Bäcker', 54, 'Froh, dabei zu sein.', { b: 0, k: 0, a: 0, g: 0, bench: -3 }, 500, 'kreis', 'uni', ''],
 ];
+// Auffüllung auf 18, 18 und 16 Vereine; 4 = Vereine außerhalb (andere Staffeln der 3. Liga und Regionalliga)
+const MORE = [
+  [1, 'hainfurt', 'TV Hainfurt', 'Hainfurt', '#a51c30', '#ffffff', 'Mainfeldhalle', 'Rüdiger Stamm', 72, 'Schneller Handball vor stets voller Halle.', { b: 1, k: -1, a: 3, g: 0, bench: -7 }, 3000, 'schild', 'quer', ''],
+  [1, 'lichtenau', 'SC Lichtenau 07', 'Lichtenau', '#0a3d91', '#ffffff', 'Lichtenau-Dome', 'Henrik Dahl', 75, 'Internationale Mannschaft mit großen Zielen.', { b: 3, k: 1, a: 0, g: 1, bench: -9 }, 4000, 'kreis', 'streifen', 'stern'],
+  [1, 'bergenthal', 'HSG Bergenthal', 'Bergenthal', '#e5a100', '#1b1d22', 'Bergische Arena', 'Frank Overbeck', 70, 'Zwei Städte, eine laute Mannschaft.', { b: 0, k: 2, a: 0, g: 1, bench: -6 }, 2700, 'raute', 'halb', ''],
+  [1, 'dornburg', 'SV Dornburg', 'Dornburg', '#2e6b57', '#ffffff', 'Schlosshalle Dornburg', 'Matthias Krell', 69, 'Stabile Abwehr, zäher Angriff.', { b: -2, k: 4, a: -1, g: 2, bench: -5 }, 2300, 'schild', 'diagonal', 'krone'],
+  [1, 'salzach', 'TSV Salzhausen', 'Salzhausen', '#4aa3df', '#10202e', 'Salinenhalle', 'Jörn Tegeler', 68, 'Holt jedes Jahr mehr heraus als erwartet.', { b: 1, k: 0, a: 1, g: 1, bench: -5 }, 2200, 'kreis', 'uni', 'welle'],
+  [1, 'wuelferode', 'HC Wülferode', 'Wülferode', '#5a2d82', '#ffd84d', 'Wülfer Arena', 'Kai Bornemann', 71, 'Setzt auf eine eingespielte Achse.', { b: 2, k: 2, a: -2, g: 0, bench: -7 }, 2800, 'banner', 'streifen', ''],
+  [1, 'marienfeld', 'TuS Marienfelde', 'Marienfelde', '#d8d8d8', '#8c1d1d', 'Marienhalle', 'Lars Ottensen', 66, 'Wenig Geld, gute Jugend.', { b: 0, k: 0, a: 2, g: 1, bench: -4, young: 1 }, 1900, 'schild', 'halb', ''],
+  [1, 'grenzach', 'SG Grenzhausen', 'Grenzhausen', '#333f48', '#f4c81e', 'Grenzlandhalle', 'Edgar Moll', 65, 'Kämpft jedes Jahr gegen den Abstieg.', { b: 0, k: 1, a: 0, g: 2, bench: -3 }, 1800, 'raute', 'quer', ''],
+  [2, 'tannwald', 'TSV Tannwald', 'Tannwald', '#1c5b3a', '#ffffff', 'Tannwaldhalle', 'Philipp Rauh', 67, 'Der Rückraum trifft aus elf Metern.', { b: 4, k: -1, a: -1, g: 0, bench: -6 }, 1800, 'schild', 'streifen', 'baum'],
+  [2, 'harburgen', 'HSV Harburgen', 'Harburgen', '#b71234', '#ffffff', 'Harburger Tor', 'Mats Lund', 66, 'Früherer Erstligist mit treuem Anhang.', { b: 1, k: 1, a: 0, g: 1, bench: -6 }, 2100, 'banner', 'quer', 'krone'],
+  [2, 'eschental', 'TV Eschental', 'Eschental', '#6ca02c', '#ffffff', 'Eschenhalle', 'Gregor Pauli', 65, 'Läuft jeden Gegner müde.', { b: -1, k: 0, a: 4, g: 0, bench: -4 }, 1400, 'kreis', 'halb', ''],
+  [2, 'kupferberg', 'SG Kupferberg', 'Kupferberg', '#b5651d', '#ffffff', 'Kupferhalle', 'Tilo Schramm', 64, 'Harte Arbeit am Kreis.', { b: -1, k: 4, a: -1, g: 0, bench: -5 }, 1500, 'schild', 'uni', 'blitz'],
+  [2, 'seefeld', 'HC Seefelden', 'Seefelden', '#1398c2', '#ffffff', 'Seehalle', 'Carola Wendt', 63, 'Technisch fein, körperlich schmal.', { b: 2, k: -2, a: 2, g: 0, bench: -4 }, 1200, 'kreis', 'diagonal', 'welle'],
+  [2, 'altmuehl', 'TuS Altmühlen', 'Altmühlen', '#7b2d26', '#f2e3c6', 'Mühlenhalle', 'Franz Hierl', 62, 'Heimstark bis in die letzte Reihe.', { b: 0, k: 1, a: 0, g: 2, bench: -4 }, 1300, 'raute', 'streifen', ''],
+  [2, 'norderhof', 'SV Norderhof', 'Norderhof', '#24407a', '#ff9f1c', 'Norderhalle', 'Broder Claasen', 62, 'Baut auf einen jungen Rückraum.', { b: 2, k: 0, a: -1, g: 0, bench: -4, young: 1 }, 1100, 'schild', 'halb', 'ball'],
+  [2, 'weidenau', 'TSG Weidenbach', 'Weidenbach', '#9c27b0', '#ffffff', 'Bachwiesenhalle', 'Uli Stöcker', 61, 'Neuling mit viel Selbstvertrauen.', { b: 0, k: 0, a: 1, g: 1, bench: -3 }, 1000, 'banner', 'uni', ''],
+  [3, 'ahrensburg', 'TV Ahrensfeld', 'Ahrensfeld', '#00695c', '#ffd84d', 'Ahrensfelder Sporthalle', 'Timo Brix', 62, 'Will in zwei Jahren aufsteigen.', { b: 2, k: 0, a: 1, g: 0, bench: -6 }, 1000, 'kreis', 'quer', ''],
+  [3, 'dreieich', 'HSG Dreiborn', 'Dreiborn', '#c2185b', '#ffffff', 'Dreiborner Halle', 'Sven Lauer', 60, 'Drei Vereine, ein Trikot.', { b: 0, k: 1, a: 1, g: 0, bench: -4 }, 800, 'raute', 'uni', ''],
+  [3, 'ostheim', 'SV Ostheim', 'Ostheim', '#1565c0', '#ffffff', 'Ostheimer Festhalle', 'Rainer Boll', 59, 'Zuhause kaum zu schlagen.', { b: 0, k: 2, a: -1, g: 1, bench: -4 }, 900, 'schild', 'quer', 'stern'],
+  [3, 'pfalzau', 'TSV Pfahlbach', 'Pfahlbach', '#8d1f1f', '#ffe27a', 'Weinberghalle', 'Kurt Seibel', 58, 'Spielt Handball wie auf einem Dorffest.', { b: 1, k: -1, a: 1, g: 0, bench: -4 }, 700, 'banner', 'halb', ''],
+  [3, 'ruhrtal', 'SC Ruhfelde', 'Ruhfelde', '#263238', '#ff7043', 'Zechenhalle', 'Murat Aydin', 57, 'Junge Wilde aus dem Kohlenrevier.', { b: 1, k: 0, a: 0, g: 0, bench: -3, young: 1 }, 750, 'kreis', 'diagonal', 'blitz'],
+  [3, 'kirchwald', 'TuS Kirchwalde', 'Kirchwalde', '#5d8f3a', '#ffffff', 'Kirchwalder Halle', 'Jochen Timm', 55, 'Aufsteiger mit großem Zusammenhalt.', { b: 0, k: 1, a: 0, g: 1, bench: -3 }, 550, 'schild', 'streifen', 'baum'],
+  [4, 'adlershof', 'HC Adlerhorst', 'Adlerhorst', '#7f0000', '#ffffff', 'Adlerhalle', 'Boris Senk', 63, 'Seriensieger der Nordstaffel.', { b: 2, k: 0, a: 1, g: 0, bench: -6 }, 1200, 'schild', 'halb', 'krone'],
+  [4, 'brombach', 'TSV Brombeck', 'Brombeck', '#4a148c', '#ffffff', 'Brombecker Halle', 'Ralf Unger', 62, 'Gut besetzt auf allen Positionen.', { b: 0, k: 1, a: 0, g: 1, bench: -5 }, 1000, 'kreis', 'uni', ''],
+  [4, 'cronau', 'SG Cronfeld', 'Cronfeld', '#ef6c00', '#ffffff', 'Cronfelder Sporthalle', 'Thilo Marx', 62, 'Wuchtig und eingespielt.', { b: 1, k: 2, a: -1, g: 0, bench: -5 }, 900, 'raute', 'diagonal', ''],
+  [4, 'deichsende', 'MTV Deichsende', 'Deichsende', '#006994', '#ffffff', 'Deichsporthalle', 'Enno Harms', 61, 'Trotzt jedem Wind.', { b: 0, k: 0, a: 2, g: 1, bench: -5 }, 850, 'banner', 'quer', 'welle'],
+  [4, 'eulenbach', 'TV Eulenbach', 'Eulenbach', '#6d4c41', '#ffe0b2', 'Eulennest', 'Gerd Käfer', 60, 'Verliert selten zweimal in Folge.', { b: 0, k: 1, a: 0, g: 1, bench: -4 }, 700, 'schild', 'uni', ''],
+  [4, 'forstheim', 'SV Forstheim', 'Forstheim', '#1b5e20', '#ffeb3b', 'Waldstadion-Halle', 'Nils Rode', 60, 'Setzt auf Tempo über die Außen.', { b: -1, k: 0, a: 4, g: 0, bench: -4 }, 750, 'kreis', 'streifen', 'baum'],
+  [4, 'gerlingen', 'TSG Gerlachsheim', 'Gerlachsheim', '#37474f', '#80deea', 'Gerlachhalle', 'Matthias Vogt', 59, 'Abgeklärt in engen Spielen.', { b: 0, k: 0, a: 0, g: 2, bench: -4 }, 700, 'raute', 'halb', ''],
+  [4, 'holmstedt', 'HSG Holmstede', 'Holmstede', '#ad1457', '#fce4ec', 'Holmhalle', 'Ina Brodersen', 58, 'Junge Mannschaft im Umbruch.', { b: 1, k: 0, a: 1, g: 0, bench: -3, young: 1 }, 650, 'banner', 'streifen', ''],
+  [4, 'isental', 'TuS Isenthal', 'Isenthal', '#455a64', '#ffca28', 'Isenhalle', 'Horst Wiegand', 58, 'Eisern in der Abwehr.', { b: -1, k: 3, a: -1, g: 1, bench: -4 }, 600, 'schild', 'diagonal', ''],
+  [4, 'jagsthal', 'SC Jagsdorf', 'Jagsdorf', '#0277bd', '#ffffff', 'Jagsdorfer Halle', 'Alwin Reiß', 57, 'Klein, aber unbequem.', { b: 0, k: 1, a: 0, g: 1, bench: -3 }, 550, 'kreis', 'halb', 'stern'],
+  [4, 'kleefeld', 'TV Kleefelden', 'Kleefelden', '#558b2f', '#ffffff', 'Kleefeldhalle', 'Sönke Lorenz', 56, 'Kommt über die Gemeinschaft.', { b: 0, k: 0, a: 1, g: 0, bench: -3 }, 500, 'schild', 'quer', ''],
+  [4, 'langenau', 'SpVgg Langenried', 'Langenried', '#c62828', '#eceff1', 'Langenrieder Turnhalle', 'Paul Zöllner', 56, 'Spielt am liebsten unter Druck.', { b: 1, k: 0, a: 0, g: 0, bench: -3 }, 500, 'raute', 'uni', ''],
+];
 const pre = 'Alten Birken Buchen Dorn Eichen Elster Erlen Falken Grünen Hasel Heiden Hohen Kirch Klee Kron Lauter Linden Mühlen Nieder Ober Rauten Reh Ried Rosen Schön Steiner Stein Tannen Ulmen Wald Weiden Wiesen Winter Wolfs'.split(' '), suf = 'berg hof kamp brink feld horst bach mann auer siek'.split(' ');
 const c = v => Math.max(38, Math.min(96, Math.round(v)));
 let L = 0;
@@ -74,4 +111,7 @@ teams.forEach(t => { const [shape, pat, sym] = LOOK[t.id]; Object.assign(t, { le
 const rl = makeRng(4711), pool = pre.flatMap(a => suf.map(b => a + b)); for (let i = pool.length - 1; i > 0; i--) { const j = rl.int(0, i); [pool[i], pool[j]] = [pool[j], pool[i]]; }
 L = 0; for (const [level, ...t] of LOWER) { const [cap, shape, pat, sym] = t.splice(10); CAP[t[0]] = cap; const x = build(t, rl, pool); for (const p of x.players) if (p.pos === 'TW') p.seven = c(p.gk + rl.norm() * 7); teams.push({ ...x, level, crest: { shape, pat, sym } }); }
 if (L > pool.length) throw new Error('zu wenige Nachnamen unten');
+const pre2 = 'Acker Berg Blumen Bruch Busch Dahl Deich Eber Eschen Feld Finken Gersten Gras Hafer Hagel Harz Hecken Hirsch Holl Kiesel Kohl Korn Lerchen Loh Moor Nessel Pappel Quell Raben Roggen Sand Schilf Schwarz Silber Sommer Stern Tal Wacholder Weizen Wolken'.split(' '), suf2 = 'becker born eck fels gruber huber kemper kötter land meier müller rath reuter stedt'.split(' '), rm = makeRng(8123), pool2 = pre2.flatMap(a => suf2.map(b => a + b)); for (let i = pool2.length - 1; i > 0; i--) { const j = rm.int(0, i); [pool2[i], pool2[j]] = [pool2[j], pool2[i]]; }
+L = 0; for (const [level, ...t] of MORE) { const [cap, shape, pat, sym] = t.splice(10); CAP[t[0]] = cap; const x = build(t, rm, pool2); for (const p of x.players) if (p.pos === 'TW') p.seven = c(p.gk + rm.norm() * 7); teams.push({ ...x, level, crest: { shape, pat, sym } }); }
+if (L > pool2.length) throw new Error('zu wenige Nachnamen in der Auffüllung');
 writeFileSync(new URL('../data/teams.json', import.meta.url), '[\n' + teams.map(t => { const { players, ...h } = t; return ` {${JSON.stringify(h).slice(1, -1)},\n  "players":[\n${players.map(p => '   ' + JSON.stringify(p)).join(',\n')}\n  ]}`; }).join(',\n') + '\n]\n');

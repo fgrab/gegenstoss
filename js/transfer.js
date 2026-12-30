@@ -3,6 +3,7 @@
 import * as Z from './season.js';
 import { SLOTS } from './engine.js';
 import { fill } from './youth.js';
+import { reg, pace } from './leagues.js';
 import { makeRng } from './rng.js';
 
 export const DEAL = {
@@ -12,7 +13,7 @@ export const DEAL = {
 export const ROLES = { stamm: ['Stammspieler', 'Verlangt weniger, erwartet aber 25 Minuten je Spiel'], rot: ['Ergänzung', 'Keine Zusage'], talent: ['Talent', 'Passt für Spieler bis 21, die lernen wollen'] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r10 = v => Math.round(v / 10) * 10, r1000 = v => Math.max(1000, Math.round(v / 1000) * 1000);
 const eur = v => `${Math.round(v).toLocaleString('de-DE')} €`, rng = (S, salt) => makeRng((S.seed + S.year * 5003 + S.day * 9377 + salt * 101) >>> 0);
-const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 99991, 7), half = S => Z.days(S) / 2, week = S => S.year * 40 + S.day;
+const hash = s => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 99991, 7), half = S => reg(S) / 2, week = S => S.year * 40 + S.day;
 const all = S => [...S.teams, ...(S.others || []).flatMap(o => o.teams)], inLeague = (S, t) => S.teams.includes(t);
 export const levelOf = (S, t) => (!t || inLeague(S, t) ? S.level || 1 : S.others.find(o => o.teams.includes(t)).level);
 export const summer = y => `Sommer ${2026 + y}`;
@@ -85,19 +86,18 @@ export function offerPay(S, id, pay) { // Gebot an den Spieler
 }
 const log = (S, p, from, to, fee) => { S.tm.moves.unshift({ day: S.day, last: p.last, name: p.name, pos: p.pos, age: p.age, from: from?.id || '', to: to?.id || '', fee }); S.tm.moves.length = Math.min(S.tm.moves.length, 60); };
 const number = (t, p) => { const used = new Set(t.players.filter(x => x !== p).map(x => x.nr)); for (let n = p.nr; used.has(p.nr); n = n % 98 + 2) p.nr = n; };
-const seasonal = p => ({ fresh: 100, mood: 0, inj: 0, injName: '', ban: 0, start: Z.main(p), s: Z.freshStats() });
 function fillGap(S, t, p, r) { // der abgebende Verein holt Ersatz, damit sein Kader vollständig bleibt
-  const n = Z.makePlayer(r, `${t.id}-e${S.year}-${S.tm.n++}`, p.pos, Z.main(p) - r.range(0, 4), r.int(20, 29), new Set(t.players.map(x => x.last))); if (inLeague(S, t)) Object.assign(n, seasonal(n)); t.players[t.players.indexOf(p)] = n; number(t, n);
+  const n = Z.makePlayer(r, `${t.id}-e${S.year}-${S.tm.n++}`, p.pos, Z.main(p) - r.range(0, 4), r.int(20, 29), new Set(t.players.map(x => x.last))); if (inLeague(S, t)) Object.assign(n, Z.seasonal(n)); t.players[t.players.indexOf(p)] = n; number(t, n);
 }
 const clearOwn = p => { for (const k of ['till', 'pay', 'role', 'gone', 'list', 'since']) delete p[k]; };
-export function join(S, p, deal) { const me = Z.mine(S); me.players.push(p); Object.assign(p, seasonal(p), deal, { since: S.year }); number(me, p); S.rev++; return p; } // rückt aus der Jugend auf
+export function join(S, p, deal) { const me = Z.mine(S); me.players.push(p); Object.assign(p, Z.seasonal(p), deal, { since: S.year }); number(me, p); S.rev++; return p; } // rückt aus der Jugend auf
 function sign(S, d, pay) {
   const { p, t } = find(S, d.id), me = Z.mine(S); delete S.tm.deals[d.id];
   if (d.kind === 'renew') { Object.assign(p, { till: d.end, pay, role: d.role, list: false }); p.mood = clamp(p.mood + 1, -5, 5); return { ok: true, end: true, msg: `${p.last} verlängert bis ${summer(d.end)}.` }; }
   if (d.kind === 'pre') { S.tm.coming.push({ id: p.id, pay, till: d.end, role: d.role }); return { ok: true, end: true, msg: `${p.last} kommt im ${summer(S.year)} ablösefrei.` }; }
   if (S.money < d.fee) { S.tm.deals[d.id] = d; return { msg: d.msg = 'Die Ablöse kannst du gerade nicht mehr bezahlen.' }; }
   if (t) fillGap(S, t, p, rng(S, 700 + S.tm.n)); else S.tm.free = S.tm.free.filter(x => x !== p);
-  me.players.push(p); Object.assign(p, seasonal(p), { till: d.end, pay, role: d.role, since: S.year }); number(me, p); if (d.fee) { S.money -= d.fee; S.ledger.push({ day: S.day, label: 'Neuzugänge', sum: -d.fee }); }
+  me.players.push(p); Object.assign(p, Z.seasonal(p), { till: d.end, pay, role: d.role, since: S.year }); number(me, p); if (d.fee) { S.money -= d.fee; S.ledger.push({ day: S.day, label: 'Neuzugänge', sum: -d.fee }); }
   log(S, p, t, me, d.fee); return { ok: true, end: true, msg: `${p.name} ${p.last} unterschreibt bis ${summer(d.end)}.` };
 }
 
@@ -132,7 +132,7 @@ export function tick(S) {
     const news = []; for (const T of [S.teams, S.teams, ...(S.others || []).map(o => o.teams)]) { const [a, b] = swap(S, T.filter(t => t.id !== S.me), r) || []; if (a) news.push(a, b); }
     const n = news.filter(x => inLeague(S, Z.team(S, x.to))); if (n.length) M.notes.push({ t: 'Wechsel in deiner Liga', x: n.slice(0, 3).map(x => `${x.last} (${x.pos}) geht für ${eur(x.fee)} zu ${Z.team(S, x.to).short}.`).join(' ') });
   }
-  if (S.day > half(S) + 1 && !S.over) { const p = me.players.find(p => p.till === S.year && !p.gone && p.age < 34 && Z.main(p) > Z.strength(me) - 2 && r.chance(DEAL.poach)), t = p && buyer(S, p, r); if (t) { p.gone = t.id; p.list = false; delete M.deals[p.id]; M.notes.push({ t: `${p.last} verlässt euch im Sommer`, x: `Sein Vertrag läuft aus, und ${t.short} war schneller. Er spielt die Saison bei euch zu Ende.`, warn: 1 }); } }
+  if (S.day > half(S) + 1 && !S.over) { const p = me.players.find(p => p.till === S.year && !p.gone && p.age < 34 && Z.main(p) > Z.strength(me) - 2 && r.chance(DEAL.poach * pace(S))), t = p && buyer(S, p, r); if (t) { p.gone = t.id; p.list = false; delete M.deals[p.id]; M.notes.push({ t: `${p.last} verlässt euch im Sommer`, x: `Sein Vertrag läuft aus, und ${t.short} war schneller. Er spielt die Saison bei euch zu Ende.`, warn: 1 }); } }
 }
 function swap(S, T, r) { // zwei Vereine tauschen Spieler derselben Position, die Kader bleiben so vollständig
   for (let i = 0; i < 12; i++) {

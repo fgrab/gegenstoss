@@ -3,6 +3,7 @@ import * as Z from './season.js';
 import * as T from './transfer.js';
 import { stars, STAFF } from './staff.js';
 import { SLOTS } from './engine.js';
+import { pace } from './leagues.js';
 import { makeRng } from './rng.js';
 
 // size = Kader nach der Sichtung im Sommer, gain = Schritt je Woche, below = so weit unter dem Liganiveau fängt ein 15-Jähriger an
@@ -31,7 +32,7 @@ export const share = (S, p) => { const l = Z.mine(S).players.filter(x => x.pos =
 export function grow(p, f) {
   const g = YOUTH.gain * clamp((p.pot - Z.main(p)) / 12, 0, 1.15) * f; for (const k of p.pos === 'TW' ? ['gk', 'seven'] : ['att', 'def']) p[k] = clamp(p[k] + g, 38, 97); return g;
 }
-export function train(S) { const r = rng(S, 2), f = (1 + stars(S, 'jugend') * STAFF.youth) * (1 + center(S) * YOUTH.center); for (const p of S.youth.list) { grow(p, f * (S.youth.boost.includes(p.id) ? YOUTH.boost : 1) * r.range(.5, 1.5)); p.known++; } }
+export function train(S) { const r = rng(S, 2), f = pace(S) * (1 + stars(S, 'jugend') * STAFF.youth) * (1 + center(S) * YOUTH.center); for (const p of S.youth.list) { grow(p, f * (S.youth.boost.includes(p.id) ? YOUTH.boost : 1) * r.range(.5, 1.5)); p.known++; } }
 export function play(S, op) { // die A-Jugend spielt gegen den Nachwuchs des Gegners
   const Y = S.youth, r = rng(S, 3), f = Y.list.filter(p => p.pos !== 'TW').sort((a, b) => Z.main(b) - Z.main(a)).slice(0, 9); if (Y.list.length < 8 || f.length < 6) { Y.last = { t: 'Die A-Jugend musste absagen', x: 'Es gibt zu wenige Spieler für eine Mannschaft.' }; return; }
   const gk = Math.max(42, ...Y.list.filter(p => p.pos === 'TW').map(Z.main)), st = (f.reduce((n, p) => n + Z.main(p), 0) + 2 * gk) / (f.length + 2), d = (st - (Z.lv(S).ref - 11)) * .8 + r.norm() * 4.5, sum = 57 + r.norm() * 5, us = Math.max(14, Math.round((sum + d) / 2)), them = Math.max(14, Math.round((sum - d) / 2)), goals = f.map(() => 0);
@@ -41,7 +42,7 @@ export function play(S, op) { // die A-Jugend spielt gegen den Nachwuchs des Geg
 // Montags: Sichtung, liefert Meldungen für den Eingang
 export function tick(S) {
   init(S); const Y = S.youth, r = rng(S, 4), n = stars(S, 'scout'); Y.cand = Y.cand.filter(p => --p.wait > 0); Y.fresh = null;
-  if (S.day && Y.cand.length < 3 && r.chance(YOUTH.chance + n * STAFF.scout)) { const p = talent(S, r, r.pick(SLOTS), r.int(15, 17), 1 + n * 1.3); p.wait = YOUTH.wait; p.fee = Math.round((1500 + Math.max(0, p.pot - 55) * 180 * r.range(.6, 1.4)) / 500) * 500; Y.cand.push(p); Y.fresh = p.id; }
+  if (S.day && Y.cand.length < 3 && r.chance((YOUTH.chance + n * STAFF.scout) * pace(S) * 1.3)) { const p = talent(S, r, r.pick(SLOTS), r.int(15, 17), 1 + n * 1.3); p.wait = YOUTH.wait; p.fee = Math.round((1500 + Math.max(0, p.pot - 55) * 180 * r.range(.6, 1.4)) / 500) * 500; Y.cand.push(p); Y.fresh = p.id; }
 }
 export function invite(S, id) { const Y = S.youth, p = Y.cand.find(x => x.id === id); if (!p || S.money < p.fee || Y.list.length >= YOUTH.max) return null; S.money -= p.fee; S.ledger.push({ day: S.day, label: 'Jugend', sum: -p.fee }); Y.cand = Y.cand.filter(x => x !== p); delete p.wait; delete p.fee; Y.list.push(p); S.rev++; return p; }
 export function toggle(S, id) { const Y = S.youth; if (Y.boost.includes(id)) Y.boost = Y.boost.filter(x => x !== id); else if (Y.boost.length < YOUTH.focus) Y.boost.push(id); else return false; S.rev++; return true; }

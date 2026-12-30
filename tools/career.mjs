@@ -11,14 +11,14 @@ for (let i = 0; i < +N; i++) {
   for (let y = 0; y < +Y_; y++) {
     const st = Z.strength(Z.mine(S)), cash = S.money;
     if (buy === 'kauf') trade(S, 5);
-    const st2 = Z.strength(Z.mine(S)), avg = S.teams.reduce((a, t) => a + Z.strength(t), 0) / 10; S.sponsor = S.offers[0];
+    const st2 = Z.strength(Z.mine(S)), avg = S.teams.reduce((a, t) => a + Z.strength(t), 0) / S.teams.length; S.sponsor = S.offers[0];
     if (buy !== 'nicht') staff(S);
     while (!S.over) { T.tick(S); M.tick(S); Y.tick(S); if (buy !== 'nicht') young(S); if (buy === 'kauf') { for (const b of [...S.tm.bids]) T.answer(S, b.n, 'mehr'), T.answer(S, b.n, 'ja'); if (T.win(S)?.name === 'Winter') trade(S, 2); } Z.train(S); const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); for (const k of buy !== 'nicht' ? ['geraete', 'jugend', 'halle', 'physio'] : []) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k); }
-    const h = S.history.at(-1); log.push(`L${h.level} P${h.place}${h.moved === 'up' ? '↑' : h.moved === 'down' ? '↓' : ''} St ${st}→${st2}/${avg.toFixed(0)} ${Math.round(cash / 1000)}→${Math.round(S.money / 1000)}T€`);
+    const h = S.history.at(-1); log.push(`L${h.level} P${h.place}${h.moved === 'up' ? '↑' : h.moved === 'down' ? '↓' : h.moved === 'stay' ? '~' : ''} St ${st}→${st2}/${avg.toFixed(0)} ${Math.round(cash / 1000)}→${Math.round(S.money / 1000)}T€`);
     if (buy !== 'nicht') young(S, 1); T.renewAll(S); Z.nextSeason(S);
-    for (const o of [S, ...S.others]) { if (o.teams.length !== 10 || o.teams.some(t => (t.id === S.me ? t.players.length < 14 || t.players.length > 20 : t.players.length !== 16) || t.players.some(p => !(Z.main(p) > 30)))) throw new Error('Kader'); const ids = o.teams.flatMap(t => t.players.map(p => p.id)); if (new Set(ids).size !== ids.length) throw new Error('doppelte Spieler'); }
+    for (const o of [S, ...S.others]) { if (o.teams.length !== (o.level === 3 ? 16 : 18) || o.teams.some(t => (t.id === S.me ? t.players.length < 14 || t.players.length > 20 : t.players.length !== 16) || t.players.some(p => !(Z.main(p) > 30)))) throw new Error('Kader'); const ids = o.teams.flatMap(t => t.players.map(p => p.id)); if (new Set(ids).size !== ids.length) throw new Error('doppelte Spieler'); }
   }
-  console.log(`${diff}/${squad}/${buy}:`, log.join(' | '), '| Ligen', [S, ...S.others].map(o => `${o.level}:${(o.teams.reduce((a, t) => a + Z.strength(t), 0) / 10).toFixed(1)}`).join(' '), 'KB', Math.round(JSON.stringify(S).length / 1024));
+  console.log(`${diff}/${squad}/${buy}:`, log.join(' | '), '| Ligen', [S, ...S.others].map(o => `${o.level}:${(o.teams.reduce((a, t) => a + Z.strength(t), 0) / o.teams.length).toFixed(1)}`).join(' '), 'KB', Math.round(JSON.stringify(S).length / 1024));
 }
 // Ein kluger Käufer: bester Zugewinn je Euro, handelt bis zur Schmerzgrenze, setzt den Schwächsten auf die Liste
 function trade(S, max) {
@@ -28,7 +28,7 @@ function trade(S, max) {
   for (const pos of new Set(me.players.map(p => p.pos))) { const x = me.players.filter(p => p.pos === pos).sort((a, b) => Z.main(a) - Z.main(b)); if (x.length > 2 && !x[0].list) T.toggleList(S, x[0].id); }
 }
 // Stellt ein, solange die Prognose es hergibt, und holt gute Talente hoch
-function staff(S) { for (const k of ['jugend', 'co', 'scout', 'athletik', 'tor']) { const c = S.staff.jobs[k].filter(p => p.stars > M.stars(S, k)).sort((a, b) => b.stars / b.pay - a.stars / a.pay)[0]; if (c && Z.forecast(S).end - (c.pay - (M.at(S, k)?.pay || 0)) * 18 > S.money * .8) M.hire(S, k, c.id); } }
+function staff(S) { for (const k of ['jugend', 'co', 'scout', 'athletik', 'tor']) { const c = S.staff.jobs[k].filter(p => p.stars > M.stars(S, k)).sort((a, b) => b.stars / b.pay - a.stars / a.pay)[0]; if (c && Z.forecast(S).end - (c.pay - (M.at(S, k)?.pay || 0)) * S.fixtures.length > S.money * .8) M.hire(S, k, c.id); } }
 function young(S, end) {
   for (const c of [...S.youth.cand]) if (c.fee < S.money * .2) Y.invite(S, c.id); S.youth.boost = [...S.youth.list].sort((a, b) => Y.guess(S, b)[1] - Y.guess(S, a)[1]).slice(0, 2).map(p => p.id);
   for (const p of end ? Y.leaving(S) : S.youth.list.filter(p => Y.share(S, p) <= 2)) { stat.all.push(Z.main(p) - Z.lv(S).ref); if (Y.share(S, p) <= 3 && !Y.full(S)) { stat.up++; if (Z.main(p) > Z.lv(S).ref - 4) stat.big++; Y.promote(S, p.id); } }

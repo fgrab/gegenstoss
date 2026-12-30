@@ -17,8 +17,8 @@ for (let i = 0; i < N; i++) for (const id of (process.argv[3] || 'falkenried,moo
   }
   (all.money[id] ||= []).push(S.money); all.fc.push(S.money - all.f6); const T = Z.table(S); T.forEach((t, k) => (pl[t.id] ||= []).push(k + 1)); all.top.push(Z.scorers(S)[0].p.s.goals);
   for (const t of S.teams) for (const p of t.players) (p.age <= 20 ? all.dev : p.age >= 32 ? all.devOld : []).push(Z.main(p) - p.start);
-  if (T.some(t => t.g !== 18) || S.others.some(o => Z.table(o).some(t => t.g !== 18)) || T.reduce((a, t) => a + t.pts, 0) !== 180) throw new Error('Tabelle');
-  Z.nextSeason(S); if ([S, ...S.others].some(o => o.teams.length !== 10 || o.teams.some(t => (t.id === S.me ? t.players.length < 14 || t.players.length > 20 : t.players.length !== 16)))) throw new Error('Kader');
+  if (T.some(t => t.g !== 34) || S.others.some(o => Z.table(o).some(t => t.g !== (o.level === 3 ? 30 : 34))) || T.reduce((a, t) => a + t.pts, 0) !== 612) throw new Error('Tabelle');
+  Z.nextSeason(S); if ([S, ...S.others].some(o => o.teams.length !== (o.level === 3 ? 16 : 18) || o.teams.some(t => (t.id === S.me ? t.players.length < 14 || t.players.length > 20 : t.players.length !== 16)))) throw new Error('Kader');
 }
 console.log('Mittlerer Platz', Object.entries(pl).sort((a, b) => avg(a[1]) - avg(b[1])).map(([k, v]) => `${k} ${f(avg(v))} (${Math.min(...v)}-${Math.max(...v)})`).join(', '));
 console.log('Kontostand am Ende', Object.entries(all.money).map(([k, v]) => `${k} ${f(Math.min(...v) / 1000, 0)}/${f(avg(v) / 1000, 0)}/${f(Math.max(...v) / 1000, 0)} T€`).join(', '), '| Start', Z.LEVELS[1].cash / 1000);
