@@ -81,4 +81,5 @@ export function matchday(S, gate) { // Verkauf in der Halle; gibt die Einnahmen 
   const full = x.sold * PRICE, sum = x.k === 'gut' ? Math.round(full / 2) : full, all = want >= x.n; cheer(S, (x.k === 'gut' ? 3 : 1) + (all ? .5 : 0), 'Das Sondertrikot');
   S.shirt.say = { day: S.day, t: all ? 'Das Sondertrikot ist ausverkauft' : `${x.sold} von ${x.n} Sondertrikots verkauft`, x: `Einnahmen ${eur(sum)}, die Herstellung hat ${eur(x.n * COST)} gekostet.${x.k === 'gut' ? ` Genauso viel geht an das Kinderkrankenhaus.` : ''}${all && want > x.n * 1.1 ? ` ${want - x.n} Fans gingen leer aus.` : ''}${all ? '' : ' Die übrigen bekommt die Jugend.'}` }; return sum;
 }
+export function expect(S, d, v) { const x = S.shirt.sp; return x && x.day === d && x.sold === null ? Math.min(x.n, buyers(S, x.k, v)) * PRICE * (x.k === 'gut' ? .5 : 1) : 0; } // für die Prognose
 export const report = S => { const x = S.shirt?.say; return x && x.day === S.day - 1 ? { t: x.t, x: x.x, go: ['verein', 'trikot', 'Zu den Trikots'] } : null; };

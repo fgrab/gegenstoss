@@ -60,6 +60,14 @@ export function sell(S, gate, o) {
   for (const k of KEYS) { const w = Math.round(demand(S, k, gate, o) * r.range(.8, 1.2)), n = Math.min(w, sh.stock[k]); sh.stock[k] -= n; sh.sold[k] += n; last.n += n; last.sum += n * sh.price[k]; if (w > n) last.lost[k] = w - n; }
   sh.last = last; return last.sum;
 }
+// Für die Prognose: läuft der Laden, und was bleibt an einem künftigen Spieltag übrig?
+// stock wird dabei verbraucht. more: Fehlende Ware wird nachbestellt, sonst zählt nur, was im Lager liegt
+export const running = S => S.shop.auto || KEYS.some(k => S.shop.stock[k]);
+export function outlook(S, d, v, o, stock, more, f = 1) {
+  const on = { ...S, day: d }, sh = S.shop; let sum = 0;
+  for (const k of KEYS) { const w = demand(on, k, v, o) * f * (1 + .15 * (o.p || 0)), have = Math.min(w, stock[k]), buy = more ? w - have : 0; stock[k] -= have; sum += (have + buy) * sh.price[k] - buy * cost(S, k) * (sh.auto ? SERVICE : 1); }
+  return sum;
+}
 export const isXmas = d => month(d) === 11 || (month(d) === 10 && d.getUTCDate() > 20);
 
 // ---------- Aktionen ----------

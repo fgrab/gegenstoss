@@ -292,15 +292,16 @@ export function toggleExtra(S, id) { S.extra ||= []; if (S.extra.includes(id)) S
 const winP = (S, h, a) => 1 / (1 + Math.exp(-((strength(team(S, h)) - strength(team(S, a))) * .2 + .12)));
 // Rechnet den Rest der Saison hoch: erwartet und vorsichtig (halb so viele Siege, weniger Zuschauer, zwei Plätze schlechter)
 export function forecast(S, sp = S.sponsor) {
-  const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money; const exp = [e], low = [l];
+  const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money, shop = 0; const run = F.running(S), more = { ...S.shop.stock }, rest = { ...S.shop.stock }, exp = [e], low = [l];
   for (let d = S.day; d < days(S); d++) for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); if (d < G.reg(S)) pts[h] += 2 * p, pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
-    const w = h === S.me ? p : 1 - p, gate = h === S.me ? (v => A.take(S, v) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d))(crowdFor(S, S.price, a)) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
+    const w = h === S.me ? p : 1 - p, seen = h === S.me ? crowdFor(S, S.price, a) : 0, gate = h === S.me ? (v => A.take(S, v) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d) + R.expect(S, d, v))(seen) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
+    const o = { p: w, xmas: F.isXmas(matchDate(S, d)), derby: V.isDerby(S.teams, h, a), family: d === S.day && F.family(S) }, sm = run ? F.outlook(S, d, seen, o, more, true) : 0, sl = run ? F.outlook(S, d, seen * .85, { ...o, p: w * .5 }, rest, S.shop.auto, .9) : 0; shop += sm; e += sm; l += sl;
     e += gate + ad - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 + ad - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
   }
   const rank = Object.keys(pts).sort((a, b) => pts[b] - pts[a]).indexOf(S.me) + 1, n = S.teams.length, prize = k => prizeFor(S, k), bad = Math.min(n, rank + 2);
   const bonus = k => (sp?.bonus && k <= S.goal ? sp.bonus : 0);
-  return { exp, low, place: rank, bad, end: e + prize(rank) + bonus(rank), endLow: l + prize(bad) + bonus(bad), cost };
+  return { exp, low, place: rank, bad, end: e + prize(rank) + bonus(rank), endLow: l + prize(bad) + bonus(bad), cost, shop };
 }
 const prizeFor = (S, k) => Math.round((S.teams.length + 1 - k) / S.teams.length * 120 * lv(S).money) * 1000 + (S.level === 2 && k <= G.UP[2] ? 90000 : 0); // in der 2. Liga mit Aufstiegsprämie
 export function past(S) { let v = S.money - S.ledger.reduce((n, x) => n + x.sum, 0); const out = [v]; for (let d = 0; d < S.day; d++) { v += S.ledger.filter(x => x.day === d).reduce((n, x) => n + x.sum, 0); out.push(v); } out[S.day] = S.money; return out; }
