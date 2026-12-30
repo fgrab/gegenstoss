@@ -4,12 +4,13 @@ import { strength, newSeason, migrate, leagueName, hallOf, DIFF, STAFFEL, keyOf 
 import { crest } from './crest.js';
 import { merge } from './clubs.js';
 import { found, editor } from './editor.js';
-import { slots } from './slots.js';
+import { slots, rescue } from './slots.js';
 import { office } from './office.js';
 import { playMatch } from './match.js';
 import { hall, people } from './hall.js';
 import { save, clubs } from './save.js';
-import { initPics } from './pics.js';
+import { initPics, loadPics } from './pics.js';
+import { onLost } from './store.js';
 import { sound } from './sound.js';
 import { app, id as $, esc, num, size, side, seg, dl, wert, clubColors, lookOf, onSize, refocus } from './stage.js';
 
@@ -47,9 +48,14 @@ function start() {
   app.onclick = e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const k = b.dataset.act; if (ACT[k](b.dataset.v) === undefined && here) draw(b.id); };
   draw();
 }
+// Konnte ein Stand nirgends abgelegt werden, steht das deutlich am oberen Rand
+onLost(l => { document.getElementById('verlust')?.remove(); if (!l.length) return; const pic = l.every(k => k === 'hm-wappen'), d = document.createElement('div'); d.id = 'verlust'; d.setAttribute('role', 'alert');
+  d.innerHTML = `<p><b>${pic ? 'Die Wappen werden nicht gespeichert.' : 'Dein Spielstand wird gerade nicht gespeichert.'}</b> Der Speicher des Browsers ist voll oder gesperrt.${pic ? '' : ' Sichere ihn jetzt als Datei, bevor du die Seite schließt.'}</p>${pic ? '' : '<button>Datei sichern</button>'}`; const b = d.querySelector('button'); if (b) b.onclick = async () => { b.textContent = await rescue(); }; document.body.append(d); });
+// Als eigene Webseite lässt sich das Spiel auf den Startbildschirm eines Tablets legen
+if (!globalThis.claude?.use) for (const [t, a] of [['link', { rel: 'manifest', href: 'app/manifest.json' }], ['link', { rel: 'icon', href: 'app/icon-192.png' }], ['link', { rel: 'apple-touch-icon', href: 'app/icon-180.png' }], ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }], ['meta', { name: 'apple-mobile-web-app-title', content: 'Gegenstoß' }]]) document.head.append(Object.assign(document.createElement(t), a));
 const colorsForForm = () => clubColors({ color: '#d9391f', ink: '#ffffff' });
 
 try {
   size(); const r = await fetch('data/teams.json'); if (!r.ok) throw new Error(r.status);
-  raw = await r.json(); teams = raw; const ready = () => { refresh(); if (here && $('home')) start(); }; save.init(ready); clubs.init(ready); initPics(() => { if (here && $('home')) start(); }); refresh(); start(); size();
+  raw = await r.json(); teams = raw; await loadPics(); const ready = () => { refresh(); if (here && $('home')) start(); }; save.init(ready); clubs.init(ready); initPics(() => { if (here && $('home')) start(); }); refresh(); start(); size();
 } catch (e) { app.innerHTML = '<p class="wait">Die Teamdaten konnten nicht geladen werden. Lade die Seite bitte neu.</p>'; console.error(e); }

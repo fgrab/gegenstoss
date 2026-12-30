@@ -9,6 +9,8 @@ const FORMAT = 'gegenstoss-spielstand', MAX = 2e7, when = t => new Date(t).toLoc
 
 // ---------- Datei ----------
 export const toFile = list => JSON.stringify({ format: FORMAT, v: 1, created: Date.now(), saves: list.map(S => JSON.parse(pack(S))), wappen: exportPics(list.map(S => S.me)) });
+const day = () => new Date().toISOString().slice(0, 10);
+export const rescue = () => saveFile(`gegenstoss-notfall-${day()}.json`, toFile([save.current])); // wenn das Speichern scheitert
 // Fremde Dateien: keine Zeichen durchlassen, aus denen in der Seite Code werden könnte
 const tidy = v => (typeof v === 'string' ? v.replace(/[<>"]/g, '') : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== '__proto__').map(([k, x]) => [tidy(k), tidy(x)])) : v);
 export function fromFile(txt, base) { // gibt { saves, wappen, created } oder { error }
@@ -38,7 +40,7 @@ export function slots({ base, back, open, note = '' }) {
   };
   const say = (m, f) => { if (!$('inf')) return; msg = m; draw(f); if (m || found) app.scrollTop = 0; }, S = n => save.list()[n - 1].S;
   const write = async (list, name, f) => { const m = await saveFile(name, toFile(list)); say(m === 'Datei gesichert' ? `Gesichert: ${name}` : /kurz warten/.test(m) ? m : m === 'Datei herunterladen' ? 'Die Datei wurde nicht gesichert.' : 'Auf diesem Gerät lässt sich hier keine Datei speichern.', f); };
-  const day = () => new Date().toISOString().slice(0, 10), ACT = {
+  const ACT = {
     back() { back(); }, open(v) { open(+v); }, ask(v) { sure = +v; msg = ''; draw(`p-no-${v}`); }, no() { sure = 0; draw(); },
     del(v) { const t = mine(S(+v)).name; save.remove(+v); sure = 0; say(`${t} wurde gelöscht. Platz ${v} ist wieder frei.`); },
     copy(v) { const a = S(+v), n = save.free(); if (!n) return; const c = JSON.parse(pack(a)); c.played = (a.played ?? a.savedAt) - 1; c.mark = `Kopie vom ${when(Date.now())} Uhr`; save.write(n, c); say(`Die Kopie liegt auf Platz ${n}.`, `p-copy-${v}`); },

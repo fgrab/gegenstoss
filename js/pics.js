@@ -1,5 +1,6 @@
 // Hochgeladene Wappen: verkleinern, sichern, mitgeben. Jedes Bild liegt einzeln im privaten Bereich der Datenbank und als Kopie im Browser.
 import { PICS } from './crest.js';
+import { read, write, quick, mark } from './store.js';
 export const goodPic = v => typeof v === 'string' && v.length < 2e5 && OK.test(v);
 export const ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml';
 const SIDE = 256, MIN = 48, MAX = 4096, BYTES = 8e6, KEY = 'hm-wappen', OK = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
@@ -19,11 +20,13 @@ export async function shrink(file) {
   } finally { URL.revokeObjectURL(src); }
 }
 // ---------- Ablage ----------
-let col = null, dirty = new Set(); const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ pics: PICS, dirty: [...dirty] })); } catch { /* Datenbank bleibt */ } };
+let col = null, dirty = new Set(), busy = null, again = false;
+const store = async () => { const x = { pics: { ...PICS }, dirty: [...dirty] }, big = await write(KEY, x), ok = big || quick.set(KEY, JSON.stringify(x)); if (big) quick.drop(KEY); mark(KEY, ok || !!col); }; // früher lagen die Bilder im kleinen Speicher
+const keep = () => { if (busy) { again = true; return busy; } return busy = (async () => { do { again = false; await store(); } while (again); busy = null; })(); }; // viele Änderungen auf einmal ergeben nur wenige Schreibvorgänge
+export async function loadPics() { let x = await read(KEY); if (!x) try { x = JSON.parse(quick.get(KEY)); } catch { /* noch keine Bilder */ } for (const [k, v] of Object.entries(x?.pics || {})) if (OK.test(v)) PICS[k] = v; dirty = new Set(x?.dirty || []); }
 async function push(id) { if (!col) return; const now = PICS[id]; try { await (now ? col.doc(id).set({ img: now }) : col.doc(id).delete()); if (PICS[id] === now) { dirty.delete(id); keep(); } } catch (e) { console.warn('Wappen nicht in der Datenbank gesichert', e); } }
 export function setPic(id, url) { if ((PICS[id] || null) === (url || null)) return; if (url && OK.test(url)) PICS[id] = url; else delete PICS[id]; dirty.add(id); keep(); return push(id); }
 export async function initPics(changed) {
-  try { const x = JSON.parse(localStorage.getItem(KEY)); for (const [k, v] of Object.entries(x?.pics || {})) if (OK.test(v)) PICS[k] = v; dirty = new Set(x?.dirty || []); } catch { /* noch keine Bilder */ }
   if (!globalThis.claude?.use) return;
   try {
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]), me = db && user && await user.id(); if (!me) return; const c = db.collection(`data/users/${me}/lists/wappen`), snap = await c.get(); if (snap.metadata?.fromCache) return; col = c;
@@ -35,7 +38,7 @@ export async function initPics(changed) {
 // ---------- Datei ----------
 export const exportPics = ids => Object.fromEntries(ids.filter(id => PICS[id]).map(id => [id, PICS[id]]));
 export async function importPics(map, ids) { // ersetzt die Wappen der mitgelieferten Vereine, gibt die Zahl der unlesbaren zurück
-  let bad = 0; for (const id of ids) { let url = null; if (Object.hasOwn(map, id)) { url = map[id]; try { if (!OK.test(url)) throw 0; const raw = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0)), f = new Blob([raw], { type: url.slice(5, url.indexOf(';')) }); if (url.length > 9e4) url = (await shrink(f)).url; else await load(url); } catch { url = null; bad++; } } if (url || !Object.hasOwn(map, id)) await setPic(id, url); } return bad;
+  let bad = 0; for (const id of ids) { let url = null; if (Object.hasOwn(map, id)) { url = map[id]; try { if (!OK.test(url)) throw 0; const raw = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0)), f = new Blob([raw], { type: url.slice(5, url.indexOf(';')) }); if (url.length > 9e4) url = (await shrink(f)).url; else await load(url); } catch { url = null; bad++; } } if (url || !Object.hasOwn(map, id)) await setPic(id, url); } await busy; return bad;
 }
 export async function saveFile(filename, data) {
   if (globalThis.claude?.use) {

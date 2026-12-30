@@ -2,6 +2,8 @@
 
 Der Handball-Manager: Verein gründen, Spiele coachen, durch drei Ligen aufsteigen.
 
+Als Webseite anbieten: In GitHub unter „Settings“, „Pages“ den Zweig `main` und den Ordner `/ (root)` wählen. Das Spiel braucht keinen Server, Spielstände bleiben im Browser der Spieler.
+
 Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigkeiten, kein Build.
 
 | Datei | Aufgabe |
@@ -35,6 +37,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/editor.js` | Vereinsgründung und Editor |
 | `tools/career.mjs` | rechnet Karrieren eines gegründeten Vereins durch: `node tools/career.mjs 3 6 normal mix` |
 | `js/slots.js` | Spielstände: Speicherplätze, Kopien, Sicherung als Datei |
+| `js/store.js` | Ablage im Browser (IndexedDB und localStorage), Warnung bei vollem Speicher |
 | `js/save.js` | Spielstand im Browser und in der Datenbank der Seite |
 | `tools/seasons.mjs` | rechnet ganze Spielzeiten durch: `node tools/seasons.mjs 8` |
 | `js/pace.js` | Zeitbudget eines Spiels |
