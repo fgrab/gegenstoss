@@ -36,7 +36,7 @@ const month = d => d.getUTCMonth();
 // Erwartete Käufe an einem Spieltag mit v Besuchern; der Rest kommt aus dem Fanklub
 export function demand(S, k, v, o = {}, price = S.shop.price[k]) {
   const boost = (k === 'trikot' ? (S.day < 4 ? 2.2 : .85) : 1) * (o.xmas ? 1.7 : 1) * (o.derby && k === 'schal' ? 1.8 : 1) * (o.family ? (k === 'tier' ? 2.2 : 1.3) : 1) * (o.won ? 1.15 : 1);
-  return (v + S.fan.members * .35) * ITEMS[k].rate * (.5 + S.fans / 100) * pull(S, k, price) * boost;
+  return (v * (1 + .25 * (S.up.laden || 0)) + S.fan.members * .35) * ITEMS[k].rate * (.5 + S.fans / 100) * pull(S, k, price) * boost;
 }
 const visitors = S => { const n = next(S); return n?.venue === 'home' ? crowdFor(S) : crowdFor(S, S.price, null); };
 export const need = (S, k, price) => demand(S, k, visitors(S), {}, price);

@@ -57,5 +57,5 @@ function fans(S, r) {
 // Halle: Werbeverträge und Imbiss
 function halle(S, r) {
   const H = S.hall, o = H.offers.length && r.pick(H.offers), n = k => { did[k] = (did[k] || 0) + 1; }; if (o) { const x = r.chance(.4) ? A.more(S, o.n) : A.accept(S, o.n); if (x) { if (bad(x.msg)) throw new Error(x.msg); n('werbung'); } } if (r.chance(.04)) A.setAuto(S, !H.auto); if (r.chance(.1)) A.setSnack(S, r.pick(Object.keys(A.SNACK)));
-  for (const k of ['bande', 'tafel']) if (A.free(S, k) < 0) throw new Error('Werbeflächen'); if (H.ads.some(a => !(a.fee > 0) || !(a.left > 0)) || new Set(H.ads.map(a => a.firm)).size !== H.ads.length || !(A.care(S) >= 0) || A.KEYS.some(k => bad(A.gain(S, k))) || !(A.take(S, 500) <= 500 * S.price)) throw new Error('Halle');
+  for (const k of ['bande', 'tafel']) if (A.free(S, k) < 0) throw new Error('Werbeflächen'); if (H.ads.some(a => !(a.fee > 0) || !(a.left > 0)) || new Set(H.ads.map(a => a.firm)).size !== H.ads.length || !(A.care(S) >= 0) || A.KEYS.some(k => bad(A.gain(S, k) || '')) || !(A.vips(S) >= 0) || !(A.fine(S) >= 0) || !(A.take(S, 500) <= 500 * S.price)) throw new Error('Halle');
 }

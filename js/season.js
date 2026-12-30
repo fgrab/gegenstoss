@@ -17,7 +17,7 @@ const staffed = S => A.init(F.init(Y.init(M.init(init(S)))));
 
 // ref = übliche Stärke, money = Geldfluss gegenüber der 1. Liga
 export const LEVELS = {
-  1: { name: '1. Liga', ref: 70.5, running: 13800, price: 16, money: 1, cash: 150000 },
+  1: { name: '1. Liga', ref: 70.5, running: 15000, price: 16, money: 1, cash: 150000 },
   2: { name: '2. Liga', ref: 64, running: 6200, price: 13, money: .86, cash: 110000 },
   3: { name: '3. Liga', ref: 58, running: 2300, price: 10, money: .64, cash: 80000 },
 };
@@ -28,7 +28,7 @@ const diff = S => DIFF[S.diff] || DIFF.normal;
 export const RULES = {
   wageUnit: 1500,
   recover: { locker: 40, normal: 31, hart: 22 }, gain: { locker: .65, normal: 1, hart: 1.35 }, risk: { locker: .5, normal: 1, hart: 1.7 },
-  upgrades: { steh: { name: 'Stehplätze', text: '300 Stehplätze mehr. Die Karte kostet dort 40 % weniger, dafür sind die Fans lauter und stärken den Heimvorteil.', cost: [22000, 42000, 75000], fixed: true, weeks: 2 }, banden: { name: 'Banden', text: 'Mehr Werbeflächen am Spielfeldrand, die du vermieten kannst.', cost: [16000, 32000, 90000], weeks: 1 }, anzeige: { name: 'Anzeige', text: 'Hebt bei jedem Heimspiel die Stimmung und bringt eine Werbefläche, die mehr als doppelt so viel kostet wie eine Bande.', cost: [28000, 95000], fixed: true, weeks: 2 }, kabine: { name: 'Kabinen', text: 'Die Spieler erholen sich jede Woche um 2 % mehr, und neue Spieler verlangen 3 % weniger Gehalt.', cost: [36000, 70000, 130000], weeks: 2 }, imbiss: { name: 'Imbiss', text: 'Verkauft bei Heimspielen Essen und Getränke.', cost: [18000, 60000, 150000], weeks: 1 }, geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Sitztribüne', text: 'Eine Reihe und 350 Sitzplätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Gebäude', text: 'Mehr Komfort und Licht: 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 }, jugend: { name: 'Jugendzentrum', text: 'Je Stufe lernt die A-Jugend 15 % schneller, und im Sommer kommen bessere Talente.', cost: [35000, 70000, 120000], weeks: 2 } },
+  upgrades: { licht: { name: 'Licht und Ton', text: 'Macht jedes Heimspiel zum Erlebnis: Die Stimmung steigt, und der Heimvorteil wächst.', cost: [40000, 110000], weeks: 1 }, vip: { name: 'VIP-Bereich', text: 'Wenige Gäste, die viel zahlen. Und der Hauptsponsor zahlt in neuen Verträgen je Stufe 4 % mehr.', cost: [60000, 140000, 280000], weeks: 3 }, laden: { name: 'Laden', text: 'In der Halle kaufen die Besucher je Stufe 25 % mehr Fanartikel.', cost: [22000, 70000], weeks: 1 }, anfahrt: { name: 'Anfahrt', text: 'Bei großen Spielen finden nicht alle einen Parkplatz, dann bleiben viele zu Hause. Mit besserer Anbindung kommen sie.', cost: [36000, 80000, 160000], weeks: 2 }, steh: { name: 'Stehplätze', text: '300 Stehplätze mehr. Die Karte kostet dort 40 % weniger, dafür sind die Fans lauter und stärken den Heimvorteil.', cost: [22000, 42000, 75000], fixed: true, weeks: 2 }, banden: { name: 'Banden', text: 'Mehr Werbeflächen am Spielfeldrand, die du vermieten kannst.', cost: [16000, 32000, 90000], weeks: 1 }, anzeige: { name: 'Anzeige', text: 'Hebt bei jedem Heimspiel die Stimmung und bringt eine Werbefläche, die mehr als doppelt so viel kostet wie eine Bande.', cost: [28000, 95000], fixed: true, weeks: 2 }, kabine: { name: 'Kabinen', text: 'Die Spieler erholen sich jede Woche um 2 % mehr, und neue Spieler verlangen 3 % weniger Gehalt.', cost: [36000, 70000, 130000], weeks: 2 }, imbiss: { name: 'Imbiss', text: 'Verkauft bei Heimspielen Essen und Getränke.', cost: [18000, 60000, 150000], weeks: 1 }, geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Sitztribüne', text: 'Eine Reihe und 350 Sitzplätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Gebäude', text: 'Mehr Komfort und Licht: 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 }, jugend: { name: 'Jugendzentrum', text: 'Je Stufe lernt die A-Jugend 15 % schneller, und im Sommer kommen bessere Talente.', cost: [35000, 70000, 120000], weeks: 2 } },
 };
 export const FOCUS = { angriff: 'Angriff', abwehr: 'Abwehr', tor: 'Torhüter', kondition: 'Kondition', talente: 'Talente', erholung: 'Erholung' };
 export const INTENS = { locker: 'Locker', normal: 'Normal', hart: 'Hart' };
@@ -66,7 +66,7 @@ function setup(S) {
   for (const o of S.others || []) { o.fixtures = schedule(o.teams.map(t => t.id), r); o.results = []; for (const t of o.teams) t.players = t.players.map(slim); }
   for (const t of S.teams) for (const p of t.players) Object.assign(p, seasonal(p));
   const st = strength(mine(S)); goalOf(S);
-  const k = clamp(.94 + (st - lv(S).ref) * .035, .7, 1.25) * lv(S).money * diff(S).money, e = v => Math.round(v * k / 500) * 500;
+  const k = clamp(.94 + (st - lv(S).ref) * .035, .7, 1.25) * lv(S).money * diff(S).money * (1 + .04 * (S.up.vip || 0)), e = v => Math.round(v * k / 500) * 500;
   S.offers = [
     { id: 'fix', name: 'Obstsäfte Kellerhals', text: 'Sicheres Geld, jede Woche.', week: e(19000), win: 0, bonus: 0 },
     { id: 'win', name: 'Zweirad Wipperling', text: 'Weniger fest, dafür Prämie je Sieg.', week: e(12000), win: e(14000), bonus: 0 },
@@ -195,7 +195,7 @@ export function crowdFor(S, price = S.price, opId = next(S)?.op) {
   const guest = opId && team(S, opId), pull = !guest ? 1 : V.isDerby(S.teams, S.me, opId) ? 1.3 : 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
   const now = opId && opId === next(S)?.op && F.family(S) ? 1.25 : 1; // Familientag
   const want = F.extra(S) + now * pull * t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
-  return Math.round(clamp(want, t.cap * .1, t.cap));
+  return Math.round(A.reach(S, clamp(want, t.cap * .1, t.cap)));
 }
 export const wages = t => Math.round(t.players.reduce((n, p) => n + wage(p), 0) / 100) * 100;
 export const work = (S, k) => S.works?.find(w => w.k === k);
@@ -292,7 +292,7 @@ export function forecast(S, sp = S.sponsor) {
   const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money; const exp = [e], low = [l];
   for (let d = S.day; d < days(S); d++) for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); if (d < G.reg(S)) pts[h] += 2 * p, pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
-    const w = h === S.me ? p : 1 - p, gate = h === S.me ? (v => A.take(S, v) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v))(crowdFor(S, S.price, a)) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
+    const w = h === S.me ? p : 1 - p, gate = h === S.me ? (v => A.take(S, v) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d))(crowdFor(S, S.price, a)) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
     e += gate + ad - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 + ad - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
   }
   const rank = Object.keys(pts).sort((a, b) => pts[b] - pts[a]).indexOf(S.me) + 1, n = S.teams.length, prize = k => prizeFor(S, k), bad = Math.min(n, rank + 2);
