@@ -45,19 +45,18 @@ function bind(root, t, changed) {
 }
 
 // ---------- Verein gründen ----------
-export function found({ app, back, done, old }) {
-  const t = { name: '', short: '', hall: '', color: '#e0561f', ink: '#ffffff', crest: { shape: 'schild', pat: 'uni', sym: 'blitz' }, geo: [...O.CITY.Kassel] }, w = { squad: 'mix', diff: 'normal' }; let auto = true, sure = false;
+export function found({ app, back, done }) {
+  const t = { name: '', short: '', hall: '', color: '#e0561f', ink: '#ffffff', crest: { shape: 'schild', pat: 'uni', sym: 'blitz' }, geo: [...O.CITY.Kassel] }, w = { squad: 'mix', diff: 'normal' }; let auto = true;
   const more = (k, l, o) => `<h2>${l}</h2><div class="teams">${Object.entries(o).map(([v, x]) => `<button type="button" class="plainb" id="w-${v}" data-w="${k}" data-v="${v}" aria-pressed="${w[k] === v}"><b>${x.name}</b><span>${x.text}</span></button>`).join('')}</div>`;
   app.innerHTML = `${top('Verein gründen', 'Du beginnst in der 3. Liga. Die ersten zwei jeder Staffel spielen um den Aufstieg.', 'Abbrechen')}<div class="in pad found"><div id="pic" class="pic">${picture(t)}</div><div id="form">${lookForm(t, true)}${placeForm(t, 'Dein Ort entscheidet, in welcher Staffel der 3. Liga du beginnst.')}${more('squad', 'Mannschaft', SQUAD)}${more('diff', 'Schwierigkeit', DIFF)}<p id="msg" class="coach" role="alert" hidden></p><button id="go" class="main big">Verein gründen</button><p class="note">Aussehen und Namen kannst du später unter „Verein“ ändern.</p></div></div>`;
   toTop(); bind($('form'), t, () => {}); bindPlace(t, () => {});
-  $('f-name').addEventListener('input', e => { if (!sure) $('msg').hidden = true; if (auto) { const v = e.target.value.trim(), p = v.split(/\s+/); const w = p.length > 1 && p[0].length <= 4 ? p.slice(1).join(' ') : v; t.short = (w.length > 13 ? p.at(-1) : w).slice(0, 13).trim(); $('f-short').value = t.short; } });
+  $('f-name').addEventListener('input', e => { $('msg').hidden = true; if (auto) { const v = e.target.value.trim(), p = v.split(/\s+/); const w = p.length > 1 && p[0].length <= 4 ? p.slice(1).join(' ') : v; t.short = (w.length > 13 ? p.at(-1) : w).slice(0, 13).trim(); $('f-short').value = t.short; } });
   $('f-short').addEventListener('input', () => { auto = false; });
   $('form').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; w[b.dataset.w] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('back').onclick = back;
   const say = m => { $('msg').hidden = false; $('msg').textContent = m; };
   $('go').onclick = () => {
     if (!t.name.trim()) { say('Dein Verein braucht noch einen Namen.'); $('f-name').focus(); return; }
-    if (old && !sure) { sure = true; say(`Deine laufende Saison mit ${old} geht dabei verloren.`); $('go').textContent = 'Ja, neu beginnen'; return; }
     const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, raw = makeClub({ color: t.color, ink: t.ink }, w.squad, seed), name = t.name.trim();
     if (t.pic) setPic(raw.id, t.pic);
     done(cleanClub({ ...t, players: null }, { ...raw, name, short: t.short.trim() || name.slice(0, 13), hall: t.hall.trim() || `${t.short.trim() || name}-Halle`.slice(0, 32) }), w.diff, seed);
@@ -88,10 +87,10 @@ export function editOwn({ app, S, me, back }) {
 }
 export function editor({ app, raw, teams, refresh, back }) {
   let key = '1'; const LK = ['1', '2', '30', '31', '32', '33', '4'], lvl = () => +key[0], data = () => clubs.current || { v: 1, leagues: [1, 2, 3].map(l => leagueName({ level: l })), teams: {} };
-  const commit = d => { clubs.put(d); refresh(); const S = save.current; if (S) { applyTo(S, d); save.put(S); } };
+  const commit = d => { clubs.put(d); refresh(); for (const { n, S } of save.list()) if (S) { applyTo(S, d); save.write(n, S); } };
   const draw = m => {
     const d = data(), T = teams();
-    app.innerHTML = `${top('Editor', 'Vereine, Wappen, Spieler und Ligen', 'Zurück')}<div class="in pad"><p>Namen, Farben und Nummern gelten sofort, auch in deiner laufenden Saison. Alter und Stärken gelten erst, wenn du ein neues Spiel beginnst.</p>${m ? `<p class="coach" role="status" style="margin-top:12px">${esc(m)}</p>` : ''}
+    app.innerHTML = `${top('Editor', 'Vereine, Wappen, Spieler und Ligen', 'Zurück')}<div class="in pad"><p>Namen, Farben und Nummern gelten sofort, auch in allen deinen Spielständen. Alter und Stärken gelten erst, wenn du ein neues Spiel beginnst.</p>${m ? `<p class="coach" role="status" style="margin-top:12px">${esc(m)}</p>` : ''}
       <div class="seg" role="group" aria-label="Liga" style="margin:16px 0">${LK.map(k => `<button id="l-${k}" data-l="${k}" aria-pressed="${key === k}">${k === '4' ? 'Nachrücker' : esc(k[1] ? `${d.leagues[2].length < 9 ? d.leagues[2] : '3. Liga'} ${STAFFEL[k[1]]}` : d.leagues[k - 1])}</button>`).join('')}</div>
       ${lvl() < 4 ? `<div class="form"><label class="fld"><span>Name dieser Liga${lvl() === 3 ? ', für alle vier Staffeln' : ''}</span><input id="lname" maxlength="24" value="${esc(d.leagues[lvl() - 1])}"></label></div>` : '<p class="note">Diese Vereine spielen unterhalb der 3. Liga. Sie rücken nach, wenn dort jemand absteigt.</p>'}
       <div class="teams">${T.filter(t => keyOf(t) === key).map(t => `<button id="e-${esc(t.id)}" data-e="${esc(t.id)}">${crest(t)}<b>${esc(t.name)}</b><span>${d.teams[t.id] || picOf(t) ? 'Bearbeitet' : 'Original'}, Stärke ${strength(t)}</span></button>`).join('')}</div>

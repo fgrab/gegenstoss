@@ -1,5 +1,6 @@
 // Hochgeladene Wappen: verkleinern, sichern, mitgeben. Jedes Bild liegt einzeln im privaten Bereich der Datenbank und als Kopie im Browser.
 import { PICS } from './crest.js';
+export const goodPic = v => typeof v === 'string' && v.length < 2e5 && OK.test(v);
 export const ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml';
 const SIDE = 256, MIN = 48, MAX = 4096, BYTES = 8e6, KEY = 'hm-wappen', OK = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
 export const INFO = `PNG, JPG, WebP oder SVG bis 8 MB. Ideal sind 512 × 512 Pixel mit durchsichtigem Hintergrund, möglich sind ${MIN} bis ${MAX} Pixel je Seite. Leere Ränder werden abgeschnitten, gespeichert wird in ${SIDE} Pixeln.`;

@@ -34,6 +34,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/pics.js` | hochgeladene Wappen verkleinern und sichern, Dateien herunterladen |
 | `js/editor.js` | Vereinsgründung und Editor |
 | `tools/career.mjs` | rechnet Karrieren eines gegründeten Vereins durch: `node tools/career.mjs 3 6 normal mix` |
+| `js/slots.js` | Spielstände: Speicherplätze, Kopien, Sicherung als Datei |
 | `js/save.js` | Spielstand im Browser und in der Datenbank der Seite |
 | `tools/seasons.mjs` | rechnet ganze Spielzeiten durch: `node tools/seasons.mjs 8` |
 | `js/pace.js` | Zeitbudget eines Spiels |
