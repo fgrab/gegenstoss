@@ -2,6 +2,7 @@
 // Nur der eigene Verein hat gespeicherte Verträge (p.till = letzte Spielzeit, p.pay = Gehalt je Spieltag); bei allen anderen ergibt sich das Ende aus der Spieler-Kennung.
 import * as Z from './season.js';
 import { SLOTS } from './engine.js';
+import * as F from './fans.js';
 import { fill } from './youth.js';
 import { reg, pace } from './leagues.js';
 import { makeRng } from './rng.js';
@@ -116,8 +117,8 @@ export function answer(S, n, v) { // ja, mehr oder nein
   const b = S.tm.bids.find(x => x.n === n), p = b && Z.mine(S).players.find(x => x.id === b.pid); if (!p) return null; const t = Z.team(S, b.to), drop = () => { S.tm.bids = S.tm.bids.filter(x => x !== b); }; S.rev++;
   if (v === 'nein') { drop(); return { msg: `Du lehnst das Angebot von ${t.short} ab.` }; }
   if (v === 'mehr') { b.tries++; if (rng(S, b.n * 7 + b.tries).chance(b.tries > 1 ? .3 : .6)) { b.fee = r1000(b.fee * 1.12); return { msg: `${t.short} erhöht auf ${eur(b.fee)}.` }; } if (rng(S, b.n * 13 + b.tries).chance(.45)) { drop(); return { msg: `${t.short} zieht das Angebot zurück.` }; } b.last = true; return { msg: `${t.short} bleibt bei ${eur(b.fee)}. Das ist ihr letztes Wort.` }; }
-  const no = win(S) ? sellable(S, p) : 'Das Transferfenster ist geschlossen.'; if (no) return { msg: no }; Z.mine(S).players = Z.mine(S).players.filter(x => x !== p); S.tm.bids = S.tm.bids.filter(x => x.pid !== p.id); delete S.tm.deals[p.id]; S.extra = (S.extra || []).filter(x => x !== p.id);
-  toClub(S, t, p); S.money += b.fee; S.ledger.push({ day: S.day, label: 'Abgänge', sum: b.fee }); log(S, p, Z.mine(S), t, b.fee); return { ok: true, msg: `${p.last} wechselt für ${eur(b.fee)} zu ${t.short}.` };
+  const no = win(S) ? sellable(S, p) : 'Das Transferfenster ist geschlossen.'; if (no) return { msg: no }; const sad = F.sold(S, p); Z.mine(S).players = Z.mine(S).players.filter(x => x !== p); S.tm.bids = S.tm.bids.filter(x => x.pid !== p.id); delete S.tm.deals[p.id]; S.extra = (S.extra || []).filter(x => x !== p.id);
+  toClub(S, t, p); S.money += b.fee; S.ledger.push({ day: S.day, label: 'Abgänge', sum: b.fee }); log(S, p, Z.mine(S), t, b.fee); return { ok: true, msg: `${p.last} wechselt für ${eur(b.fee)} zu ${t.short}.${sad}` };
 }
 
 // ---------- Jeden Montag ----------
