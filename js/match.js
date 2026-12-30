@@ -7,12 +7,12 @@ import { CLOCK_MS, GOAL_MS, lineMs } from './pace.js';
 import { crest, matchColors, readable } from './crest.js';
 import { effects, verdict, tip, OPT_NAMES } from './effects.js';
 import { sound } from './sound.js';
-import { hall, gameCam, resetCourt, mountCourt, drawCourt, ballTo, setHalf } from './hall.js';
+import { hall, gameCam, resetCourt, mountCourt, drawCourt, give, holder, release, setHalf } from './hall.js';
 import { app, id as $, esc, clock, colors, side, tabs, dl, wert, level, over, shut, ratio, onSize, refocus } from './stage.js';
 
 export const OPTS = [
   ['def', 'Abwehr', { '6-0': '6-0', '5-1': '5-1', '3-2-1': '3-2-1' }, { '6-0': 'Macht den Kreis dicht, lässt Rückraumwürfe zu.', '5-1': 'Stört den Spielaufbau, kostet etwas Kraft.', '3-2-1': 'Viele Ballgewinne, aber offen am Kreis und sehr kraftraubend.' }],
-  ['tempo', 'Tempo', { ruhig: 'Ruhig', normal: 'Normal', hoch: 'Hoch' }, { ruhig: 'Weniger Angriffe, spart Kraft. Hilft Außenseitern.', normal: 'Ausgewogen.', hoch: 'Mehr Angriffe und Gegenstöße, mehr Fehler, kostet Kraft.' }],
+  ['tempo', 'Tempo', { ruhig: 'Ruhig', normal: 'Normal', hoch: 'Hoch' }, { ruhig: 'Weniger Angriffe, spart Kraft. Hilft Außenseitern.', normal: 'Ausgewogen.', hoch: 'Mehr Angriffe und Gegenstöße, mehr Fehler, kostet Kraft. Hilft Favoriten.' }],
   ['hard', 'Härte', { fair: 'Fair', normal: 'Normal', hart: 'Hart' }, { fair: 'Kaum Zeitstrafen, der Gegner kommt leichter zum Wurf.', normal: 'Ausgewogen.', hart: 'Stört Würfe, bringt aber viele Zeitstrafen und Siebenmeter.' }],
   ['sevenMode', 'Siebter Feldspieler', { aus: 'Aus', unterzahl: 'Unterzahl', immer: 'Immer' }, { aus: 'Der Torwart bleibt im Tor.', unterzahl: 'Gleicht eine eigene Zeitstrafe im Angriff aus.', immer: 'Überzahl im Angriff, aber das eigene Tor steht bei jedem Ballverlust leer.' }],
 ];
@@ -40,7 +40,7 @@ export function playMatch(o) {
   app.innerHTML = `${hall({ day: 5, ...o.venue, owner: m.home.team, inner: '<g id="fld"></g>', proj: gameCam(.6) })}<header class="tafel gross"><div class="led" data-h="led"></div></header><button id="ton" class="ton" data-act="ton"></button>
     <section class="glas feld"><h2>Auf dem Feld</h2><div data-h="line"></div></section><section class="glas bank"><h2>Bank</h2><div data-h="bench"></div></section><div class="ruf" id="ruf" aria-hidden="true"></div>
     <div class="unten"><div class="wort" data-h="say" aria-live="polite"></div><div class="coach" data-h="coach" aria-live="polite"></div><div class="pult"><div class="tasten" data-h="ctl"></div><div class="verlauf" data-h="flow"></div><div class="takt" data-h="tac"></div></div></div>`;
-  onSize(mount); mount(); ballTo(m, 'home', 'RM'); g.exp = expected(m, user); g.coach = { text: `${o.note ? `${o.note} ` : ''}${g.exp.text} Aufstellung und Taktik kannst du noch ändern.` }; paint();
+  onSize(mount); mount(); give(m, 'home', 'RM'); g.exp = expected(m, user); g.coach = { text: `${o.note ? `${o.note} ` : ''}${g.exp.text} Aufstellung und Taktik kannst du noch ändern.` }; paint();
   document.onkeydown = e => { if (G !== g) return; if (e.key === 'Escape' && !g.answer) { shut(); g.pick = null; paint(); } if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); act.play(); } };
   if (o.quick) act.end();
 }
@@ -75,7 +75,8 @@ function target(p) { // passt p zum ausgewählten Spieler?
 function card(p, slot, sug) {
   const m = G.m, S = U(), on = G.pick && G.pick !== p.id && !target(p).includes('dim'), ref = G.pick && slotOf(G.pick), d = slot && S.by[S.duo[slot]], f = !slot && Object.keys(S.duo).find(s => S.duo[s] === p.id), out = p.red ? 'Rot' : p.outUntil > m.t ? `bis ${clock(p.outUntil)}` : '';
   const s = slot || (on && ref) || p.pos, main = on ? diff(slot ? S.by[G.pick] : p, slot ? p : S.by[G.pick], slot || ref) : values(p, s), info = on ? values(p, s) : slot && m.closed(S).includes(slot) && !out ? 'pausiert' : d ? `+ ${esc(d.last)}` : f ? `für ${f}` : `${p.two ? `<em>${'●'.repeat(p.two)}</em> ` : ''}${did(p)}`.trim();
-  return `<div class="pz"><button class="pl${G.pick === p.id ? ' cur' : ''}${target(p)}${out ? ' raus' : ''}" id="m-${esc(p.id)}" data-act="tap" data-v="${esc(p.id)}" aria-label="${esc(p.last)}, ${slot || p.pos}, Stärke ${values(p, s)}, Kraft ${Math.round(p.energy)} Prozent"><i>${slot || p.pos}</i><b>${esc(p.last)}</b><span>${out || main}</span>${info ? `<span class="did">${info}</span>` : ''}<span class="en${info ? ' knapp' : ''}"><i class="${level(p.energy)}" style="width:${p.energy}%"></i></span></button>${sug ? `<button class="sug" id="sug-${slot}" data-act="sug" data-v="${slot}:${esc(sug.id)}" aria-label="${esc(sug.last)} für ${esc(p.last)} bringen">${esc(sug.last)}</button>` : ''}</div>`;
+  const pair = slot && d ? slot : f, at = pair && G.started && m.pairs(S).includes(pair) && (G.att === G.user) === !!slot;
+  return `<div class="pz${sug ? ' mit' : ''}"><button class="pl${at ? ' da' : ''}${G.pick === p.id ? ' cur' : ''}${target(p)}${out ? ' raus' : ''}" id="m-${esc(p.id)}" data-act="tap" data-v="${esc(p.id)}" aria-label="${esc(p.last)}, ${slot || p.pos}, Stärke ${values(p, s)}, Kraft ${Math.round(p.energy)} Prozent"><i>${slot || p.pos}</i><b>${esc(p.last)}</b><span>${out || main}</span><span class="fuss"><span class="en"><i class="${level(p.energy)}" style="width:${p.energy}%"></i></span><span class="did">${info}</span></span></button>${sug ? `<button class="sug" id="sug-${slot}" data-act="sug" data-v="${slot}:${esc(sug.id)}" aria-label="${esc(sug.last)} für ${esc(p.last)} bringen">${esc(sug.last)}</button>` : ''}</div>`;
 }
 const seen = () => G.m.log.slice(0, G.logN || 0);
 export const fxRows = (log, user, k) => effects(log, user, k).map(r => `<div class="wert${r.own ? '' : ' neg'}"><span>${r.name}</span><b>${r.text}</b><div><i style="width:${r.pct}%"></i></div></div>${r.extra ? `<p class="note">${r.extra}</p>` : ''}`).join('');
@@ -99,7 +100,9 @@ const parts = {
   led: () => `${side(G.m.home.team, 0, strong('home'))}<strong>${String(G.score[0]).padStart(2, '0')}</strong><time id="uhr"><b>${clock(G.t)}</b><small>${G.over ? 'Ende' : `${G.half}. Halbzeit`}</small></time><strong>${String(G.score[1]).padStart(2, '0')}</strong>${side(G.m.away.team, 1, strong('away'))}${pens()}`,
   line: () => { const S = U(), sg = suggestions(G.m, S); return SLOTS.map(s => card(S.by[S.line[s]], s, sg[s])).join(''); },
   bench: () => G.m.bench(U()).sort((a, b) => SLOTS.indexOf(a.pos) - SLOTS.indexOf(b.pos)).map(p => card(p)).join(''),
-  say() { const S = U(), p = S.by[G.pick], s = p && slotOf(p.id); if (p) return `<p class="gross">${esc(p.last)} (Kraft ${Math.round(p.energy)} %): ${G.duo ? 'Wer übernimmt nur seine Abwehr?' : s ? 'Wer kommt für ihn?' : 'Für wen kommt er?'}</p>${s && s !== 'TW' ? (S.duo[s] ? '<button id="duo-x" data-act="duoOff">Wechselpaar auflösen</button>' : Object.keys(S.duo).length < 2 ? `<button id="duo" data-act="duo" aria-pressed="${G.duo}">Nur in der Abwehr tauschen</button>` : '') : ''}<button id="pick-x" data-act="tap" data-v="${esc(p.id)}">Abbrechen</button>`; return G.say.slice(-2).map((x, i, a) => `<p class="${i === a.length - 1 ? 'gross' : ''}">${esc(x)}</p>`).join(''); },
+  say() { const S = U(), p = S.by[G.pick], s = p && slotOf(p.id), w = p && !G.duo && (S.duo[s] ? s : Object.keys(S.duo).find(k => S.duo[k] === p.id));
+    if (w) { const a = S.by[S.line[w]], b = S.by[S.duo[w]], ok = G.m.free(S, a) && G.m.free(S, b); return `<p class="gross">${esc(a.last)}: Angriff, ${esc(b.last)}: Abwehr</p><button id="duo-r" data-act="duoSwap" data-v="${w}" ${ok ? '' : 'disabled'}>Rollen tauschen</button><button id="duo-x" data-act="duoOff" data-v="${w}">Paar auflösen</button><button id="pick-x" data-act="tap" data-v="${esc(p.id)}">Fertig</button>`; }
+    if (p) return `<p class="gross">${esc(p.last)} (Kraft ${Math.round(p.energy)} %): ${G.duo ? 'Wer übernimmt nur seine Abwehr?' : s ? 'Wer kommt für ihn?' : 'Für wen kommt er?'}</p>${s && s !== 'TW' ? (Object.keys(S.duo).length < 2 ? `<button id="duo" data-act="duo" aria-pressed="${G.duo}">Nur in der Abwehr tauschen</button>` : '') : ''}<button id="pick-x" data-act="tap" data-v="${esc(p.id)}">Abbrechen</button>`; return G.say.slice(-2).map((x, i, a) => `<p class="${i === a.length - 1 ? 'gross' : ''}">${esc(x)}</p>`).join(''); },
   coach: () => (!G.pick && hole() ? holeBox(hole()) : G.coach && !G.pick ? `<p><b>Co-Trainer:</b> ${esc(G.coach.text)}</p>${G.coach.label ? `<button id="tipgo" class="ja" data-act="tip">${esc(G.coach.label)}</button>` : ''}<button id="tipx" data-act="tipx" aria-label="Hinweis schließen">×</button>` : ''),
   ctl: () => `<button id="c-play" class="main" data-act="play">${!G.started ? 'Anwurf' : G.paused ? 'Weiter' : 'Pause'}</button><button id="c-speed" data-act="speed" aria-label="Tempo der Anzeige: ${G.speed}-fach">Tempo ${G.speed}×</button><button id="c-to" data-act="to" ${G.started && G.m.canTimeout(G.user) ? '' : 'disabled'}>${U().wantTO ? 'Kommt …' : `Auszeit (${G.m.toLeft(U())})`}</button><button id="c-log" data-act="log">Spielbogen</button><button id="c-end" data-act="end">Zum Ende</button>`,
   flow, tac: () => { const T = U().tac; return OPTS.map(([k, n, o]) => group(k, n, o, T[k])).join('') + group('focus', `Ansage für 3 Angriffe${T.call ? ` (noch ${T.call})` : ''}`, CALL, T.focus) + group('help', 'Wer wechselt?', Object.fromEntries(Object.entries(HELP).map(([k, [l]]) => [k, l])), helper(T)); },
@@ -118,10 +121,10 @@ const act = {
   tap(i) { // erst wer raus soll, dann wer kommt; oder umgekehrt
     const g = G, m = g.m, S = U(); if (g.over || !S.by[i]) return; if (!g.pick || g.pick === i) { g.pick = g.pick ? null : i; g.duo = false; return paint(); }
     const a = slotOf(g.pick), b = slotOf(i), s = a || b, inn = a ? i : g.pick; if (!!a === !!b) { g.pick = i; g.duo = false; return paint(); }
-    if (!target(S.by[i]).includes('dim')) { if (g.duo) m.setDuo(g.user, s, inn); else m.setLine(g.user, s, inn); } g.pick = null; g.duo = false; paint();
+    if (!target(S.by[i]).includes('dim')) { if (g.duo && m.setDuo(g.user, s, inn)) { g.pick = S.line[s]; g.duo = false; return paint(); } if (!g.duo) m.setLine(g.user, s, inn); } g.pick = null; g.duo = false; paint();
   },
   hole(v) { const p = hole(); if (!p) return; if (v !== p.slot) G.m.setHole(G.user, v, p); G.quiet.add(p); paint(); }, holex() { G.quiet.add(hole()); paint(); }, holes() { G.quiet.clear(); G.pick = null; paint(); },
-  duo() { G.duo = !G.duo; paint(); }, duoOff() { G.m.setDuo(G.user, slotOf(G.pick)); G.pick = null; paint(); },
+  duo() { G.duo = !G.duo; paint(); }, duoOff(v) { G.m.setDuo(G.user, v); G.pick = null; paint(); }, duoSwap(v) { G.m.swapDuo(G.user, v); paint(); },
   sug(v) { const i = v.indexOf(':'); G.m.setLine(G.user, v.slice(0, i), v.slice(i + 1)); paint(); },
   tac(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1), T = U().tac; if (k === 'help') setHelper(T, x); else if (k === 'focus') { const off = T.focus === x; T.focus = off ? 'alle' : x; T.call = off ? 0 : 3; } else if (T[k] !== x) { if (G.started) changed(k, T[k], x); T[k] = x; } paint(); },
   tip() { const t = G.tip; G.tip = null; G.coach = null; if (!t) return paint(); if (t.duo) G.m.setDuo(G.user, ...t.duo); else if (t.sub) G.m.setLine(G.user, ...t.sub); else act.tac(`${t.k}:${t.v}`); paint(); }, tipx() { G.coach = G.tip = null; paint(); },
@@ -152,23 +155,34 @@ function remind(g, t) {
   const S = g.m[g.user], first = t >= 1380 && t < 1740 && S.timeouts === 3 && !S.toHalf, late = t >= LATE - 360 && t < LATE - 30 && Math.min(S.timeouts, 2 - S.toHalf) === 2, k = first ? 'to1' : 'to2'; if (S.wantTO || !(first || late) || g.told.has(k)) return false;
   g.told.add(k); g.tip = null; say(first ? 'Du hast noch alle drei Auszeiten. In der zweiten Halbzeit sind nur zwei erlaubt, eine würde verfallen.' : 'Du hast noch zwei Auszeiten. Ab Minute 55 ist nur noch eine erlaubt, die andere würde verfallen.'); return true;
 }
+// Pässe nach echter Zeit, damit es auch bei hohem Tempo ruhig bleibt
+const NEXT = ['LA', 'RL', 'RM', 'RR', 'RA'];
+function pass(g) {
+  const now = performance.now(); if (g.skip || g.paused || g.pick || app.querySelector('.over') || now - g.passAt < 430) return; g.passAt = now;
+  const on = g.m.field(g.m[g.att]).map(e => e[0]), L = NEXT.filter(s => on.includes(s)), i = L.indexOf(holder()), o = i < 0 ? [L[L.length >> 1]] : [L[i - 1], L[i + 1], Math.random() < .3 && on.includes('KR') && i > 0 && i < L.length - 1 && 'KR'].filter(Boolean); if (o.length) give(g.m, g.att, o[Math.floor(Math.random() * o.length)], g.pick);
+}
 async function loop(g) {
   const m = g.m, it = m.play(); let x = it.next();
-  const run = async t => { const from = g.t; if (t > from) await wait(g, (t - from) / 3600 * CLOCK_MS, f => { g.t = from + (t - from) * f; const u = $('uhr'); if (u && !g.skip) { u.firstChild.textContent = clock(g.t); for (const b of app.querySelectorAll('[data-pen]')) { const n = +b.dataset.pen; if (n <= g.t) { paint('led'); break; } b.textContent = clock(Math.ceil(n - g.t)); } } }); g.t = Math.max(from, t); };
+  const run = async (t, play) => { const from = g.t; if (t > from) await wait(g, (t - from) / 3600 * CLOCK_MS, f => { g.t = from + (t - from) * f; if (play) pass(g); const u = $('uhr'); if (u && !g.skip) { u.firstChild.textContent = clock(g.t); for (const b of app.querySelectorAll('[data-pen]')) { const n = +b.dataset.pen; if (n <= g.t) { paint('led'); break; } b.textContent = clock(Math.ceil(n - g.t)); } } }); g.t = Math.max(from, t); };
   while (!x.done) {
     if (G !== g) return; const e = x.value;
     if (e.kind === 'decision') { if (!g.skip) { await run(e.t); await wait(g, 200); } x = it.next(await ask(g, e)); paint(); continue; }
-    const tags = g.dir.judge(e), lines = tags && sceneLines(e, tags, m, g.bag), text = tickerLine(e, m), res = ['goal', 'save', 'miss', 'block'].includes(e.type) ? e.type : null, slot = e.how === 'sieben' ? 'sieben' : e.slot || e.p?.pos;
-    const show = () => { g.score = e.score; g.t = Math.max(g.t, e.t); if (res) ballTo(m, e.side, null, res, g.pick); react(g, e); if (text) g.feed.unshift({ t: e.t, x: text, k: e.type === 'goal' ? 'goal' : '', s: e.type === 'goal' ? `${e.score[0]}:${e.score[1]}` : '' }); paint(); };
+    const tags = g.dir.judge(e), lines = tags && sceneLines(e, tags, m, g.bag), text = tickerLine(e, m), res = ['goal', 'save', 'miss', 'block'].includes(e.type) ? e.type : null, sv = e.how === 'sieben' ? { p: e.p, k: e.k } : null, slot = e.slot || e.p?.pos, shot = up => give(m, e.side, slot, g.pick, up, sv);
+    const show = () => { g.score = e.score; g.t = Math.max(g.t, e.t); if (res || e.type === 'turnover') release(m, e.side, res || 'lost', g.pick); react(g, e); if (text) g.feed.unshift({ t: e.t, x: text, k: e.type === 'goal' ? 'goal' : '', s: e.type === 'goal' ? `${e.score[0]}:${e.score[1]}` : '' }); paint(); };
     if (lines) g.scenes.push({ e, text });
     if (g.skip) { g.score = e.score; g.t = e.t; if (e.type === 'goal') g.flow.push([e.t, e.score[0] - e.score[1]]); x = it.next(); continue; }
     const att = ['yellow', 'two', 'red'].includes(e.type) ? (e.side === 'home' ? 'away' : 'home') : e.side || g.att; if (e.half === 2 && g.half === 1) { g.half = 2; setHalf(2); ruf('Seitenwechsel'); }
-    g.att = att; ballTo(m, att, e.how === 'sieben' ? 'sieben' : 'RM', null, g.pick); await run(e.t); if (G !== g) return;
+    g.att = att; g.passAt = performance.now(); give(m, att, 'RM', g.pick); if (Object.keys(m[g.user].duo).length) paint('line', 'bench'); await run(e.t, e.how !== 'konter' && !['start', 'half', 'end', 'timeout', 'talk'].includes(e.type)); if (G !== g) return;
     if (lines) {
       g.say = []; let hit = false;
-      for (const l of lines) { g.say.push(l.text); if (l.hit) { hit = true; show(); } else { if (!hit && e.p && res) ballTo(m, e.side, slot, null, g.pick); paint('say'); } await wait(g, Math.max(lineMs(l.text), l.hit && e.type === 'goal' ? 750 * g.speed : 0)); if (G !== g) return; }
+      for (const [i, l] of lines.entries()) {
+        const ms = Math.max(lineMs(l.text), l.hit && e.type === 'goal' ? 750 * g.speed : 0), act_ = !l.hit && !hit && e.p && res, last = act_ && lines[i + 1]?.hit; let up = false;
+        g.say.push(l.text); if (l.hit) { hit = true; show(); } else { if (act_ && (sv || e.how === 'konter' || e.how === 'leer')) shot(false); paint('say'); }
+        // erst kreist der Ball, kurz vor der Auflösung holt der Schütze aus
+        await wait(g, ms, f => { if (!act_ || up || g.skip) return; if (last && ms * (1 - f) / g.speed < 750) { up = true; shot(true); if (sv) sound.whistle(1); } else if (!sv && e.how !== 'konter' && e.how !== 'leer') pass(g); }); if (G !== g) return;
+      }
       if (!hit) show(); g.say = [];
-    } else { if (res && res !== 'block') { ballTo(m, e.side, slot, null, g.pick); await wait(g, 260); } g.say = res === 'goal' || ['two', 'red', 'timeout', 'half'].includes(e.type) ? [text] : []; show(); await wait(g, e.type === 'goal' ? Math.max(GOAL_MS, 700 * g.speed) : e.type === 'save' ? 420 : 120); }
+    } else { if (sv) { shot(false); await wait(g, Math.max(700, 600 * g.speed)); if (G !== g) return; sound.whistle(1); shot(true); await wait(g, Math.max(300, 250 * g.speed)); } else if (res && res !== 'block') { shot(true); await wait(g, 260); } g.say = res === 'goal' || ['two', 'red', 'timeout', 'half'].includes(e.type) ? [text] : []; show(); await wait(g, e.type === 'goal' ? Math.max(GOAL_MS, 700 * g.speed) : e.type === 'save' ? 420 : 120); }
     if (e.type === 'end') { g.over = true; paint(); await wait(g, 1500); }
     if (G !== g) return; x = it.next();
   }

@@ -73,6 +73,11 @@ export class Match {
     if (!S.duo[slot] && Object.keys(S.duo).length >= 2) return false;
     S.duo[slot] = id; return true;
   }
+  // Rollen im Wechselpaar tauschen: Der Abwehrspieler greift an und umgekehrt
+  swapDuo(key, slot) {
+    const S = this[key], a = S.line[slot], b = S.duo[slot]; if (!b || Object.values(S.line).includes(b) || !this.free(S, S.by[a]) || !this.free(S, S.by[b])) return false;
+    S.line[slot] = b; S.duo[slot] = a; S.lock[slot] = this.t + 480; if (S.base?.[slot] === a) S.base[slot] = b; return true;
+  }
   // Wo bringt ein Abwehrspezialist am meisten?
   duoIdea(S) {
     return FIELD.filter(s => !S.duo[s]).flatMap(s => this.bench(S).filter(p => p.pos !== 'TW' && this.free(S, p) && !Object.values(S.duo).includes(p.id)).map(p => ({ s, p, gain: this.rate(p, 'def') - this.rate(S.by[S.line[s]], 'def', s) }))).sort((a, b) => b.gain - a.gain)[0];
