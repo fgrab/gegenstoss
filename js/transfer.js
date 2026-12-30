@@ -69,7 +69,7 @@ export const ends = (S, kind) => (['renew', 'pre'].includes(kind) ? [1, 2, 3] : 
 // Gehaltswunsch bei Laufzeit und Rolle
 export function wish(S, d, k = d.k) {
   const { p, t } = find(S, d.id), n = ends(S, d.kind).indexOf(d.end), len = p.age <= 23 ? [1, 1.04, 1.1][n] : p.age < 30 ? [1.05, 1, .98][n] : [1.1, 1, .93][n], role = d.role === 'stamm' ? .92 : d.role === 'talent' ? (p.age <= 21 ? .96 : 1.12) : 1, f = d.kind === 'renew' ? 1 : interest(S, p, t).f || 1.2;
-  return Math.max(100, r10(Z.base(p) * k * len * role * f));
+  return Math.max(100, r10(Z.base(p) * k * len * role * f * (d.kind === 'renew' ? 1 : 1 - .03 * (S.up.kabine || 0))));
 }
 const fail = (S, d, msg) => { S.tm.no[d.id] = week(S) + (d.kind === 'renew' ? 3 : 9); delete S.tm.deals[d.id]; S.rev++; return { end: true, msg }; };
 const step = (d, gap) => { d.left -= gap > .28 ? 2 : 1; return d.left <= 0; };

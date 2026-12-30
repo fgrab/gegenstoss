@@ -64,10 +64,10 @@ export const isXmas = d => month(d) === 11 || (month(d) === 10 && d.getUTCDate()
 export const effect = (S, v) => v * clamp((90 - S.fans) / 40, .15, 1); const please = (S, v, t) => cheer(S, effect(S, v), t);
 const r100 = v => Math.round(v / 100) * 100;
 export const ACTS = {
-  autogramm: { name: 'Autogrammstunde', x: 'Die Mannschaft schreibt einen Nachmittag lang. Alle sind 3 % weniger frisch.', up: 1.5, cost: 0, cool: 3, go(S) { for (const p of mine(S).players) p.fresh = Math.max(20, p.fresh - 3); please(S, 1.5, 'Autogrammstunde'); } },
-  schule: { name: 'Handballtag an Schulen', x: 'Trainer und Spieler besuchen Schulen. Der Fanklub wächst um 5 %.', up: .8, cost: 1500, cool: 5, go(S) { S.fan.members = Math.round(S.fan.members * 1.05); please(S, .8, 'Handballtag an Schulen'); } },
-  familie: { name: 'Familientag', x: 'Für das nächste Heimspiel: ein Viertel mehr Zuschauer und mehr Umsatz im Fanshop, aber 30 % weniger Einnahmen je Karte.', up: 1, cost: 0, cool: 4, home: true, go(S) { S.fan.family = stamp(S); please(S, 1, 'Familientag'); } },
-  fest: { name: 'Großes Fanfest', x: 'Musik, Torwandwerfen und alle Spieler zum Anfassen. Der Fanklub wächst um 6 %.', up: 4, cost: 5000, cool: 12, go(S) { S.fan.members = Math.round(S.fan.members * 1.06); please(S, 4, 'Fanfest'); } },
+  autogramm: { name: 'Autogrammstunde', x: 'Die Mannschaft schreibt einen Nachmittag lang. Alle sind 3 % weniger frisch.', up: 1.5, cost: 0, cool: 3, go(S) { for (const p of mine(S).players) p.fresh = Math.max(20, p.fresh - 3); please(S, 1.5, 'Autogrammstunde'); } },
+  schule: { name: 'Handballtag an Schulen', x: 'Trainer und Spieler besuchen Schulen. Der Fanklub wächst um 5 %.', up: .8, cost: 1500, cool: 5, go(S) { S.fan.members = Math.round(S.fan.members * 1.05); please(S, .8, 'Handballtag an Schulen'); } },
+  familie: { name: 'Familientag', x: 'Für das nächste Heimspiel: ein Viertel mehr Zuschauer und mehr Umsatz im Fanshop, aber 30 % weniger Einnahmen je Karte.', up: 1, cost: 0, cool: 4, home: true, go(S) { S.fan.family = stamp(S); please(S, 1, 'Familientag'); } },
+  fest: { name: 'Großes Fanfest', x: 'Musik, Torwandwerfen und alle Spieler zum Anfassen. Der Fanklub wächst um 6 %.', up: 4, cost: 5000, cool: 12, go(S) { S.fan.members = Math.round(S.fan.members * 1.06); please(S, 4, 'Fanfest'); } },
 };
 export const actCost = (S, k) => r100(ACTS[k].cost * lv(S).money);
 export function why(S, k) { // Grund, warum eine Aktion gerade nicht geht, sonst leer

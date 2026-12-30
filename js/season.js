@@ -9,16 +9,17 @@ import * as M from './staff.js';
 import * as Y from './youth.js';
 import * as V from './travel.js';
 import * as F from './fans.js';
+import * as A from './arena.js';
 import { matchDate } from './calendar.js';
 import * as G from './leagues.js';
 export { dayName, inPo, reg, real, UP, DOWN, STAFFEL, groups, group, keyOf, tabs, tabName } from './leagues.js';
-const staffed = S => F.init(Y.init(M.init(init(S))));
+const staffed = S => A.init(F.init(Y.init(M.init(init(S)))));
 
 // ref = übliche Stärke, money = Geldfluss gegenüber der 1. Liga
 export const LEVELS = {
-  1: { name: '1. Liga', ref: 70.5, running: 10400, price: 16, money: 1, cash: 150000 },
-  2: { name: '2. Liga', ref: 64, running: 4500, price: 13, money: .86, cash: 110000 },
-  3: { name: '3. Liga', ref: 58, running: 2000, price: 10, money: .64, cash: 80000 },
+  1: { name: '1. Liga', ref: 70.5, running: 13800, price: 16, money: 1, cash: 150000 },
+  2: { name: '2. Liga', ref: 64, running: 6200, price: 13, money: .86, cash: 110000 },
+  3: { name: '3. Liga', ref: 58, running: 2300, price: 10, money: .64, cash: 80000 },
 };
 export const DIFF = { leicht: { name: 'Leicht', text: 'Mehr Geld, Gegner etwas schwächer.', money: 1.2, edge: -1.6 }, normal: { name: 'Normal', text: 'Ausgewogen.', money: 1, edge: 0 }, schwer: { name: 'Schwer', text: 'Weniger Geld, Gegner etwas stärker.', money: .88, edge: 1.4 } };
 export const lv = S => LEVELS[S.level || 1];
@@ -27,7 +28,7 @@ const diff = S => DIFF[S.diff] || DIFF.normal;
 export const RULES = {
   wageUnit: 1500,
   recover: { locker: 40, normal: 31, hart: 22 }, gain: { locker: .65, normal: 1, hart: 1.35 }, risk: { locker: .5, normal: 1, hart: 1.7 },
-  upgrades: { geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Halle', text: 'Je Stufe eine Reihe und 350 Plätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Ausstattung', text: 'Sporthalle, dann Arena: Je Stufe kommen 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 }, jugend: { name: 'Jugendzentrum', text: 'Je Stufe lernt die A-Jugend 15 % schneller, und im Sommer kommen bessere Talente.', cost: [35000, 70000, 120000], weeks: 2 } },
+  upgrades: { steh: { name: 'Stehplätze', text: '300 Stehplätze mehr. Die Karte kostet dort 40 % weniger, dafür sind die Fans lauter und stärken den Heimvorteil.', cost: [22000, 42000, 75000], fixed: true, weeks: 2 }, banden: { name: 'Banden', text: 'Mehr Werbeflächen am Spielfeldrand, die du vermieten kannst.', cost: [16000, 32000, 90000], weeks: 1 }, anzeige: { name: 'Anzeige', text: 'Hebt bei jedem Heimspiel die Stimmung und bringt eine Werbefläche, die mehr als doppelt so viel kostet wie eine Bande.', cost: [28000, 95000], fixed: true, weeks: 2 }, kabine: { name: 'Kabinen', text: 'Die Spieler erholen sich jede Woche um 2 % mehr, und neue Spieler verlangen 3 % weniger Gehalt.', cost: [36000, 70000, 130000], weeks: 2 }, imbiss: { name: 'Imbiss', text: 'Verkauft bei Heimspielen Essen und Getränke.', cost: [18000, 60000, 150000], weeks: 1 }, geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Sitztribüne', text: 'Eine Reihe und 350 Sitzplätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Gebäude', text: 'Mehr Komfort und Licht: 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 }, jugend: { name: 'Jugendzentrum', text: 'Je Stufe lernt die A-Jugend 15 % schneller, und im Sommer kommen bessere Talente.', cost: [35000, 70000, 120000], weeks: 2 } },
 };
 export const FOCUS = { angriff: 'Angriff', abwehr: 'Abwehr', tor: 'Torhüter', kondition: 'Kondition', talente: 'Talente', erholung: 'Erholung' };
 export const INTENS = { locker: 'Locker', normal: 'Normal', hart: 'Hart' };
@@ -147,7 +148,7 @@ export function autoPlan(S, t = mine(S), mode = S.plan.mode) {
 // Entscheidungen der laufenden Woche gehen vor, sonst gilt der Co-Trainer oder die eigene Vorgabe
 export const currentPlan = S => { const w = S.wk?.pick || {}, p = S.plan.auto ? autoPlan(S) : { focus: S.plan.focus, intens: S.plan.intens }; return { focus: w.focus || p.focus, intens: w.intens || p.intens, mon: w.mon || 'aus' }; };
 export function recovered(S, p, plan, own = true) {
-  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + ({ frei: 5, lauf: -3 }[plan.mon] || 0) + (own ? S.up.physio * 3 + M.rest(S) : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
+  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + ({ frei: 5, lauf: -3 }[plan.mon] || 0) + (own ? S.up.physio * 3 + (S.up.kabine || 0) * 2 + M.rest(S) : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
   return clamp(p.fresh + back + Math.max(0, 62 - p.fresh) * .45, 20, 100); // wer ganz leer ist, erholt sich am stärksten
 }
 function develop(S, t, plan, r) {
@@ -203,11 +204,11 @@ export function invest(S, k) { // bezahlt sofort, fertig nach der Bauzeit
   S.money -= c; (S.works ||= []).push({ k, left: u.weeks }); S.ledger.push({ day: S.day, label: `${u.name}, Stufe ${upLevel(S, k) + 1}`, sum: -c }); S.rev++; return true;
 }
 function build(S) {
-  const done = []; for (const w of S.works || []) if (--w.left <= 0) { S.up[w.k] = upLevel(S, w.k) + 1; if (w.k === 'halle') mine(S).cap += 350; done.push({ t: `Fertig: ${RULES.upgrades[w.k].name}, Stufe ${S.up[w.k]}`, x: RULES.upgrades[w.k].text }); }
+  const done = []; for (const w of S.works || []) if (--w.left <= 0) { S.up[w.k] = upLevel(S, w.k) + 1; if (w.k === 'halle') mine(S).cap += 350; if (w.k === 'steh') mine(S).cap += A.STAND; done.push({ t: `Fertig: ${RULES.upgrades[w.k].name}, Stufe ${S.up[w.k]}`, x: RULES.upgrades[w.k].text }); }
   S.works = (S.works || []).filter(w => w.left > 0); return done;
 }
 // So sieht eine Halle aus: Reihen nach Plätzen, Ausstattung nach Liga oder Ausbau
-export const hallOf = (S, t) => ({ rows: clamp(Math.round(2 + (t.cap - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2) });
+export const hallOf = (S, t) => ({ ...(t.id === S.me ? A.look(S) : A.other(t.level || S.level || 1)), rows: clamp(Math.round(2 + (t.cap - (t.id === S.me ? A.standing(S) : 0) - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2) });
 
 // ---------- Spieltag ----------
 const guest = (S, h, a) => ({ ...team(S, a), players: V.tire(team(S, a).players, V.guestTired(S, team(S, h), team(S, a))) });
@@ -217,7 +218,7 @@ export function squad(S) {
   const l = ready(mine(S)); if (l.length <= 16) return l; const set = new Set([...Object.values(S.line || {}), ...Object.values(S.duo || {})]), rank = p => l.filter(x => x.pos === p.pos && main(x) > main(p)).length;
   const v = p => (set.has(p.id) ? 1000 : 0) + (rank(p) < 2 ? 500 : p.pos === 'TW' ? -500 : 0) + main(p); return [...l].sort((a, b) => v(b) - v(a)).slice(0, 16);
 }
-export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
+export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
   for (const X of [m.home, m.away]) {
     const t = team(S, X.team.id);
@@ -240,8 +241,9 @@ export function finishDay(S, um, story) {
   for (const x of seven) { const p = team(S, x.team).players.find(p => p.id === x.id); p.s.best = (p.s.best || 0) + 1; }
   S.results.push(res);
   const my = res.find(x => [x.h, x.a].includes(S.me)), d = (my.h === S.me ? 1 : -1) * (my.hs - my.as), items = [];
-  if (gate) { items.push(['Eintritt', Math.round(gate * S.price * F.ticket(S))]); }
+  if (gate) { items.push(['Eintritt', Math.round(A.take(S, gate) * F.ticket(S))]); }
   const shop = F.matchday(S, n, d, gate, matchDate(S, S.day)); if (shop) items.push(['Fanshop', shop]);
+  items.push(...A.matchday(S, gate));
   if (n.venue === 'away') items.push(['Auswärtsfahrten', -V.ownTrip(S).cost]);
   if (S.sponsor) { items.push(['Sponsor', S.sponsor.week]); if (d > 0 && S.sponsor.win) items.push(['Siegprämie', S.sponsor.win]); }
   items.push(['Gehälter', -wages(mine(S))], ['Laufende Kosten', -lv(S).running]); if (M.cost(S)) items.push(['Mitarbeiter', -M.cost(S)]); if (S.youth) Y.play(S, n.op);
@@ -275,7 +277,7 @@ export function hints(S) {
   const g = SLOTS.map(pos => ({ pos, own: top(t, pos), rank: S.teams.filter(x => top(x, pos) > top(t, pos)).length + 1, avg: S.teams.reduce((a, x) => a + top(x, pos), 0) / n })).sort((a, b) => (a.own - a.avg) - (b.own - b.avg)), w = g[0], b = g.at(-1);
   out.push({ t: `Größte Baustelle: ${w.pos}`, x: `Dein Bester dort ist Nummer ${w.rank} von ${n} Vereinen. Am stärksten bist du auf ${b.pos} (Nummer ${b.rank}).` });
   const plan = currentPlan(S), tired = ready(t).filter(p => (S.trained ? p.fresh : recovered(S, p, plan)) < TIRED);
-  if (tired.length) out.push({ t: 'Braucht eine Pause', x: `${tired.map(p => p.last).join(', ')}: beim Anwurf unter ${TIRED} % Frische und damit schwächer.` });
+  if (tired.length) out.push({ t: 'Braucht eine Pause', x: `${tired.map(p => p.last).join(', ')}: beim Anwurf unter ${TIRED} % Frische und damit schwächer.` });
   const young = ready(t).filter(p => p.age <= 21 && room(p) === 'viel' && S.results.length >= 2 && p.s.min / S.results.length < 15);
   if (young.length) out.push({ t: 'Talent ohne Spielpraxis', x: `${young.map(p => `${p.last} (${p.age}, ${p.pos})`).join(', ')}: viel Luft nach oben, spielt aber kaum. Mit 45 Minuten je Spiel lernt er mehr als doppelt so schnell.` });
   for (const pos of SLOTS) { const [a, c] = ready(t).filter(p => p.pos === pos).sort((x, y) => main(y) - main(x)); if (a && c && c.mood - a.mood > 3 && main(a) - main(c) < 6) { out.push({ t: `${c.last} drängt in die Startsieben`, x: `Er ist auf ${pos} in besserer Form als ${a.last}.` }); break; } }
@@ -290,8 +292,8 @@ export function forecast(S, sp = S.sponsor) {
   const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money; const exp = [e], low = [l];
   for (let d = S.day; d < days(S); d++) for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); if (d < G.reg(S)) pts[h] += 2 * p, pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
-    const w = h === S.me ? p : 1 - p, gate = h === S.me ? crowdFor(S, S.price, a) * S.price * (d === S.day ? F.ticket(S) : 1) : 0, way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
-    e += gate - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
+    const w = h === S.me ? p : 1 - p, gate = h === S.me ? (v => A.take(S, v) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v))(crowdFor(S, S.price, a)) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
+    e += gate + ad - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 + ad - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
   }
   const rank = Object.keys(pts).sort((a, b) => pts[b] - pts[a]).indexOf(S.me) + 1, n = S.teams.length, prize = k => prizeFor(S, k), bad = Math.min(n, rank + 2);
   const bonus = k => (sp?.bonus && k <= S.goal ? sp.bonus : 0);

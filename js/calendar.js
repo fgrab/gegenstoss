@@ -6,6 +6,7 @@ import * as M from './staff.js';
 import * as Y from './youth.js';
 import * as V from './travel.js';
 import * as F from './fans.js';
+import * as A from './arena.js';
 import { km } from './geo.js';
 import { reg, real, inPo, dayName } from './leagues.js';
 import { makeRng } from './rng.js';
@@ -62,7 +63,7 @@ const fee = S => Math.round(2200 * Z.lv(S).money / 100) * 100;
 // Neue Woche: höchstens zwei besondere Ereignisse
 export function begin(S) {
   const r = rng(S, 41), ev = []; if (S.day && winter(S) && !S.over) for (const t of S.teams) for (const p of t.players) { p.fresh = 100; p.inj = 0; }
-  S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); S.staff.news = M.tick(S); Y.tick(S); }
+  S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); S.staff.news = M.tick(S); Y.tick(S); }
   const free = Object.keys(TYPES).filter(k => !TYPES[k].fix); if (S.day) for (const k of [r.pick(free), r.pick(free)]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
   for (const k of ['choreo', 'fanbus', 'protest']) { const x = TYPES[k].make(S); if (x) ev.push({ k, ...x }); }
   S.rev++;
@@ -93,6 +94,7 @@ export function entries(S) {
   if (S.day === 0 && S.moves && !sun) { const own = S.moves.find(x => x.id === S.me), l = S.moves.filter(x => x !== own), far = S.teams.filter(t => t !== me).map(t => [t, km(t.geo, me.geo)]).sort((a, b) => b[1] - a[1])[0]; // neue Staffeleinteilung
     add('staffel', 0, own ? `Ihr spielt jetzt in der Staffel ${Z.STAFFEL[own.to]}` : 'Die neuen Staffeln stehen fest', `${own ? `Die Staffel ${Z.STAFFEL[own.from]} liegt hinter euch. Nach allen Auf- und Abstiegen sind die Wege so für alle zusammen am kürzesten. ` : ''}${l.length ? `${own ? 'Außerdem wechseln' : l.length > 1 ? 'Es wechseln' : 'Es wechselt'} ${l.slice(0, 6).map(x => `${Z.team(S, x.id).short} (von ${Z.STAFFEL[x.from]} nach ${Z.STAFFEL[x.to]})`).join(', ')}. ` : own ? '' : 'Kein Verein muss die Staffel wechseln. '}Eure weiteste Fahrt geht zu ${far[0].short}, ${Math.round(far[1])} km Luftlinie.`, { go: ['liga', 'karte', 'Zur Karte'] }); }
   if (S.day % 6 === 0 && !sun && F.empty(S)) add('shop', 0, 'Der Fanshop ist leer', `${S.day ? '' : 'Vor den ersten Heimspielen kaufen die Fans die meisten Trikots. '}Bestelle Ware oder lass das Lager automatisch füllen.`, { go: ['verein', 'shop', 'Zum Fanshop'] });
+  if (S.hall.fresh && S.hall.offers.length && !sun) add('werbung', 0, S.hall.fresh > 1 ? `${S.hall.fresh} Firmen wollen in deiner Halle werben` : 'Eine Firma will in deiner Halle werben', `${S.hall.offers.slice(-S.hall.fresh).map(o => `${o.firm}: ${eur(o.fee)} je Spieltag für ${o.len} Spieltage`).join('. ')}. Die Angebote gelten höchstens drei Wochen.`, { bis: 4, info: 1, go: ['halle', 'werbung', 'Zu den Angeboten'] });
   if (S.day === 0 && S.note && !sun) add('note', 0, 'Abschied und Nachwuchs', S.note);
   if (winter(S) && !sun) add('winter', 0, 'Die Winterpause ist vorbei', 'Alle Spieler sind ausgeruht und gesund zurück.');
   const tired = Z.ready(me).filter(p => p.fresh < Z.TIRED).map(p => p.last);
@@ -132,7 +134,7 @@ export function sunday(S) {
   if (S.promise?.day === d) { const p = P(S, S.promise.id); if (p) { const ok = p.lastMin >= 15; p.mood = clamp(p.mood + (ok ? 1 : -3), -5, 5); after.push(ok ? { t: `${p.last} dankt für das Vertrauen`, x: `Er hat ${Math.round(p.lastMin)} Minuten gespielt, wie versprochen.` } : { t: `${p.last} ist enttäuscht`, x: 'Du hattest ihm Einsatzzeit versprochen. Seine Form leidet.' }); } }
   if (S.boast === d && lost) { F.cheer(S, -2.2, 'Leeres Versprechen in der Zeitung'); after.push({ t: 'Deine Ansage fällt dir auf die Füße', x: 'Nach „Wir gewinnen das“ und einer Niederlage sind einige Fans verärgert.' }); }
   if (V.isDerby(S.teams, m.h, m.a) && m.hs !== m.as) after.unshift(lost ? { t: 'Die Derbyniederlage sitzt tief', x: 'In der Stadt gibt es heute nur ein Thema. Die Fans sind verärgert.' } : { t: 'Derbysieger!', x: 'Eure Fans feiern bis in die Nacht. Die Begeisterung im Umfeld wächst deutlich.' });
-  if (S.po?.note) { after.unshift(S.po.note); delete S.po.note; } after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); { const x = F.report(S); if (x) after.push(x); } delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
+  if (S.po?.note) { after.unshift(S.po.note); delete S.po.note; } after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); for (const x of [F.report(S), A.report(S)]) if (x) after.push(x); delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
 }
 // Frische zum heutigen Tag: Sie wächst von Tag zu Tag bis zum Ende des Trainings
 export const freshNow = (S, p) => (S.trained || S.wd >= 4 || p.inj ? p.fresh : p.fresh + (Z.recovered(S, p, Z.currentPlan(S)) - p.fresh) * S.wd / 4);
