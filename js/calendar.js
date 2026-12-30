@@ -7,6 +7,7 @@ import * as Y from './youth.js';
 import * as V from './travel.js';
 import * as F from './fans.js';
 import * as A from './arena.js';
+import * as N from './neubau.js';
 import { km } from './geo.js';
 import { reg, real, inPo, dayName } from './leagues.js';
 import { makeRng } from './rng.js';
@@ -52,6 +53,10 @@ const TYPES = {
     done(S, v, p, e) { if (v === 'ja') pay(S, e.c); } },
   fanbus: { fix: 1, day: 2, bis: 3, def: 'nein', make: S => rival(S, 'away') && { op: Z.next(S).op, c: V.ownTrip(S).bus * 2 }, show: (S, e) => ({ t: 'Die Fans wollen mit zum Derby', x: `Zu ${Z.team(S, e.op).short} würden zwei Busse voll. Zahlt der Verein die Fahrt?`, o: [['ja', 'Busse bezahlen', `Kostet ${eur(e.c)}, der Heimvorteil des Gegners schrumpft`], ['nein', 'Selbst zahlen lassen', 'Nichts ändert sich']] }),
     done(S, v, p, e) { if (v === 'ja') pay(S, e.c); } },
+  fund: { fix: 1, day: 2, bis: 4, def: 'nein', make(S) { const n = S.hall.neu; if (S.over || !n || n.fund || N.share(S) < .2) return null; n.fund = 1; return { c: Math.round(N.SIZES[n.size].price * .025 / 1000) * 1000 }; }, show: (S, e) => ({ t: 'Auf der Baustelle liegt ein alter Keller', x: 'Beim Graben sind die Bagger auf Gewölbe gestoßen. Das Denkmalamt will erst alles vermessen.', o: [['ja', 'Eigene Fachleute bezahlen', `Kostet ${eur(e.c)}, der Bau geht ohne Pause weiter`], ['nein', 'Auf das Amt warten', 'Kostenlos, aber die Arena wird vier Spieltage später fertig']] }),
+    done(S, v, p, e) { if (v === 'ja') { S.money -= e.c; S.ledger.push({ day: S.day, label: 'Neue Arena', sum: -e.c }); } else if (S.hall.neu) { S.hall.neu.left += 4; S.hall.neu.total += 4; } } },
+  richt: { fix: 1, day: 3, bis: 4, def: 'nein', make(S) { const n = S.hall.neu; if (S.over || !n || n.richt || N.share(S) < .7) return null; n.richt = 1; return { c: 8000 }; }, show: (S, e) => ({ t: 'Richtfest auf der Baustelle', x: 'Das Dach der neuen Arena sitzt. Sollen die Fans mitfeiern?', o: [['ja', 'Alle einladen', `Kostet ${eur(e.c)}, die Begeisterung steigt deutlich`], ['nein', 'Nur mit den Bauleuten', 'Nichts ändert sich']] }),
+    done(S, v, p, e) { if (v === 'ja') { S.money -= e.c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -e.c }); F.cheer(S, 4, 'Richtfest der neuen Arena'); } } },
   protest: { fix: 1, day: 1, bis: 3, def: 'nein', make(S) { if (S.over || S.fans >= 30 || S.fan.angry === S.year * 100 + Math.floor(S.day / 5)) return null; S.fan.angry = S.year * 100 + Math.floor(S.day / 5); return { c: Math.round(18 * Z.lv(S).money) * 100 }; }, show: (S, e) => ({ t: 'Der Fanklub verlangt eine Aussprache', x: 'Die Stimmung ist schlecht. Der Vorsitzende will wissen, wie es weitergeht.', o: [['ja', 'Zum Fanabend einladen', `Kostet ${eur(e.c)}, die Begeisterung steigt deutlich`], ['nein', 'Keine Zeit', 'Die Stimmung wird noch etwas schlechter']] }),
     done(S, v, p, e) { if (v === 'ja') { S.money -= e.c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -e.c }); F.cheer(S, 5, 'Fanabend'); } else F.cheer(S, -1.5, 'Aussprache abgelehnt'); } },
   presse: { day: 4, def: 'ruhig', make: S => S.results.length > 0 && {}, show: (S) => ({ t: 'Das Hallen-Echo fragt nach deinem Ziel', x: `Was sagst du vor dem Spiel gegen ${Z.team(S, Z.next(S).op).short}?`, o: [['laut', '„Wir gewinnen das.“', 'Die Fans freuen sich, bei einer Niederlage umso weniger'], ['ruhig', '„Es wird schwer.“', 'Nichts ändert sich']] }),
@@ -65,7 +70,7 @@ export function begin(S) {
   const r = rng(S, 41), ev = []; if (S.day && winter(S) && !S.over) for (const t of S.teams) for (const p of t.players) { p.fresh = 100; p.inj = 0; }
   S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); S.staff.news = M.tick(S); Y.tick(S); }
   const free = Object.keys(TYPES).filter(k => !TYPES[k].fix); if (S.day) for (const k of [r.pick(free), r.pick(free)]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
-  for (const k of ['choreo', 'fanbus', 'protest']) { const x = TYPES[k].make(S); if (x) ev.push({ k, ...x }); }
+  for (const k of ['choreo', 'fanbus', 'protest', 'fund', 'richt']) { const x = TYPES[k].make(S); if (x) ev.push({ k, ...x }); }
   S.rev++;
 }
 export function ensure(S) { if (S.wk && S.wd !== undefined) return S; begin(S); S.wk.ev = []; if (S.trained) S.wd = 5; return S; }
@@ -135,7 +140,7 @@ export function sunday(S) {
   if (S.promise?.day === d) { const p = P(S, S.promise.id); if (p) { const ok = p.lastMin >= 15; p.mood = clamp(p.mood + (ok ? 1 : -3), -5, 5); after.push(ok ? { t: `${p.last} dankt für das Vertrauen`, x: `Er hat ${Math.round(p.lastMin)} Minuten gespielt, wie versprochen.` } : { t: `${p.last} ist enttäuscht`, x: 'Du hattest ihm Einsatzzeit versprochen. Seine Form leidet.' }); } }
   if (S.boast === d && lost) { F.cheer(S, -2.2, 'Leeres Versprechen in der Zeitung'); after.push({ t: 'Deine Ansage fällt dir auf die Füße', x: 'Nach „Wir gewinnen das“ und einer Niederlage sind einige Fans verärgert.' }); }
   if (V.isDerby(S.teams, m.h, m.a) && m.hs !== m.as) after.unshift(lost ? { t: 'Die Derbyniederlage sitzt tief', x: 'In der Stadt gibt es heute nur ein Thema. Die Fans sind verärgert.' } : { t: 'Derbysieger!', x: 'Eure Fans feiern bis in die Nacht. Die Begeisterung im Umfeld wächst deutlich.' });
-  if (S.po?.note) { after.unshift(S.po.note); delete S.po.note; } after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); for (const x of [F.report(S), A.report(S)]) if (x) after.push(x); delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
+  if (S.po?.note) { after.unshift(S.po.note); delete S.po.note; } after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); for (const x of [N.site(S), F.report(S), A.report(S)]) if (x) after.push(x); delete S.promise; delete S.boast; S.wd = 6; S.wk.after = after; S.rev++;
 }
 // Frische zum heutigen Tag: Sie wächst von Tag zu Tag bis zum Ende des Trainings
 export const freshNow = (S, p) => (S.trained || S.wd >= 4 || p.inj ? p.fresh : p.fresh + (Z.recovered(S, p, Z.currentPlan(S)) - p.fresh) * S.wd / 4);

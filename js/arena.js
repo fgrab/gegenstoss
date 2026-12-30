@@ -3,6 +3,7 @@
 import { makeRng } from './rng.js';
 import { RULES, reg, table, weeks, work, lv, mine, upLevel, crowdFor, next } from './season.js';
 import { cheer } from './fans.js';
+import * as N from './neubau.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r10 = v => Math.round(v / 10) * 10;
 // Bereiche in der Reihenfolge der Anzeige, mit dem Namen jeder Stufe
 export const PARTS = {
@@ -29,14 +30,14 @@ export function init(S) {
   return S;
 }
 // Unterhalt über das hinaus, was in dieser Liga üblich und in den laufenden Kosten enthalten ist
-export const care = S => Math.max(0, KEYS.reduce((n, k) => n + (upLevel(S, k) - BASE[S.level || 1][k]) * PARTS[k].care, 0));
+export const care = S => N.care(S) + Math.max(0, KEYS.reduce((n, k) => n + (S.arena && (k === 'halle' || k === 'ambiente') ? 0 : (upLevel(S, k) - BASE[S.level || 1][k]) * PARTS[k].care), 0));
 
 // ---------- Plätze und Eintritt ----------
 export const standing = S => upLevel(S, 'steh') * STAND;
 export const STANDPRICE = .6;
 export function take(S, n, p = S.price) { const c = mine(S).cap, st = standing(S), s = Math.min(st, Math.round(n * st / c)); return Math.round(p * (n - s * (1 - STANDPRICE))); }
 // Lautstärke zusätzlich zum Heimvorteil: volle Stehblöcke und eine gute Anzeige
-export const loud = (S, n) => (upLevel(S, 'steh') * .1 + upLevel(S, 'anzeige') * .03 + upLevel(S, 'licht') * .08) * n / mine(S).cap;
+export const loud = (S, n) => (upLevel(S, 'steh') * .1 + upLevel(S, 'anzeige') * .03 + upLevel(S, 'licht') * .08 + N.loud(S)) * n / mine(S).cap;
 
 // ---------- Anfahrt ----------
 export const LIMIT = [1200, 2200, 3600, Infinity]; // so viele kommen bequem, darüber bleiben 60 % zu Hause
@@ -45,14 +46,14 @@ export const reach = (S, n) => { const l = LIMIT[upLevel(S, 'anfahrt')]; return 
 // ---------- VIP-Bereich ----------
 const SEATS = [0, 30, 70, 130], FEE_VIP = { 1: 70, 2: 50, 3: 35 };
 export const vipPrice = S => FEE_VIP[S.level || 1];
-export function vips(S, l = upLevel(S, 'vip')) { const n = S.teams.length, rank = S.results.length ? table(S).findIndex(t => t.id === S.me) / (n - 1) : .5; return Math.round(SEATS[l] * clamp(.45 + S.fans / 200 + (.5 - rank) * .4, .3, 1)); }
+export function vips(S, l = upLevel(S, 'vip')) { const n = S.teams.length, rank = S.results.length ? table(S).findIndex(t => t.id === S.me) / (n - 1) : .5; return Math.round(SEATS[l] * N.vipF(S) * clamp(.45 + S.fans / 200 + (.5 - rank) * .4, .3, 1)); }
 
 // ---------- Auflagen der Liga ----------
 // Ab der Rückrunde kostet jede offene Auflage bei jedem Heimspiel eine Strafe
 const NEED = { 1: { cap: 1800, ambiente: 1, anzeige: 1, licht: 1, kabine: 1, vip: 1 }, 2: { cap: 1000, anzeige: 1, licht: 1 }, 3: {} }, FINE = { 1: 1800, 2: 900, 3: 0 };
 export const fee = l => FINE[l || 1];
 export function rules(S, l = S.level || 1) {
-  const extra = (work(S, 'halle') ? 350 : 0) + (work(S, 'steh') ? STAND : 0); return Object.entries(NEED[l]).map(([k, v]) => { const cap = k === 'cap', now = cap ? mine(S).cap : upLevel(S, k), soon = cap ? extra : work(S, k) ? 1 : 0;
+  const extra = (work(S, 'halle') ? 350 : 0) + (work(S, 'steh') ? STAND : 0); return Object.entries(NEED[l]).map(([k, v]) => { const cap = k === 'cap', now = cap ? mine(S).cap : upLevel(S, k), soon = S.hall.neu && k !== 'vip' && k !== 'kabine' ? 1e5 : cap ? extra : work(S, k) ? 1 : 0;
     return { k: cap ? 'halle' : k, t: cap ? `Mindestens ${v.toLocaleString('de-DE')} Plätze` : `${PARTS[k].name}: ${PARTS[k].steps[v]}`, ok: now >= v, soon: now < v && now + soon >= v }; });
 }
 export const open = (S, l) => rules(S, l).filter(x => !x.ok && !x.soon);
@@ -96,12 +97,12 @@ export function tick(S) { // jeden Montag
 
 // ---------- Spieltag ----------
 export function matchday(S, gate) { // Einnahmen und Kosten; danach laufen Verträge ab
-  const out = [], H = S.hall, ad = income(S), sn = gate ? snacks(S, gate) : 0, c = care(S); if (ad) out.push(['Werbeflächen', ad]); if (sn) out.push(['Imbiss', sn]); if (gate && vips(S)) out.push(['VIP-Gäste', vips(S) * vipPrice(S)]); if (gate && fine(S)) out.push(['Auflagen der Liga', -fine(S)]); if (c) out.push(['Unterhalt der Halle', -c]);
+  const out = [], H = S.hall, ad = income(S), sn = gate ? snacks(S, gate) : 0, c = care(S); if (ad) out.push(['Werbeflächen', ad]); if (sn) out.push(['Imbiss', sn]); if (gate && vips(S)) out.push(['VIP-Gäste', vips(S) * vipPrice(S)]); out.push(...N.money(S)); N.paid(S, gate); if (gate && fine(S)) out.push(['Auflagen der Liga', -fine(S)]); if (c) out.push(['Unterhalt der Halle', -c]);
   if (gate) { const a = upLevel(S, 'anzeige') * .15, b = upLevel(S, 'imbiss') ? SNACK[H.snack].up : 0; if (a) cheer(S, a, PARTS.anzeige.steps[upLevel(S, 'anzeige')]); if (upLevel(S, 'licht')) cheer(S, upLevel(S, 'licht') * .12, PARTS.licht.steps[upLevel(S, 'licht')]); if (b) cheer(S, b, b > 0 ? 'Günstiger Imbiss' : 'Teurer Imbiss'); }
   for (const a of H.ads) a.left--; H.gone = H.ads.filter(a => a.left <= 0).map(a => a.firm); H.ads = H.ads.filter(a => a.left > 0); return out;
 }
 export function report(S) { const g = S.hall.gone || []; if (!g.length || S.hall.auto) return null; return { t: g.length > 1 ? `${g.length} Werbeverträge sind ausgelaufen` : `${g[0]} wirbt nicht mehr`, x: `${g.length > 1 ? `${g.join(', ')}. Die Flächen sind` : 'Der Vertrag ist ausgelaufen, die Fläche ist'} wieder frei.`, go: ['halle', 'werbung', 'Zu den Werbeflächen'] }; }
-export const expect = (S, i) => S.hall.ads.reduce((n, a) => n + (a.left > i ? a.fee : 0), 0) - care(S); // i Spieltage voraus, nur feste Verträge
+export const expect = (S, i) => S.hall.ads.reduce((n, a) => n + (a.left > i ? a.fee : 0), 0) - care(S) + N.money(S, i).reduce((n, x) => n + x[1], 0); // i Spieltage voraus, nur feste Verträge
 
 // ---------- Aussehen und Wirkung ----------
 export const gate = S => (next(S)?.venue === 'home' ? crowdFor(S) : crowdFor(S, S.price, null));

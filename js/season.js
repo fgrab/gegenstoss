@@ -10,6 +10,7 @@ import * as Y from './youth.js';
 import * as V from './travel.js';
 import * as F from './fans.js';
 import * as A from './arena.js';
+import * as N from './neubau.js';
 import { matchDate } from './calendar.js';
 import * as G from './leagues.js';
 export { dayName, inPo, reg, real, UP, DOWN, STAFFEL, groups, group, keyOf, tabs, tabName } from './leagues.js';
@@ -195,12 +196,12 @@ export function crowdFor(S, price = S.price, opId = next(S)?.op) {
   const guest = opId && team(S, opId), pull = !guest ? 1 : V.isDerby(S.teams, S.me, opId) ? 1.3 : 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
   const now = opId && opId === next(S)?.op && F.family(S) ? 1.25 : 1; // Familientag
   const want = F.extra(S) + now * pull * t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
-  return Math.round(A.reach(S, clamp(want, t.cap * .1, t.cap)));
+  return Math.round(A.reach(S, clamp(N.draw(S, want), t.cap * .1, t.cap)));
 }
 export const wages = t => Math.round(t.players.reduce((n, p) => n + wage(p), 0) / 100) * 100;
 export const work = (S, k) => S.works?.find(w => w.k === k);
 export function invest(S, k) { // bezahlt sofort, fertig nach der Bauzeit
-  const c = upCost(S, k), u = RULES.upgrades[k]; if (!c || S.money < c || work(S, k)) return false;
+  const c = upCost(S, k), u = RULES.upgrades[k]; if (!c || S.money < c || work(S, k) || N.stopped(S, k)) return false;
   S.money -= c; (S.works ||= []).push({ k, left: u.weeks }); S.ledger.push({ day: S.day, label: `${u.name}, Stufe ${upLevel(S, k) + 1}`, sum: -c }); S.rev++; return true;
 }
 function build(S) {
@@ -249,7 +250,7 @@ export function finishDay(S, um, story) {
   items.push(['Gehälter', -wages(mine(S))], ['Laufende Kosten', -lv(S).running]); if (M.cost(S)) items.push(['Mitarbeiter', -M.cost(S)]); if (S.youth) Y.play(S, n.op);
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
   for (const o of S.others || []) playOther(S, o, S.day, r);
-  const built = build(S), pap = paper(S, before, res, hurt, story, gate, r); pap.items = [...built, ...pap.items].slice(0, 6);
+  const built = [...N.progress(S), ...build(S)], pap = paper(S, before, res, hurt, story, gate, r); pap.items = [...built, ...pap.items].slice(0, 6);
   S.news.push({ ...pap, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
   if (G.advance(S)) finishSeason(S); else F.after(S);
   S.rev++; return S.news.at(-1);
@@ -356,5 +357,5 @@ export function nextSeason(S) {
   // und jede Liga bleibt im Schnitt auf ihrem Niveau
   for (const l of [1, 2, 3]) { const T = all.filter(x => x.level === l && x.t.id !== S.me).map(x => x.t); if (!T.length) continue; const d = LEVELS[l].ref - T.reduce((n, t) => n + strength(t), 0) / T.length; for (const t of T) shift(t, d * .8); }
   const was = S.level || 1, [own, ...others] = G.split(all, S.me); S.level = own.level; delete S.st; if (own.st !== undefined) S.st = own.st; S.teams = own.teams; if (S.others) S.others = others;
-  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r), ...Y.turn(S), ...F.summer(S)); M.jobs(S); setup(S); S.note = gone.join(' '); if (S.level === 3) S.moves = moved; else delete S.moves; S.rev++; return S;
+  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r), ...Y.turn(S), ...F.summer(S), ...N.summer(S)); M.jobs(S); setup(S); S.note = gone.join(' '); if (S.level === 3) S.moves = moved; else delete S.moves; S.rev++; return S;
 }
