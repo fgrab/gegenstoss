@@ -32,22 +32,25 @@ export function sold(S, p) { if (!loved(S, p)) return ''; cheer(S, -4, `${p.last
 
 // ---------- Fanshop ----------
 const pull = (S, k, price) => { const i = ITEMS[k], e = i.price / (i.price - i.cost) * (1.25 - S.fans / 200); return (i.price / price) ** e; }; // begeisterte Fans zahlen auch mehr
+// Trikots: was Ausstatter und Entwurf ausmachen, steht in S.shirt
+export const cost = (S, k) => (k === 'trikot' && S.shirt?.cost) || ITEMS[k].cost, low = (S, k) => { const i = ITEMS[k]; return Math.max(i.lo, Math.ceil((cost(S, k) + 1) / i.step) * i.step); };
+const fresh = S => { const s = S.shirt, d = s ? s.from : 0; return (d !== null && S.day >= d && S.day < d + 4 ? 2.2 : .85) * (s ? s.hit * (s.pull || 1) : 1); };
 const month = d => d.getUTCMonth();
 // Erwartete Käufe an einem Spieltag mit v Besuchern; der Rest kommt aus dem Fanklub
 export function demand(S, k, v, o = {}, price = S.shop.price[k]) {
-  const boost = (k === 'trikot' ? (S.day < 4 ? 2.2 : .85) : 1) * (o.xmas ? 1.7 : 1) * (o.derby && k === 'schal' ? 1.8 : 1) * (o.family ? (k === 'tier' ? 2.2 : 1.3) : 1) * (o.won ? 1.15 : 1);
+  const boost = (k === 'trikot' ? fresh(S) : 1) * (o.xmas ? 1.7 : 1) * (o.derby && k === 'schal' ? 1.8 : 1) * (o.family ? (k === 'tier' ? 2.2 : 1.3) : 1) * (o.won ? 1.15 : 1);
   return (v * (1 + .25 * (S.up.laden || 0)) + S.fan.members * .35) * ITEMS[k].rate * (.5 + S.fans / 100) * pull(S, k, price) * boost;
 }
 const visitors = S => { const n = next(S); return n?.venue === 'home' ? crowdFor(S) : crowdFor(S, S.price, null); };
 export const need = (S, k, price) => demand(S, k, visitors(S), {}, price);
-export const profit = (S, k, price = S.shop.price[k]) => need(S, k, price) * (price - ITEMS[k].cost);
+export const profit = (S, k, price = S.shop.price[k]) => need(S, k, price) * (price - cost(S, k));
 export const lots = (S, k) => { const n = need(S, k), r = v => Math.max(5, Math.ceil(v / 5) * 5); return [r(n), r(n * 4)]; };
-function buy(S, list, f = 1) { const c = Math.round(list.reduce((a, [k, n]) => a + n * ITEMS[k].cost * f, 0)); if (!c || S.money < c) return 0; for (const [k, n] of list) S.shop.stock[k] += n; S.money -= c; S.ledger.push({ day: S.day, label: 'Ware für den Fanshop', sum: -c }); S.rev++; return c; }
+function buy(S, list, f = 1) { const c = Math.round(list.reduce((a, [k, n]) => a + n * cost(S, k) * f, 0)); if (!c || S.money < c) return 0; for (const [k, n] of list) S.shop.stock[k] += n; S.money -= c; S.ledger.push({ day: S.day, label: 'Ware für den Fanshop', sum: -c }); S.rev++; return c; }
 export const order = (S, k, n) => buy(S, [[k, n]]);
 export const missing = (S, games = 3) => KEYS.map(k => [k, Math.max(0, Math.ceil((need(S, k) * games - S.shop.stock[k]) / 5) * 5)]).filter(x => x[1]);
-export const priceOf = (l, f = 1) => Math.round(l.reduce((a, [k, n]) => a + n * ITEMS[k].cost * f, 0));
+export const priceOf = (S, l, f = 1) => Math.round(l.reduce((a, [k, n]) => a + n * cost(S, k) * f, 0));
 export const refill = S => buy(S, missing(S));
-export function setPrice(S, k, d) { const i = ITEMS[k]; S.shop.price[k] = clamp(S.shop.price[k] + d * i.step, i.lo, i.hi); S.rev++; }
+export function setPrice(S, k, d) { const i = ITEMS[k]; S.shop.price[k] = clamp(S.shop.price[k] + d * i.step, low(S, k), i.hi); S.rev++; }
 export function setAuto(S, on) { S.shop.auto = on; S.rev++; if (on) stockUp(S); }
 function stockUp(S) { const l = missing(S, 1.6); if (l.length) buy(S, l, SERVICE); }
 export const empty = S => !S.shop.auto && KEYS.every(k => !S.shop.stock[k]);
@@ -92,6 +95,8 @@ export function report(S) { // Meldung am Sonntag
   const l = S.shop.last; if (!l || l.day !== S.day - 1) return null; const e = Object.entries(l.lost).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]), go = ['verein', 'shop', 'Zum Fanshop'];
   if (!l.n) return null; return { t: `Fanshop: ${l.n} Artikel verkauft`, x: `Einnahmen ${l.sum.toLocaleString('de-DE')} €. Am liebsten tragen die Fans das Trikot von ${stars(S)[0].last}.${e.length ? ` Zu wenig Ware: ${e.map(([k, n]) => `${ITEMS[k].name} (${n} fehlten)`).join(', ')}.` : ''}`, go };
 }
-export function summer(S) { // neue Saison: altes Trikot in den Ausverkauf
-  init(S); const n = S.shop.stock.trikot, c = Math.round(n * ITEMS.trikot.cost * .5); S.shop.stock.trikot = 0; S.shop.sold = all(() => 0); S.shop.last = null; S.fan.log = []; S.money += c; return n ? [`${n} alte Trikots gingen für ${c.toLocaleString('de-DE')} € in den Ausverkauf.`] : [];
+// Neues Trikot: alte Ware zum halben Einkaufspreis weg; danach (go) Preis anpassen und bei Automatik gleich nachfüllen
+export function clear(S, go) { if (go) { S.shop.price.trikot = Math.max(S.shop.price.trikot, low(S, 'trikot')); if (S.shop.auto) stockUp(S); return 0; } const c = Math.round(S.shop.stock.trikot * cost(S, 'trikot') * .5); S.shop.stock.trikot = 0; if (c) { S.money += c; S.ledger.push({ day: S.day, label: 'Fanshop', sum: c }); } return c; }
+export function summer(S) { // neue Saison
+  init(S); S.shop.sold = all(() => 0); S.shop.last = null; S.fan.log = []; return [];
 }

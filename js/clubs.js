@@ -30,7 +30,7 @@ export const merge = (base, data) => (data ? base.map(t => (Object.hasOwn(data.t
 // Namen, Farben und Rückennummern in eine laufende Saison übernehmen; Stärken und Alter bleiben dort unberührt
 export function applyTo(S, data, only) {
   const by = Object.fromEntries(Object.values(data.teams).flatMap(x => (x.players || []).map(p => [p.id, p]))); // Spieler können inzwischen woanders spielen
-  for (const g of [S, ...(S.others || [])]) g.teams.forEach(t => { const x = data.teams[t.id]; if (x && !(t.id === S.me && S.own) && (!only || only === t.id)) Object.assign(t, cleanClub(x, t, false)); for (const p of t.players) { const y = by[p.id]; if (y) { p.name = cleanPlayer(y, p, false).name; p.last = cleanPlayer(y, p, false).last; } } });
+  for (const g of [S, ...(S.others || [])]) g.teams.forEach(t => { const x = data.teams[t.id]; if (x && !(t.id === S.me && S.own) && (!only || only === t.id)) { const k = g === S && t.id === S.me && S.shirt?.set && t.kit; Object.assign(t, cleanClub(x, t, false)); if (k) t.kit = k; } for (const p of t.players) { const y = by[p.id]; if (y) { p.name = cleanPlayer(y, p, false).name; p.last = cleanPlayer(y, p, false).last; } } });
   S.leagues = data.leagues; S.rev++;
 }
 // Kaderliste: je Zeile ein Spieler, etwa "RL 23 Max Beispiel 27". Position, Nummer und Alter sind freiwillig.

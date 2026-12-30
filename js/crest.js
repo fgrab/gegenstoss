@@ -2,13 +2,13 @@
 export const SHAPES = { schild: 'Schild', kreis: 'Kreis', raute: 'Raute', banner: 'Banner' };
 export const PATS = { uni: 'Einfarbig', halb: 'Halbiert', streifen: 'Streifen', quer: 'Querbalken', diagonal: 'Schräg' };
 export const SYMS = { '': 'Buchstabe', ball: 'Ball', stern: 'Stern', blitz: 'Blitz', krone: 'Krone', welle: 'Welle', baum: 'Baum' };
-export const KITS = { uni: 'Einfarbig', streifen: 'Längsstreifen', quer: 'Brustring', halb: 'Halbiert', aermel: 'Farbige Ärmel' };
+export const KITS = { uni: 'Einfarbig', streifen: 'Längsstreifen', quer: 'Brustring', halb: 'Halbiert', aermel: 'Farbige Ärmel', schraeg: 'Schärpe', spitze: 'Winkel', ringel: 'Ringel', karo: 'Karos' };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 export const readable = (bg, want) => (want && contrast(bg, want) >= 2.6 ? want : contrast(bg, '#ffffff') > contrast(bg, '#10202e') ? '#ffffff' : '#10202e');
-const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => (v - rgb(b)[i]) * [1, 1.35, .9][i]));
+export const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => (v - rgb(b)[i]) * [1, 1.35, .9][i]));
 export const kitOf = t => ({ pat: 'uni', a: t.color, b: t.ink, ...t.kit });
 // Trikotfarben für ein Spiel: Der Gast weicht aus, wenn sich beide zu ähnlich sehen
 export function matchColors(home, away) {
@@ -36,9 +36,9 @@ export function crest(t) {
   const mark = SYM[sym] ? `<g transform="translate(17 ${y})${plain ? ' scale(1.150)' : ' scale(.8)'}" fill="${ink}" stroke="none"><g style="--cut:${a}">${SYM[sym]}</g></g>` : `<text x="17" y="${y + (plain ? 6.5 : 5)}" text-anchor="middle" fill="${ink}" style="font:700 ${plain ? 19 : 14}px 'Barlow Condensed',sans-serif">${esc((t.short || '?')[0].toUpperCase())}</text>`;
   return `<svg class="crest" viewBox="0 0 34 40" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="${a}"/><g fill="${b}">${deco}</g>${disc}${mark}</g><path class="rim" d="${d}" fill="none" stroke="light-dark(#10202e,#eef4f8)" stroke-width="2"/></svg>`;
 }
-export function jersey(t, nr = 7) {
+export function jersey(t, nr = 7, ad = '') {
   const k = kitOf(t), id = `t${++n}`, a = esc(k.a), b = esc(k.b), body = 'M20 6Q30 14 40 6L56 14L50 28L44 25V58H16V25L10 28L4 14Z';
-  const deco = { streifen: '<path d="M20 0H24V60H20ZM28 0H32V60H28ZM36 0H40V60H36Z"/>', quer: '<path d="M0 24H60V42H0Z"/>', halb: '<path d="M30 0H60V60H30Z"/>', aermel: '<path d="M0 0H16V60H0ZM44 0H60V60H44Z"/>' }[k.pat] || '';
+  const deco = { streifen: '<path d="M20 0H24V60H20ZM28 0H32V60H28ZM36 0H40V60H36Z"/>', quer: '<path d="M0 24H60V42H0Z"/>', halb: '<path d="M30 0H60V60H30Z"/>', aermel: '<path d="M0 0H16V60H0ZM44 0H60V60H44Z"/>', schraeg: '<path d="M10 48L46 4H60V10L18 60H10Z"/>', spitze: '<path d="M0 14L30 36L60 14V26L30 48L0 26Z"/>', ringel: '<path d="M0 14H60V20H0ZM0 27H60V33H0ZM0 40H60V46H0ZM0 53H60V59H0Z"/>', karo: '<path d="M16 0H30V19H16ZM30 19H44V38H30ZM16 38H30V60H16ZM44 0H60V19H44ZM0 19H16V38H0Z"/>' }[k.pat] || '';
   const ink = k.pat === 'quer' ? readable(k.b, k.a) : readable(k.a, k.b), halo = k.pat === 'quer' ? b : a;
-  return `<svg class="jersey" viewBox="0 0 60 62" aria-hidden="true"><clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><path d="${body}" fill="${a}"/><g fill="${b}">${deco}</g></g><path d="${body}" fill="none" stroke="light-dark(#10202e,#eef4f8)" stroke-width="1.800" stroke-linejoin="round"/><text x="30" y="40" text-anchor="middle" fill="${esc(ink)}" stroke="${halo}" stroke-width="${k.pat === 'uni' || k.pat === 'aermel' ? 0 : 4}" paint-order="stroke" style="font:700 19px 'Barlow Condensed',sans-serif">${esc(nr)}</text></svg>`;
+  return `<svg class="jersey" viewBox="0 0 60 62" aria-hidden="true"><clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><path d="${body}" fill="${a}"/><g fill="${b}">${deco}</g></g><path d="${body}" fill="none" stroke="light-dark(#10202e,#eef4f8)" stroke-width="1.800" stroke-linejoin="round"/><text x="30" y="40" text-anchor="middle" fill="${esc(ink)}" stroke="${halo}" stroke-width="${k.pat === 'uni' || k.pat === 'aermel' ? 0 : 4}" paint-order="stroke" style="font:700 19px 'Barlow Condensed',sans-serif">${esc(nr)}</text>${ad ? `<text x="30" y="51" text-anchor="middle" fill="${esc(readable(k.a, k.b))}" stroke="${a}" stroke-width="2" paint-order="stroke" style="font:700 ${Math.min(6, 48 / ad.length).toFixed(1)}px 'Barlow Condensed',sans-serif">${esc(ad)}</text>` : ''}</svg>`;
 }

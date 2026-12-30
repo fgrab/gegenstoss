@@ -7,6 +7,8 @@ import * as M from '../js/staff.js';
 import * as F from '../js/fans.js';
 import * as A from '../js/arena.js';
 import * as K from '../js/abo.js';
+import * as R from '../js/trikot.js';
+import { KITS } from '../js/crest.js';
 import * as Y from '../js/youth.js';
 import { makeRng } from '../js/rng.js';
 const base = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url))), N = +process.argv[2] || 4, from = +process.argv[3] || 1, seen = {}, did = {}; let weeks = 0, stops = 0;
@@ -20,7 +22,7 @@ for (let i = 0; i < N; i++) {
       S = JSON.parse(JSON.stringify(S)); // jeder Tag muss sich speichern lassen
       for (const e of C.items(S)) { if (bad(e.t + e.x + JSON.stringify(e.o || ''))) throw new Error(e.t + e.x); if (e.ev) seen[e.id] = (seen[e.id] || 0) + (e.day === S.wd); if (e.o && (C.isOpen(e) || r.chance(.4))) { if (e.stop) stops++; if (e.stop || r.chance(.7)) C.choose(S, e.id, r.pick(e.o)[0]); } }
       for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
-      if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r); if (r.chance(.4)) fans(S, r); if (r.chance(.4)) halle(S, r);
+      if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r); if (r.chance(.4)) fans(S, r); if (r.chance(.4)) halle(S, r); trikot(S, r);
       if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
       if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); weeks++; } else { const d = S.wd; C.step(S); if (S.wd === d) throw new Error('Die Zeit steht'); }
     }
@@ -53,7 +55,12 @@ function verein(S, r) {
 // Fans und Fanshop: wahllos bestellen, Preise drehen, Aktionen starten
 function fans(S, r) {
   const k = r.pick(F.KEYS), a = r.pick(Object.keys(F.ACTS)), cash = S.money; if (r.chance(.5)) F.setPrice(S, k, r.pick([-1, 1])); if (r.chance(.4)) F.order(S, k, r.pick(F.lots(S, k))); if (r.chance(.1)) F.refill(S); if (r.chance(.05)) F.setAuto(S, !S.shop.auto); if (F.act(S, a)) did[a] = (did[a] || 0) + 1;
-  if (S.money < 0 && S.money < cash || S.fans < 5 || S.fans > 95 || !(S.fan.members >= 20) || F.KEYS.some(x => !(S.shop.stock[x] >= 0) || !(F.need(S, x) >= 0) || S.shop.price[x] <= F.ITEMS[x].cost) || S.fan.log.some(x => bad(x.t) || !Number.isFinite(x.v))) throw new Error('Fans');
+  if (S.money < 0 && S.money < cash || S.fans < 5 || S.fans > 95 || !(S.fan.members >= 20) || F.KEYS.some(x => !(S.shop.stock[x] >= 0) || !(F.need(S, x) >= 0) || S.shop.price[x] <= F.cost(S, x)) || S.fan.log.some(x => bad(x.t) || !Number.isFinite(x.v))) throw new Error('Fans');
+}
+// Trikots: Entwürfe, Abstimmung, Sondertrikot
+function trikot(S, r) {
+  const n = k => { did[k] = (did[k] || 0) + 1; }, ok = (x, k) => { if (x) { if (bad(x.msg)) throw new Error(x.msg); n(k); } }, s = S.shirt; if (R.open(S)) { if (r.chance(.2)) R.design(S, 'pat', r.pick(Object.keys(KITS))); if (r.chance(.2)) R.design(S, r.pick(['a', 'b']), r.pick(R.swatches(Z.mine(S)))); for (const d of Object.values(R.drafts(S))) if (!KITS[d.pat] || bad(R.hint(S, d)) || !/^#[0-9a-f]{6}$/i.test(d.a + '') || !/^#[0-9a-f]{6}$/i.test(d.b + '')) throw new Error('Entwurf'); if (r.chance(.1)) ok(R.vote(S), 'Abstimmung'); if (r.chance(.1)) ok(R.present(S, r.pick(Object.keys(R.drafts(S))), r.pick(Object.keys(R.SUPS))), 'Trikot'); }
+  else if (r.chance(.05)) ok(R.special(S, r.pick(R.themes(S, C.dateOf(S))), r.pick(R.SIZES[S.level]), C.dateOf(S)), 'Sondertrikot'); if (!(s.hit >= .5 && s.hit <= 1.5) || s.old.length > 6 || s.sp && s.sp.sold > s.sp.n) throw new Error('Trikot');
 }
 // Halle: Werbeverträge und Imbiss
 function halle(S, r) {
