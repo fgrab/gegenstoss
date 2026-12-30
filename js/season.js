@@ -11,10 +11,11 @@ import * as V from './travel.js';
 import * as F from './fans.js';
 import * as A from './arena.js';
 import * as N from './neubau.js';
+import * as K from './abo.js';
 import { matchDate } from './calendar.js';
 import * as G from './leagues.js';
 export { dayName, inPo, reg, real, UP, DOWN, STAFFEL, groups, group, keyOf, tabs, tabName } from './leagues.js';
-const staffed = S => A.init(F.init(Y.init(M.init(init(S)))));
+const staffed = S => K.init(A.init(F.init(Y.init(M.init(init(S))))));
 
 // ref = übliche Stärke, money = Geldfluss gegenüber der 1. Liga
 export const LEVELS = {
@@ -196,7 +197,7 @@ export function crowdFor(S, price = S.price, opId = next(S)?.op) {
   const guest = opId && team(S, opId), pull = !guest ? 1 : V.isDerby(S.teams, S.me, opId) ? 1.3 : 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
   const now = opId && opId === next(S)?.op && F.family(S) ? 1.25 : 1; // Familientag
   const want = F.extra(S) + now * pull * t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
-  return Math.round(A.reach(S, clamp(N.draw(S, want), t.cap * .1, t.cap)));
+  return Math.round(K.crowd(S, A.reach(S, clamp(N.draw(S, want), t.cap * .1, t.cap))));
 }
 export const wages = t => Math.round(t.players.reduce((n, p) => n + wage(p), 0) / 100) * 100;
 export const work = (S, k) => S.works?.find(w => w.k === k);
@@ -357,5 +358,5 @@ export function nextSeason(S) {
   // und jede Liga bleibt im Schnitt auf ihrem Niveau
   for (const l of [1, 2, 3]) { const T = all.filter(x => x.level === l && x.t.id !== S.me).map(x => x.t); if (!T.length) continue; const d = LEVELS[l].ref - T.reduce((n, t) => n + strength(t), 0) / T.length; for (const t of T) shift(t, d * .8); }
   const was = S.level || 1, [own, ...others] = G.split(all, S.me); S.level = own.level; delete S.st; if (own.st !== undefined) S.st = own.st; S.teams = own.teams; if (S.others) S.others = others;
-  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; gone.push(...start(S, r), ...Y.turn(S), ...F.summer(S), ...N.summer(S)); M.jobs(S); setup(S); S.note = gone.join(' '); if (S.level === 3) S.moves = moved; else delete S.moves; S.rev++; return S;
+  if (was !== S.level) S.price = lv(S).price; S.moved = ''; S.year++; K.summer(S); gone.push(...start(S, r), ...Y.turn(S), ...F.summer(S), ...N.summer(S)); M.jobs(S); setup(S); S.note = gone.join(' '); if (S.level === 3) S.moves = moved; else delete S.moves; S.rev++; return S;
 }

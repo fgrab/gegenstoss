@@ -21,6 +21,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
 | `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Aufrücken; Stellschrauben in `YOUTH` |
 | `js/arena.js` | Ausbau der Halle, Werbeflächen, VIP-Bereich, Anfahrt, Auflagen und Unterhalt |
+| `js/abo.js` | Dauerkarten und Rückrundenkarten |
 | `js/neubau.js` | Neubau einer Arena, Kredit und Hallenname |
 | `js/site.js` | Bild der Arena von außen |
 | `js/fans.js` | Fans, Fanklub, Aktionen und Fanshop |

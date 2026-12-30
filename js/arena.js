@@ -4,6 +4,7 @@ import { makeRng } from './rng.js';
 import { RULES, reg, table, weeks, work, lv, mine, upLevel, crowdFor, next } from './season.js';
 import { cheer } from './fans.js';
 import * as N from './neubau.js';
+import { seats } from './abo.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r10 = v => Math.round(v / 10) * 10;
 // Bereiche in der Reihenfolge der Anzeige, mit dem Namen jeder Stufe
 export const PARTS = {
@@ -35,7 +36,7 @@ export const care = S => N.care(S) + Math.max(0, KEYS.reduce((n, k) => n + (S.ar
 // ---------- Plätze und Eintritt ----------
 export const standing = S => upLevel(S, 'steh') * STAND;
 export const STANDPRICE = .6;
-export function take(S, n, p = S.price) { const c = mine(S).cap, st = standing(S), s = Math.min(st, Math.round(n * st / c)); return Math.round(p * (n - s * (1 - STANDPRICE))); }
+export function take(S, all, p = S.price) { const n = Math.max(0, all - seats(S)), c = mine(S).cap, st = standing(S), s = Math.min(st, Math.round(n * st / c)); return Math.round(p * (n - s * (1 - STANDPRICE))); }
 // Lautstärke zusätzlich zum Heimvorteil: volle Stehblöcke und eine gute Anzeige
 export const loud = (S, n) => (upLevel(S, 'steh') * .1 + upLevel(S, 'anzeige') * .03 + upLevel(S, 'licht') * .08 + N.loud(S)) * n / mine(S).cap;
 
