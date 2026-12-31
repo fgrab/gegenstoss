@@ -111,3 +111,5 @@ button.pen{font-family:"Saira Condensed",sans-serif}button.pen::after{content:""
 .liste td:nth-child(n+4){padding-right:4px}
 .v-bau .glas.lage.lage{max-height:calc(100% - 192px)}
 .liste th button{padding:0 2px}
+.v-brett .blatt>.dran{margin:2px 0 6px;font-weight:600}
+.akt .wahl:disabled{background:none;border:2px dashed #b9b1a2}.akt .wahl:disabled>:not(em){opacity:.6}.akt em::before{content:"";display:inline-block;width:12px;height:9px;margin:0 7px 0 1px;border-radius:2px;background:currentColor;box-shadow:0 -4px 0 -2px var(--panel),0 -5px 0 -1px currentColor}
