@@ -1,7 +1,7 @@
 // Die Halle als Geschäft: Bereiche mit Stufen, Werbeflächen mit Verträgen, Imbiss, Stehplätze, Unterhalt. Ohne Oberfläche.
 // Die Stufen stehen wie alle Ausbauten in S.up, die Verträge in S.hall.
 import { makeRng } from './rng.js';
-import { RULES, reg, table, weeks, work, lv, mine, upLevel, crowdFor, next } from './season.js';
+import { RULES, seatsNow, closed, SHUT, reg, table, weeks, work, lv, mine, upLevel, crowdFor, next } from './season.js';
 import { cheer } from './fans.js';
 import * as N from './neubau.js';
 import { seats } from './abo.js';
@@ -11,6 +11,7 @@ export const PARTS = {
   halle: { name: 'Sitztribüne', steps: ['Grundausbau', '1. Ausbau', '2. Ausbau', '3. Ausbau', '4. Ausbau', '5. Ausbau'], care: 140 },
   steh: { name: 'Stehplätze', steps: ['Keine', 'Ein Block', 'Zwei Blöcke', 'Drei Blöcke'], care: 50 },
   banden: { name: 'Banden', steps: ['4 Flächen', '6 Flächen', '8 Flächen', 'LED, 12 Flächen'], care: 40 },
+  boden: { name: 'Hallenboden', steps: ['Alter Turnhallenboden', 'Schwingboden', 'Profiboden'], care: 30 },
   anzeige: { name: 'Anzeige', steps: ['Klapptafel', 'LED-Tafel', 'Videowürfel'], care: 90 },
   kabine: { name: 'Kabinen', steps: ['Alt und eng', 'Renoviert', 'Mit Eisbad', 'Profibereich'], care: 60 },
   imbiss: { name: 'Imbiss', steps: ['Keiner', 'Kuchenstand', 'Imbissstand', 'Foyer mit Theken'], care: 0 },
@@ -21,14 +22,18 @@ export const PARTS = {
   anfahrt: { name: 'Anfahrt', steps: ['Schulparkplatz', 'Großer Parkplatz', 'Pendelbusse', 'Eigene Haltestelle'], care: 70 },
 };
 // Zwei Gruppen für die Anzeige
-export const GROUPS = { bau: ['Halle', ['halle', 'steh', 'ambiente', 'anzeige', 'licht', 'anfahrt']], geld: ['Geschäft', ['banden', 'vip', 'imbiss', 'laden']] };
+export const GROUPS = { bau: ['Halle', ['halle', 'steh', 'ambiente', 'boden', 'anzeige', 'licht', 'anfahrt']], geld: ['Geschäft', ['banden', 'vip', 'imbiss', 'laden']] };
 export const KEYS = Object.keys(PARTS), STAND = 300; // Stehplätze je Block
-const BASE = { 1: { halle: 0, steh: 0, banden: 2, anzeige: 1, kabine: 1, imbiss: 2, ambiente: 2, licht: 1, vip: 1, laden: 1, anfahrt: 2 }, 2: { halle: 0, steh: 0, banden: 1, anzeige: 1, kabine: 1, imbiss: 1, ambiente: 1, licht: 1, vip: 0, laden: 0, anfahrt: 1 }, 3: { halle: 0, steh: 0, banden: 0, anzeige: 0, kabine: 0, imbiss: 0, ambiente: 0, licht: 0, vip: 0, laden: 0, anfahrt: 0 } };
+// Boden: Wirkung je Stufe bei Heimspielen und die Farben zur Auswahl (Spielfeld, Torraum)
+export const FLOOR = { drain: .035, hurt: .12 }, PLAY = { blau: ['Blau', '#2b87c2'], nacht: ['Dunkelblau', '#24558f'], gruen: ['Grün', '#3a8f62'], grau: ['Grau', '#7d8a98'], lila: ['Violett', '#6d58a6'], holz: ['Holz', '#c79a62'] }, ZONE = { orange: ['Orange', '#ea7a3c'], gelb: ['Gelb', '#e0b033'], rot: ['Rot', '#c8413a'], hell: ['Hellblau', '#66b4dc'], gruen: ['Grün', '#56a568'], nacht: ['Dunkelblau', '#1f3f73'] };
+export function paint(S, k, v) { if (!upLevel(S, 'boden') || !(k === 'play' ? PLAY : ZONE)[v]) return false; S.hall.floor = { play: 'blau', zone: 'orange', ...S.hall.floor, [k]: v }; S.rev++; return true; }
+const floor = S => { const f = S.hall?.floor || {}; return { boden: upLevel(S, 'boden'), play: PLAY[f.play || 'blau'][1], zone: ZONE[f.zone || 'orange'][1] }; };
+const BASE = { 1: { boden: 1, halle: 0, steh: 0, banden: 2, anzeige: 1, kabine: 1, imbiss: 2, ambiente: 2, licht: 1, vip: 1, laden: 1, anfahrt: 2 }, 2: { boden: 0, halle: 0, steh: 0, banden: 1, anzeige: 1, kabine: 1, imbiss: 1, ambiente: 1, licht: 1, vip: 0, laden: 0, anfahrt: 1 }, 3: { boden: 0, halle: 0, steh: 0, banden: 0, anzeige: 0, kabine: 0, imbiss: 0, ambiente: 0, licht: 0, vip: 0, laden: 0, anfahrt: 0 } };
 export const typical = (l, k) => BASE[l || 1][k];
 export function init(S) {
-  const b = S.own && S.year === 1 ? BASE[3] : BASE[S.level || 1]; for (const k of ['steh', 'banden', 'anzeige', 'kabine', 'imbiss', 'licht', 'vip', 'laden']) S.up[k] ??= b[k]; S.up.anfahrt ??= LIMIT.findIndex(x => x >= mine(S).cap); // wer schon eine große Halle hat, ist auch gut erreichbar
+  const b = S.own && S.year === 1 ? BASE[3] : BASE[S.level || 1]; for (const k of ['boden', 'steh', 'banden', 'anzeige', 'kabine', 'imbiss', 'licht', 'vip', 'laden']) S.up[k] ??= b[k]; S.up.anfahrt ??= LIMIT.findIndex(x => x >= mine(S).cap); // wer schon eine große Halle hat, ist auch gut erreichbar
   if (!S.hall) { S.hall = { ads: [], offers: [], auto: false, snack: 'normal', n: 1 }; const r = rng(S, 3); for (let i = 0; i < Math.ceil(slots(S, 'bande') / 2); i++) { const o = offer(S, r, 'bande'); if (o) S.hall.ads.push(sign(o, [6, 12, 17][i % 3])); } for (let i = 0; i < 3; i++) add(S, r); }
-  return S;
+  tidy(S); return S;
 }
 // Unterhalt über das hinaus, was in dieser Liga üblich und in den laufenden Kosten enthalten ist
 export const care = S => N.care(S) + Math.max(0, KEYS.reduce((n, k) => n + (S.arena && (k === 'halle' || k === 'ambiente') ? 0 : (upLevel(S, k) - BASE[S.level || 1][k]) * PARTS[k].care), 0));
@@ -36,7 +41,7 @@ export const care = S => N.care(S) + Math.max(0, KEYS.reduce((n, k) => n + (S.ar
 // ---------- Plätze und Eintritt ----------
 export const standing = S => upLevel(S, 'steh') * STAND;
 export const STANDPRICE = .6;
-export function take(S, all, p = S.price) { const n = Math.max(0, all - seats(S)), c = mine(S).cap, st = standing(S), s = Math.min(st, Math.round(n * st / c)); return Math.round(p * (n - s * (1 - STANDPRICE))); }
+export function take(S, all, p = S.price, ahead = 0) { const n = Math.max(0, all - seats(S)), c = seatsNow(S, ahead), st = standing(S), s = Math.min(st, Math.round(n * st / c), n); return Math.round(p * (n - s * (1 - STANDPRICE))); }
 // Lautstärke zusätzlich zum Heimvorteil: volle Stehblöcke und eine gute Anzeige
 export const loud = (S, n) => (upLevel(S, 'steh') * .1 + upLevel(S, 'anzeige') * .03 + upLevel(S, 'licht') * .08 + N.loud(S)) * n / mine(S).cap;
 
@@ -81,7 +86,11 @@ function offer(S, r, k) {
   const [len, f] = r.pick(LEN); return { n: S.hall.n++, k, firm: r.pick(l), len, fee: Math.max(20, r10(usual(S, k) * f * r.range(.75, 1.25))), wait: 3 };
 }
 function add(S, r) { const open = ['bande', 'tafel'].filter(k => free(S, k) > 0), k = open.includes('tafel') && r.chance(.3) ? 'tafel' : open.includes('bande') ? 'bande' : open[0]; if (!k || S.hall.offers.length >= 5) return false; const o = offer(S, r, k); if (o) S.hall.offers.push(o); return !!o; }
-export function accept(S, n) { const o = S.hall.offers.find(x => x.n === n); if (!o || free(S, o.k) < 1) return null; S.hall.offers = S.hall.offers.filter(x => x !== o); S.hall.ads.push(sign(o)); S.rev++; return { msg: `${o.firm} wirbt jetzt für ${o.fee} € je Spieltag.` }; }
+export function accept(S, n) { const o = S.hall.offers.find(x => x.n === n); if (!o || free(S, o.k) < 1) return null; S.hall.offers = S.hall.offers.filter(x => x !== o); S.hall.ads.push(sign(o)); const n0 = S.hall.offers.length; tidy(S); S.rev++; return { msg: `${o.firm} wirbt jetzt für ${o.fee} € je Spieltag.${n0 > S.hall.offers.length ? ` ${o.k === 'tafel' ? 'Die Anzeigetafel ist damit voll' : 'Damit sind alle Banden vergeben'}, die übrigen Angebote dafür verfallen.` : ''}` }; }
+// Angebote ohne freie Fläche verschwinden sofort
+function tidy(S) { S.hall.offers = S.hall.offers.filter(o => free(S, o.k) > 0); }
+// Neue Angebote dieser Woche, die sich noch annehmen lassen
+export const fresh = S => (S.hall.auto ? [] : S.hall.offers.filter(o => o.wait === 3 && free(S, o.k) > 0));
 export function more(S, n) { // einmal nachverhandeln
   const o = S.hall.offers.find(x => x.n === n); if (!o || o.last) return null; const r = rng(S, 100 + n), high = o.fee > usual(S, o.k) * 1.1; S.rev++;
   if (r.chance(high ? .3 : .6)) { o.fee = r10(o.fee * 1.15); o.last = true; return { msg: `${o.firm} erhöht auf ${o.fee} €.` }; }
@@ -107,11 +116,11 @@ export const expect = (S, i) => S.hall.ads.reduce((n, a) => n + (a.left > i ? a.
 
 // ---------- Aussehen und Wirkung ----------
 export const gate = S => (next(S)?.venue === 'home' ? crowdFor(S) : crowdFor(S, S.price, null));
-export const look = S => ({ steh: upLevel(S, 'steh'), anz: upLevel(S, 'anzeige'), kab: upLevel(S, 'kabine'), imb: upLevel(S, 'imbiss'), licht: upLevel(S, 'licht'), vip: upLevel(S, 'vip'), laden: upLevel(S, 'laden'), led: upLevel(S, 'banden') === 3, boards: S.hall ? Array.from({ length: slots(S, 'bande') }, (_, i) => adsOf(S, 'bande')[i]?.firm || '') : null, screen: S.hall ? adsOf(S, 'tafel').map(a => a.firm) : [] });
-export const other = l => ({ steh: l === 3 ? 0 : 1, anz: l === 3 ? 0 : 1, kab: 3 - l, imb: 3 - l, licht: l === 3 ? 0 : 1, vip: l === 1 ? 1 : 0, laden: l === 1 ? 1 : 0, led: l === 1 });
+export const look = S => ({ ...floor(S), steh: upLevel(S, 'steh'), anz: upLevel(S, 'anzeige'), kab: upLevel(S, 'kabine'), imb: upLevel(S, 'imbiss'), licht: upLevel(S, 'licht'), vip: upLevel(S, 'vip'), laden: upLevel(S, 'laden'), led: upLevel(S, 'banden') === 3, boards: S.hall ? Array.from({ length: slots(S, 'bande') }, (_, i) => adsOf(S, 'bande')[i]?.firm || '') : null, screen: S.hall ? adsOf(S, 'tafel').map(a => a.firm) : [] });
+export const other = l => ({ boden: l === 1 ? 1 : 0, steh: l === 3 ? 0 : 1, anz: l === 3 ? 0 : 1, kab: 3 - l, imb: 3 - l, licht: l === 3 ? 0 : 1, vip: l === 1 ? 1 : 0, laden: l === 1 ? 1 : 0, led: l === 1 });
 export function gain(S, k) { // was die nächste Stufe bringt, in einem Satz mit Zahlen
   const n = gate(S), e = v => `${r10(v).toLocaleString('de-DE')} €`, l = upLevel(S, k), fill = n / mine(S).cap;
-  return { halle: `Bei der jetzigen Auslastung etwa ${e(350 * fill * S.price)} mehr je Heimspiel.`, steh: `Bei der jetzigen Auslastung etwa ${e(STAND * fill * S.price * STANDPRICE)} mehr je Heimspiel, und die Halle wird lauter.`,
-    banden: `Neue Flächen bringen vermietet je etwa ${e(usual(S))} je Spieltag.`, anzeige: `Die zusätzliche Werbefläche bringt etwa ${e(usual(S, 'tafel'))} je Spieltag.`, imbiss: `Etwa ${e(n * (PER[l + 1] - PER[l]))} mehr je Heimspiel.`, ambiente: `Etwa ${e(n * .06 * S.price)} mehr je Heimspiel, solange Plätze frei sind.`, kabine: '', licht: '',
+  return { halle: `Bei der jetzigen Auslastung etwa ${e(350 * fill * S.price)} mehr je Heimspiel.`, steh: `Bei der jetzigen Auslastung etwa ${e(STAND * fill * S.price * STANDPRICE)} mehr je Heimspiel.`,
+    banden: `Neue Flächen bringen vermietet je etwa ${e(usual(S))} je Spieltag.`, anzeige: `Die zusätzliche Werbefläche bringt etwa ${e(usual(S, 'tafel'))} je Spieltag.`, imbiss: `Etwa ${e(n * (PER[l + 1] - PER[l]))} mehr je Heimspiel.`, ambiente: `Etwa ${e(n * .06 * S.price)} mehr je Heimspiel, solange Plätze frei sind.`, kabine: '', boden: '', licht: '',
     vip: l < 3 ? `Etwa ${e((vips(S, l + 1) - vips(S, l)) * vipPrice(S))} mehr je Heimspiel bei ${vipPrice(S)} € je Gast.` : '', laden: '', anfahrt: l < 3 ? (d => (d > 9 ? `Zum nächsten Heimspiel kämen etwa ${d.toLocaleString('de-DE')} Zuschauer mehr.` : `Im Moment kommen alle gut an. Eng wird es ab ${LIMIT[l].toLocaleString('de-DE')} Zuschauern.`))(gate({ ...S, up: { ...S.up, anfahrt: l + 1 } }) - n) : '' }[k];
 }

@@ -1,6 +1,6 @@
 // Dauerkarten: Verkauf vor der Saison und zur Rückrunde, Wirkung auf Zuschauer und Tageskasse. Ohne Oberfläche.
 // S.abo.n: Inhaber, last: Inhaber der Vorsaison, sale: laufender oder letzter Verkauf
-import { reg, mine, crowdFor } from './season.js';
+import { reg, mine, crowdFor, seatsNow } from './season.js';
 import { cheer } from './fans.js';
 const eur = v => `${Math.round(v).toLocaleString('de-DE')} €`;
 export const OFF = { 0: ['Kein Rabatt', .5, -.8], 10: ['10 %', .8, 0], 20: ['20 %', 1.1, .5], 30: ['30 %', 1.4, 1.2] }, QUOTA = { 25: 'Ein Viertel', 40: '40 %', 60: '60 %' }, WEEKS = 3;
@@ -15,7 +15,7 @@ export function open(S) {
 export const games = S => { let n = 0; for (let d = S.day; d < reg(S); d++) if (S.fixtures[d].some(f => f[0] === S.me)) n++; return n; };
 export function plan(S, off, quota) { // was der Verkauf voraussichtlich bringt
   const w = open(S) || { k: 'saison', left: WEEKS }, g = crowdFor({ ...S, abo: null }, S.price, null), base = g * (.12 + S.fans * .0035), loyal = w.k === 'saison' ? S.abo.last * (.5 + S.fans * .004) : 0;
-  const want = Math.max(0, (Math.max(base, loyal) * OFF[off][1] - S.abo.n) * (w.k === 'rueck' ? .6 : 1)), max = Math.max(0, Math.floor(mine(S).cap * quota / 100) - S.abo.n), share = w.left === WEEKS ? 1 : w.left === 2 ? .8 : .55;
+  const want = Math.max(0, (Math.max(base, loyal) * OFF[off][1] - S.abo.n) * (w.k === 'rueck' ? .6 : 1)), max = Math.max(0, Math.floor(seatsNow(S) * quota / 100) - S.abo.n), share = w.left === WEEKS ? 1 : w.left === 2 ? .8 : .55;
   const per = Math.round(S.price * (100 - off) / 10) / 10, n = Math.round(Math.min(want, max) * share), left = games(S), price = Math.round(per * left); return { n, per, price, sum: n * price, games: left, full: want > max };
 }
 export function start(S, off, quota) {

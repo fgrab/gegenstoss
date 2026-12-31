@@ -17,7 +17,7 @@ export function plan(S, size, kind, loan) {
 }
 // So sähe es am nächsten Heimspieltag in der neuen Arena aus
 export const preview = (S, size, kind) => crowdFor({ ...S, teams: S.teams.map(t => (t.id === S.me ? { ...t, cap: SIZES[size].cap } : t)), up: ups(S, kind), arena: { size, kind } }, S.price, next(S)?.venue === 'home' ? undefined : null);
-const ups = (S, kind) => { const u = S.up, m = (k, v) => Math.max(u[k] || 0, v); return { ...u, halle: 5, ambiente: 2, anzeige: 2, licht: m('licht', 1), kabine: m('kabine', 2), anfahrt: m('anfahrt', 2), vip: m('vip', 1), steh: kind === 'kessel' ? 3 : m('steh', 1) }; };
+const ups = (S, kind) => { const u = S.up, m = (k, v) => Math.max(u[k] || 0, v); return { ...u, halle: 5, ambiente: 2, boden: m('boden', 1), anzeige: 2, licht: m('licht', 1), kabine: m('kabine', 2), anfahrt: m('anfahrt', 2), vip: m('vip', 1), steh: kind === 'kessel' ? 3 : m('steh', 1) }; };
 export function start(S, size, kind, loan) {
   const p = plan(S, size, kind, loan); if (S.arena || S.hall.neu || S.over || needs(S).some(x => !x.ok) || S.money < p.pay) return null;
   S.money -= p.pay; S.ledger.push({ day: S.day, label: 'Neue Arena', sum: -p.pay }); if (p.borrow) S.hall.loan = { rate: p.rate, left: TERM }; S.hall.neu = { size, kind, left: p.weeks, total: p.weeks }; cheer(S, 3, 'Eine neue Arena wird gebaut'); S.rev++; return { msg: `Der Vertrag ist unterschrieben. In etwa ${p.weeks} Spieltagen steht die neue Arena.` };

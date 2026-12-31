@@ -1,14 +1,15 @@
 // Der Ton: vier Busse an einem Pult. Musik kommt aus musik/, alles andere wird im Browser erzeugt.
 // mood() sagt, was gerade laufen soll; ohne erlaubten Ton wird es gemerkt und nach dem ersten Tippen gestartet.
 import { shot, ground, SCENES } from './noises.js';
-let ac, noise, on = true, want = { m: null, k: [] }, song = null, turn = 0, next = Math.floor(Math.random() * 3), loading = null, scenes = {};
+import { call, loop, CALLS, LAYERS, MOODS } from './crowd.js';
+let ac, on = true, want = { m: null, k: [], h: null }, song = null, turn = 0, next = Math.floor(Math.random() * 3), loading = null, scenes = {};
 const bus = {}, baked = {}, WEEK = ['montag', 'auswaerts', 'abend'], LV = { m: 45, k: 50, e: 60, tip: false };
 try { on = localStorage.getItem('hm-ton') !== 'aus'; const o = JSON.parse(localStorage.getItem('hm-klang')) || {}; for (const k of ['m', 'k', 'e']) if (Number.isFinite(o[k])) LV[k] = Math.max(0, Math.min(100, o[k])); LV.tip = o.tip === true; } catch { /* ohne Speicher gelten die Vorgaben */ }
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* egal */ } }, live = () => on && ac?.state === 'running';
 const vol = k => (LV[k === 'h' ? 'e' : k] / 100) ** 2 * { m: want.k.length ? .7 : 1.5, k: 2.6, e: 2, h: 2.8 }[k]; // h: Halle im Spiel; Musik tritt hinter eine Kulisse zurück
 const mix = () => { if (ac) for (const k of 'mkeh') bus[k].gain.setTargetAtTime(vol(k), ac.currentTime, k === 'm' ? .5 : .05); };
 const get = (k, f) => (baked[k] ||= f().catch(e => { delete baked[k]; throw e; }));
-function play(b, to, { v = 1, p = 0, rate = 1, loop = false, fade = 0 } = {}) { const s = ac.createBufferSource(), g = ac.createGain(), n = ac.createStereoPanner(), t = ac.currentTime; s.buffer = b; s.loop = loop; s.playbackRate.value = rate; n.pan.value = p; g.gain.setValueAtTime(fade ? 0 : v, t); if (fade) g.gain.linearRampToValueAtTime(v, t + fade); s.connect(g).connect(n).connect(bus[to]); s.start(); return { s, g }; }
+function play(b, to, { v = 1, p = 0, rate = 1, loop = false, fade = 0, at = 0 } = {}) { const s = ac.createBufferSource(), g = ac.createGain(), n = ac.createStereoPanner(), t = ac.currentTime; s.buffer = b; s.loop = loop; s.playbackRate.value = rate; n.pan.value = p; g.gain.setValueAtTime(fade ? 0 : v, t); if (fade) g.gain.linearRampToValueAtTime(v, t + fade); s.connect(g).connect(n).connect(bus[to]); s.start(0, at); return { s, g }; }
 function out(x, t) { x.s.onended = null; x.g.gain.cancelScheduledValues(ac.currentTime); x.g.gain.setTargetAtTime(0, ac.currentTime, t / 4); x.s.stop(ac.currentTime + t * 1.5); }
 
 // ---------- Musik: Titelstück oder die Wochenstücke im Wechsel, dazwischen Stille ----------
@@ -36,17 +37,24 @@ function apply() {
   if (!live()) return; mix();
   if ((song?.k || loading) !== want.m) { quiet(); if (want.m) tune(want.m, want.m === 'titel' ? 100 : 1500); }
   for (const n of Object.keys(scenes)) if (!want.k.includes(n)) hush(n); for (const n of want.k) if (!scenes[n]) scene(n);
+  if (bed && bed.h !== want.h) lift(want.fade || 1); if (want.h && !bed) carpet(want.h);
 }
-const rest = () => { quiet(); Object.keys(scenes).forEach(hush); };
+const rest = () => { quiet(); Object.keys(scenes).forEach(hush); lift(.6); };
 
 // ---------- Halle im Spiel ----------
-// Publikum: laut bei Heimtoren, verhalten bei Gasttoren. Tonfolge: aufwärts für dein Tor, abwärts für ein Gegentor.
-function crowd(freq, vol, dur, rise) {
-  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime;
-  s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.frequency.setValueAtTime(freq * .7, t); f.frequency.linearRampToValueAtTime(freq, t + rise); f.Q.value = .7;
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  s.connect(f).connect(g).connect(bus.h); s.start(t, Math.random()); s.stop(t + dur);
+// want.h beschreibt die Halle; der Klangteppich läuft durch, geändert wird nur die Lautstärke seiner Schichten
+let bed = null, state = 'ruhig', since = 0, still = false;
+const full = h => (h.fill >= .97 ? 2 : h.fill >= .55 ? 1 : 0), size = h => Math.max(.5, Math.min(1.15, .62 + Math.log2(Math.max(200, h.gate) / 400) * .16 + h.show * .02)); // Fülle bestimmt die Stimmen, Zuschauerzahl und Technik die Lautstärke
+const key = (n, h) => `h-${n}${full(h)}`, ready = (n, h) => get(key(n, h), () => call(n, full(h)));
+async function carpet(h) {
+  const me = bed = { h, x: {} }; try {
+    for (const n of Object.keys(LAYERS)) { const b = await get(`t-${n}`, () => loop(n)); if (bed !== me) return; me.x[n] = b; if (n === 'murmel') { me.on = { murmel: play(b, 'h', { v: 0, loop: true }) }; me.t0 = ac.currentTime; blend(1); } } // das Gemurmel beginnt gleich, die übrigen Schichten steigen im Takt ein
+    for (const n of Object.keys(LAYERS)) if (n !== 'murmel') me.on[n] = play(me.x[n], 'h', { v: 0, loop: true, at: (ac.currentTime - me.t0) % me.x[n].duration }); blend(1);
+    for (const n of Object.keys(CALLS)) { await ready(n, h); if (bed !== me) return; } // Rufe auf Vorrat, einer nach dem anderen
+  } catch { /* ohne Klangteppich geht es weiter */ }
 }
+function blend(t = 1.4) { if (!bed?.on || !ac) return; const M = MOODS[state], v = [.5, .8, 1][full(bed.h)] * size(bed.h) * (still ? .4 : 1) * .55; for (const [n, x] of Object.entries(bed.on)) x.g.gain.setTargetAtTime((M[n] || 0) * (n === 'block' ? bed.h.guests : 1) * v, ac.currentTime, t); }
+function lift(t = 1) { const x = bed; bed = null; if (x?.on) for (const s of Object.values(x.on)) out(s, t); }
 function tone(freq, at, dur, vol, type = 'triangle') {
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.value = freq;
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.setValueAtTime(vol, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
@@ -57,24 +65,23 @@ export const sound = {
   get on() { return on; }, get levels() { return { ...LV }; },
   level(k, v) { LV[k] = v; keep('hm-klang', JSON.stringify(LV)); mix(); },
   toggle() { on = !on; keep('hm-ton', on ? 'an' : 'aus'); if (on) this.wake(); else if (ac) { rest(); setTimeout(() => { if (!on) ac.suspend().catch(() => {}); }, 400); } },
-  mood(m, k = []) { want = { m, k }; apply(); },
+  mood(m, k = []) { want = { ...want, m, k, ...(m ? { h: null } : {}) }; apply(); },
+  // Halle betreten: { fill, gate, show, guests } oder null zum Verlassen
+  hall(h, fade = 1) { state = 'ruhig'; since = 0; still = false; want = { ...want, h, fade }; apply(); },
+  // Neue Lage; nicht bei jedem Angriff, nur Siebenmeter und Pausen gelten sofort
+  scene(n, now = false) { const t = performance.now(), quick = now || n === 'pause' || state.startsWith('sieben') || state === 'pause'; if (n === state || (!quick && t - since < 7000)) return; state = n; since = quick ? 0 : t; blend(quick ? .35 : 1.4); },
+  still(v) { if (v === still) return; still = v; blend(.4); },
+  crowd: safe((n, speed = 1) => { const h = want.h; if (!h) return; const b = baked[key(n, h)]; (b || ready(n, h)).then(b => { if (want.h !== h) return; const x = play(b, 'h', { v: size(h) * (n.startsWith('gast') && n !== 'gastfehl' ? Math.sqrt(h.guests) : 1) }), len = b.duration * { 1: 1, 2: .75, 4: .45 }[speed]; if (speed > 1) { x.g.gain.setTargetAtTime(0, ac.currentTime + len * .7, len * .1); x.s.stop(ac.currentTime + len * 1.3); } }).catch(() => {}); }),
   fx: safe((k, v = 1) => { get(`e-${k}`, () => shot(k)).then(b => play(b, 'e', { v })).catch(() => {}); }),
   wake() { // nur nach einem Klick erlaubt
     if (!on || document.hidden) return;
     try {
       if (!ac) {
         ac = new AudioContext(); const lim = ac.createDynamicsCompressor(); lim.connect(ac.destination); for (const k of 'mkeh') { bus[k] = ac.createGain(); bus[k].gain.value = vol(k); bus[k].connect(lim); }
-        noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
       if (ac.state === 'running') return apply(); ac.resume().then(apply).catch(() => {});
     } catch { ac = null; }
   },
-  goal: safe((home, mine, speed) => {
-    const k = speed > 2 ? .5 : 1;
-    if (home) crowd(1100, .3, 1.7 * k, .12); else crowd(420, .09, .8 * k, .15);
-    (mine ? [523, 659, 784] : [294, 220]).forEach((f, i) => tone(f, i * .1 * k, (mine ? .2 : .28) * k + .05, mine ? .16 : .2));
-  }),
-  save: safe(mine => { tone(mine ? 440 : 196, 0, .09, .12); crowd(800, .07, .4, .05); }),
   whistle: safe(n => { for (let i = 0; i < n; i++) { tone(2350, i * .22, .16, .05, 'square'); tone(2420, i * .22, .16, .05, 'square'); } }),
   siren: safe(() => { tone(233, 0, 1.3, .12, 'sawtooth'); tone(311, 0, 1.3, .09, 'sawtooth'); }),
 };

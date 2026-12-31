@@ -10,6 +10,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 |---|---|
 | `data/teams.json` | Vereine und Spieler, frei änderbar (`npm run teams` erzeugt sie neu und überschreibt Änderungen) |
 | `js/engine.js` | Simulation ohne Oberfläche; Stellschrauben in `TUNE` |
+| `js/advice.js` | Co-Trainer: Tipp zur Abwehr vor dem Spiel |
 | `js/director.js` | wählt aus, was eine Radio-Szene wird; Zielwert in `SCENES` |
 | `js/commentary.js` | Radio-, Ticker- und Zeitungstexte |
 | `js/season.js` | Saison: Spielplan, Tabelle, Training, Form, Verletzungen, Geld, Zeitung; Stellschrauben in `RULES` |
@@ -44,6 +45,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/pace.js` | Zeitbudget eines Spiels |
 | `js/effects.js` | Wirkung der Taktik und Urteil des Co-Trainers |
 | `js/sound.js`, `js/noises.js` | Tonpult: Musik, Kulisse, Effekte und erzeugte Geräusche |
+| `js/crowd.js` | Publikum im Spiel: Rufe, Klangteppich und Lagen, alles im Browser gerechnet |
 | `js/mixer.js` | Fenster „Ton und Musik“ mit den Reglern |
 | `musik/` | eigene Musikstücke, Noten und Instrumente dazu in `tools/musik.js` |
 | `js/ui.js` | Einstieg und Startbildschirm |
@@ -54,6 +56,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 
 - **Halle:** Alles spielt in der eigenen Halle. Reihen folgen den Plätzen, die Ausstattung (Schulsporthalle, Sporthalle, Arena) dem Ausbau. Unter der Woche ist sie leer, am Spieltag voll.
 - **Feste Plätze:** oben die Anzeigetafel, darunter links die Reiter, unten die Bereiche und rechts der Knopf, der die Zeit weiterlaufen lässt.
+- **Folgen erst danach:** An einer Auswahl stehen Kosten, Einnahmen und Frische. Wie sie auf Stimmung und Form wirkt, erfährt man erst hinterher, in Worten.
 - **Zwei Flächen:** Dunkles Glas liegt über der Halle, helle Tafeln tragen Tabellen und Texte.
 - **Farben:** Vereinsfarbe für Hauptknöpfe, Rot der Anzeigetafel für heute und offen, Gelb für das eigene Team, Dunkelblau für Auswahl und Balken.
 - **Meldungen** landen im Tageseingang, nicht in Fenstern. Nur Entscheidungen mitten im Spiel unterbrechen.

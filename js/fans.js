@@ -19,6 +19,8 @@ export function init(S) { S.fan ||= { members: BASE[S.level || 1], log: [], acts
 export function cheer(S, v, t) { // jede Änderung der Begeisterung läuft hier durch und steht danach im Verlauf
   const was = S.fans; S.fans = clamp(S.fans + v, 5, 95); init(S); const d = S.fans - was; if (Math.abs(d) >= .05) S.fan.log = [{ v: Math.round(d * 10) / 10, t, day: S.day }, ...S.fan.log].slice(0, 9);
 }
+// Rückmeldung in Worten statt in Zahlen
+export function felt(d) { const a = Math.abs(d); return a < .15 ? 'Die Stimmung der Fans hat sich kaum verändert.' : `Die Fans sind ${a < 1.8 ? 'etwas' : a < 3.5 ? 'spürbar' : 'deutlich'} ${d > 0 ? 'zufriedener' : 'unzufriedener'}.`; }
 // Der Fanklub wächst über den üblichen Stamm der Liga hinaus und bringt dann mehr Zuschauer
 export const extra = S => Math.max(0, (S.fan?.members || 0) - BASE[S.level || 1]) * .35;
 const target = S => BASE[S.level || 1] * (.4 + S.fans * .012);
@@ -76,9 +78,9 @@ export const effect = (S, v) => v * clamp((90 - S.fans) / 40, .15, 1); const ple
 const r100 = v => Math.round(v / 100) * 100;
 export const ACTS = {
   autogramm: { name: 'Autogrammstunde', x: 'Die Mannschaft schreibt einen Nachmittag lang. Alle sind 3 % weniger frisch.', up: 1.5, cost: 0, cool: 3, go(S) { for (const p of mine(S).players) p.fresh = Math.max(20, p.fresh - 3); please(S, 1.5, 'Autogrammstunde'); } },
-  schule: { name: 'Handballtag an Schulen', x: 'Trainer und Spieler besuchen Schulen. Der Fanklub wächst um 5 %.', up: .8, cost: 1500, cool: 5, go(S) { S.fan.members = Math.round(S.fan.members * 1.05); please(S, .8, 'Handballtag an Schulen'); } },
+  schule: { name: 'Handballtag an Schulen', x: 'Trainer und Spieler besuchen Schulen und bringen Bälle mit.', up: .8, cost: 1500, cool: 5, go(S) { S.fan.members = Math.round(S.fan.members * 1.05); please(S, .8, 'Handballtag an Schulen'); } },
   familie: { name: 'Familientag', x: 'Für das nächste Heimspiel: ein Viertel mehr Zuschauer und mehr Umsatz im Fanshop, aber 30 % weniger Einnahmen je Karte.', up: 1, cost: 0, cool: 4, home: true, go(S) { S.fan.family = stamp(S); please(S, 1, 'Familientag'); } },
-  fest: { name: 'Großes Fanfest', x: 'Musik, Torwandwerfen und alle Spieler zum Anfassen. Der Fanklub wächst um 6 %.', up: 4, cost: 5000, cool: 12, go(S) { S.fan.members = Math.round(S.fan.members * 1.06); please(S, 4, 'Fanfest'); } },
+  fest: { name: 'Großes Fanfest', x: 'Musik, Torwandwerfen und alle Spieler zum Anfassen.', up: 4, cost: 5000, cool: 12, go(S) { S.fan.members = Math.round(S.fan.members * 1.06); please(S, 4, 'Fanfest'); } },
 };
 export const actCost = (S, k) => r100(ACTS[k].cost * lv(S).money);
 export function why(S, k) { // Grund, warum eine Aktion gerade nicht geht, sonst leer
@@ -86,7 +88,7 @@ export function why(S, k) { // Grund, warum eine Aktion gerade nicht geht, sonst
   if (S.over || !next(S)) return 'Erst wieder in der neuen Saison'; if (l?.[0] === S.year && l[1] === S.day) return 'Diese Woche schon gemacht'; if (wait > 0) return `Wieder in ${wait === 1 ? 'einer Woche' : `${wait} Wochen`}`;
   if (S.fan.week === stamp(S)) return 'Eine Aktion je Woche genügt'; if (a.home && next(S)?.venue !== 'home') return 'Nur in der Woche vor einem Heimspiel'; return S.money < actCost(S, k) ? 'Dafür reicht das Geld nicht' : '';
 }
-export function act(S, k) { if (why(S, k)) return false; const c = actCost(S, k); if (c) { S.money -= c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -c }); } S.fan.acts[k] = [S.year, S.day]; S.fan.week = stamp(S); ACTS[k].go(S); S.rev++; return true; }
+export function act(S, k) { if (why(S, k)) return false; const c = actCost(S, k), was = S.fans, club = S.fan.members; if (c) { S.money -= c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -c }); } S.fan.acts[k] = [S.year, S.day]; S.fan.week = stamp(S); ACTS[k].go(S); S.rev++; const up = S.fan.members - club; return `${felt(S.fans - was)}${up > 0 ? ` Der Fanklub hat ${up.toLocaleString('de-DE')} neue Mitglieder.` : ''}`; }
 export const family = S => S.fan?.family === stamp(S);
 export const ticket = S => (family(S) ? .7 : 1); // Anteil des Kartenpreises, der am Familientag bleibt
 

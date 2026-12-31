@@ -5,7 +5,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}li{list-style:none}h1,h2,h3,.tafel,.leiste,.woche b,.reiter,.ruf,.wort,.nacht{font-family:"Saira Condensed","Arial Narrow",sans-serif}h1{font-size:32px;line-height:1.02;font-weight:800}h2{font-size:21px;line-height:1.1;font-weight:700}h3{font-size:20px;font-weight:700}
 svg{display:block}.crest{width:24px;height:28px;flex:none}.scr{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .hall{position:absolute;inset:0;width:100%;height:100%}.hall text{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700}.hall .nr{font-size:20px;font-weight:800}.hall .nm{fill:#fff;font-size:17px;stroke:#14202b;stroke-width:4px;paint-order:stroke}.ledad text{fill:#ffd58a!important}.netz.an{animation:netz .45s ease 2}@keyframes netz{40%{transform:translateY(-4px) skewX(-3deg)}}.netz{transform-box:fill-box;transform-origin:50% 100%}.ads text{fill:var(--fink);text-anchor:middle}.hero,.mine{cursor:pointer}.beams,.shade{pointer-events:none}
-.floor{fill:#1e6fa6}.play{fill:#2b87c2;stroke:#fff;stroke-width:3.500}.zone{fill:#ea7a3c;stroke:#fff;stroke-width:3.500}.dash{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:13 10}.mark{stroke:#fff;stroke-width:3.500}
+.floor{fill:var(--floor,#1e6fa6)}.play{fill:var(--play,#2b87c2);stroke:#fff;stroke-width:3.500}.zone{fill:var(--zone,#ea7a3c);stroke:#fff;stroke-width:3.500}.dash{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:13 10}.mark{stroke:#fff;stroke-width:3.500}
 .tok{transition:transform .5s ease}.ball{transition:transform .5s ease}.ball.pass{transition:transform .28s linear}.ball.hoch .bs{opacity:0}.ball circle{fill:#ffd93b;stroke:#1b1315;stroke-width:2}.ball path{fill:none;stroke:#1b1315;stroke-width:1.200}.bs{fill:#0006}
 /* Anzeigetafel */
 .tafel{position:absolute;z-index:3;left:0;right:0;top:0;height:84px;background:#120d0e;border-bottom:5px solid #3b2f2d;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 22px;box-shadow:0 8px 18px #0007}
@@ -98,3 +98,16 @@ svg{display:block}.crest{width:24px;height:28px;flex:none}.scr{overflow:auto;ove
 .reihe+h2{margin-top:18px}
 button.pen{font-family:"Saira Condensed",sans-serif}button.pen::after{content:"";position:absolute;inset:-8px -14px}
 .mit .pl{grid-template-columns:1fr auto}.mit .pl>i{display:none}
+/* Spiel und Halle: Ansprachen, Statistik, Fairness, Sperrplätze */
+.woran{margin:0 0 12px;padding:8px 12px;border-left:5px solid var(--navy);background:#0000000d}
+.duelle{grid-template-columns:1fr 1fr;gap:20px 40px}.duelle>div{grid-template-columns:76px minmax(0,1fr) 76px;gap:10px}.duelle b{opacity:.75}.duelle b.top{opacity:1;box-shadow:inset 0 -4px var(--navy)}
+.rat{padding-left:10px;border-left:4px solid #ffd93b}
+.zu{padding:4px 8px;border-radius:6px;background:#ffd34a;color:#1b1315!important}
+.pf{letter-spacing:.05em;min-width:2.900em}
+.schnitt td{border-top:3px solid var(--navy);font-weight:600}
+.akte .wert div{position:relative}.akte .wert em{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-4px;background:#1b1315;outline:2px solid var(--panel)}
+.paar{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}
+.lage .farben{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.lage .farben button{width:100%}.lage .farben [aria-pressed=true]{outline:3px solid #fff;outline-offset:0}.lage h3{margin:6px 0 4px}
+.liste td:nth-child(n+4){padding-right:4px}
+.v-bau .glas.lage.lage{max-height:calc(100% - 192px)}
+.liste th button{padding:0 2px}

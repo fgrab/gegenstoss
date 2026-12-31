@@ -25,8 +25,9 @@ const GOAL = {
 };
 const SAVE = ['GEHALTEN! {k} mit dem Fuß!', 'Nein! {k} reißt den Arm hoch und hat ihn!', '{k}! Was für eine Parade!', 'Gehalten! {k} macht den Hampelmann und bekommt den Ball an die Brust.', '{k} ahnt die Ecke. Kein Tor!', 'Mit den Fingerspitzen! {k} lenkt ihn über die Latte.'];
 const SAVE7 = ['GEHALTEN! {k} pariert den Siebenmeter!', '{k} bleibt einfach stehen und hat ihn! Unglaublich!', 'Nein! {k} mit dem Knie! {p} schlägt die Hände vors Gesicht.'];
-const MISS = ['An den Pfosten! Der Ball springt ins Feld zurück.', 'Latte! Das ganze Tor wackelt.', 'Vorbei. Das war hastig.', 'Drüber! {p} schaut ungläubig auf seine Hand.', 'Daneben! Da war mehr drin.'];
-const MISSE = ['Vorbei! Er trifft das leere Tor nicht!', 'An den Pfosten des leeren Tores! Das gibt es doch nicht.'];
+const POST = ['An den Pfosten! Der Ball springt ins Feld zurück.', 'Latte! Das ganze Tor wackelt.', 'Pfosten! {p} hat schon die Arme oben.'];
+const MISS = ['Vorbei. Das war hastig.', 'Drüber! {p} schaut ungläubig auf seine Hand.', 'Daneben! Da war mehr drin.'];
+const MISSE = ['Vorbei! Er trifft das leere Tor nicht!', 'Daneben! Und das Tor war leer!'], POSTE = ['An den Pfosten des leeren Tores! Das gibt es doch nicht.'];
 const BLOCK = ['Geblockt! {D} macht oben alles zu.', 'Der bleibt im Block hängen!', 'Da ist die Hand dazwischen! {D} verteidigt das bärenstark.'];
 const TO = ['Fehlpass! {p} spielt den Ball ins Leere.', 'Stürmerfoul! {p} rennt seinen Gegenspieler um.', 'Schritte! Der Schiedsrichter pfeift {p} zurück.', 'Zu lange gewartet, passives Spiel! Der Ball ist weg.'];
 const STEAL = ['{t} geht dazwischen und klaut {p} den Ball!', 'Abgefangen! {t} hat den Pass gelesen.', '{t} spitzelt {p} den Ball aus der Hand!'];
@@ -71,7 +72,7 @@ export function sceneLines(e, tags, m, bag) {
   if (e.type === 'turnover') { out.push(e.thief ? say('R', 'STEAL', STEAL, 1) : say('R', 'TO', TO, 1)); }
   else {
     out.push(say('R', 'B' + e.how, BUILD[e.how]));
-    out.push(e.type === 'goal' ? say('R', 'G' + e.how, GOAL[e.how], 1) : e.type === 'save' ? (e.how === 'sieben' ? say('R', 'S7', SAVE7, 1) : say('R', 'S', SAVE, 1)) : e.type === 'miss' ? (e.how === 'leer' ? say('R', 'ME', MISSE, 1) : say('R', 'M', MISS, 1)) : say('R', 'BL', BLOCK, 1));
+    out.push(e.type === 'goal' ? say('R', 'G' + e.how, GOAL[e.how], 1) : e.type === 'save' ? (e.how === 'sieben' ? say('R', 'S7', SAVE7, 1) : say('R', 'S', SAVE, 1)) : e.type === 'miss' ? (e.how === 'leer' ? (e.post ? say('R', 'PE', POSTE, 1) : say('R', 'ME', MISSE, 1)) : e.post ? say('R', 'P', POST, 1) : say('R', 'M', MISS, 1)) : say('R', 'BL', BLOCK, 1));
   }
   const mine = e.side === 'home' ? h[0] - h[1] : h[1] - h[0];
   if (e.last && e.half === 2 && e.t >= 3594) { const k = e.type === 'goal' && mine === 1 ? 'winner' : e.type === 'goal' && mine === 0 ? 'equal' : 'over'; out.push(say('R', 'C' + k, CLOSE[k])); return out; }
@@ -87,7 +88,7 @@ export function tickerLine(e, m) {
     case 'start': return `${m.derby ? 'Derbyzeit! ' : ''}Anwurf! ${A} beginnt.`;
     case 'goal': return `Tor ${A}: ${p} ${HOW[e.how]}`;
     case 'save': return e.how === 'sieben' ? `${e.k.last} hält den Siebenmeter von ${p}` : `Parade ${e.k.last} gegen ${p}`;
-    case 'miss': return e.how === 'sieben' ? `${p} verwirft den Siebenmeter` : `${p} wirft vorbei`;
+    case 'miss': return e.how === 'sieben' ? `${p} ${e.post ? 'setzt den Siebenmeter an den Pfosten' : 'verwirft den Siebenmeter'}` : `${p} ${e.post ? 'trifft nur den Pfosten' : 'wirft vorbei'}`;
     case 'block': return `Wurf von ${p} geblockt`;
     case 'turnover': return e.thief ? `Ballgewinn ${e.thief.last}` : `Technischer Fehler ${p}`;
     case 'yellow': return `Gelbe Karte ${p} (${A})`;
@@ -95,7 +96,7 @@ export function tickerLine(e, m) {
     case 'red': return `Rote ${e.blue ? 'und Blaue ' : ''}Karte für ${p} (${A})`;
     case 'timeout': return `Auszeit ${A}`;
     case 'half': return 'Halbzeit';
-    case 'talk': return { lob: 'Du lobst die Mannschaft.', plan: 'Du gehst ruhig die Fehler durch.', laut: 'Man hört dich bis auf den Parkplatz.' }[e.talk] + (e.worked ? ' Die Spieler nicken.' : ' So richtig zündet das nicht.');
+    case 'talk': return { lob: 'Du lobst die Mannschaft.', plan: 'Du gehst ruhig die Fehler durch.', laut: 'Man hört dich bis auf den Parkplatz.' }[e.talk];
     case 'end': return 'Schlusssirene';
   }
 }

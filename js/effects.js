@@ -55,3 +55,37 @@ export function tip(m, user, log, done) {
   if (m.t > 2100 && d >= 7) { const y = m.bench(S).filter(p => p.age <= 20 && p.pos !== 'TW' && p.sec < 600 && m.free(S, p) && !m.closed(S).includes(p.pos)).sort((a, b) => b.att - a.att)[0]; if (y) add(`y${y.id}`, `Bei ${d} Toren Vorsprung könnte ${y.last} (${y.age}) Spielpraxis sammeln.`, `${y.last} bringen`, { sub: [y.pos, y.id] }); }
   return out.find(x => !done.has(x.id));
 }
+
+// ---------- Ansprachen: was der Co-Trainer danach meldet ----------
+// c: { what: 'half' | 'timeout', v: gewählte Ansprache, worked, d: Stand aus eigener Sicht, n: Angriffe bis dahin, unsure }
+const OPEN = 'Das lässt sich noch nicht sagen.';
+export const SPEECH = { lob: 'Loben', plan: 'Sachlich erklären', laut: 'Laut werden', ruhe: 'Ruhe reinbringen', zug: 'Spielzug ansagen', feuer: 'Anfeuern' };
+function halftime(c) {
+  if (c.worked) return { lob: 'Das Lob hat gutgetan, die Mannschaft tritt selbstbewusst auf.', plan: 'Die Mannschaft hat verstanden, was du sehen willst.', laut: 'Das hat gesessen, jetzt sind alle wach.' }[c.v];
+  return c.v === 'lob' ? 'Das Lob kam nicht an, dafür lief es bisher nicht gut genug.' : c.d < -1 ? 'Das hat eher eingeschüchtert als geweckt.' : 'So laut hätte es nicht sein müssen, sie wirken jetzt verkrampft.';
+}
+// Liefert null, solange zu wenig zu sehen war. end: Das Spiel ist aus, jetzt zählt, was da ist
+export function spoke(log, user, c, end = false) {
+  const L = log.slice(c.n), own = L.filter(x => x.side === user && x.done), need = c.what === 'half' ? 6 : c.v === 'zug' ? 1 : 4;
+  if (own.length < need && !end) return null; if (c.what === 'half') return halftime(c); if (!own.length) return 'Danach blieb kaum noch Zeit.'; const l = own.slice(0, need), g = sum(l, 'goal'), lost = sum(l, 'lost');
+  if (c.v === 'zug') return l[0].goal ? 'Der angesagte Zug hat gesessen.' : l[0].exp > .55 ? 'Der Zug war gut gespielt, nur der Ball wollte nicht rein.' : 'Der Zug ging nicht auf, sie haben ihn früh erkannt.';
+  if (c.v === 'ruhe') return !lost ? 'Seit der Auszeit spielen wir ruhiger.' : lost > 1 ? 'Die Ruhe ist noch nicht da, wir verlieren weiter Bälle.' : OPEN;
+  const wild = sum(log.slice(c.n, log.indexOf(l.at(-1)) + 1).filter(x => x.side !== user), 'two') > 0; return g >= 3 ? `Da ist jetzt Feuer drin${wild ? ', in der Abwehr sogar etwas zu viel' : ''}.` : wild ? 'Feuer ist da, aber wir gehen zu wild zur Sache.' : g < 2 ? 'Das Anfeuern hat nicht gezündet.' : OPEN;
+}
+export const unclear = `${OPEN} Ich schaue mir erst ein paar Angriffe an.`;
+
+// ---------- Woran lag es? ----------
+// Was jeder Bereich ungefähr an Toren gebracht hat, aus Sicht des Nutzers; der größte Posten in Richtung des Ergebnisses wird genannt
+export function reason(m, user) {
+  const S = m[user], O = m[user === 'home' ? 'away' : 'home'], d = S.score - O.score, a = S.st, b = O.st, wide = X => X.st.shots - X.score - (X === S ? b : a).saves, keeper = X => [...X.players].filter(p => p.pos === 'TW').sort((x, y) => y.faced - x.faced)[0];
+  const face = x => x.players.reduce((n, p) => n + p.faced, 0) || 1, q = (a.saves / face(S) - b.saves / face(O)) * face(S), K = keeper(S), k = keeper(O), L = [
+    [q, `${K.last} im Tor war heute der Unterschied, er hielt ${K.saves} Bälle.`, `Ihr Torwart ${k.last} hielt ${k.saves} Bälle, da war kaum ein Durchkommen.`],
+    [(b.turnovers - a.turnovers) * .6, `Wir haben nur ${a.turnovers} Bälle verloren, sie ${b.turnovers}.`, `${a.turnovers} Ballverluste sind zu viele, sie hatten nur ${b.turnovers}.`],
+    [(wide(O) - wide(S)) * .8, 'Wir haben genauer geworfen, bei ihnen ging viel vorbei oder in den Block.', 'Zu viele Würfe gingen vorbei oder in den Block.'],
+    [(a.second - b.second) * .55, `Wir waren wacher bei den Abprallern: ${a.second} zweite Chancen.`, `Sie holten sich ${b.second} Mal den Abpraller, da waren wir zu langsam.`],
+    [a.sevenGoals - b.sevenGoals, `Unsere Siebenmeter saßen: ${a.sevenGoals} von ${a.seven}.`, `Sie bekamen ${b.seven} Siebenmeter und trafen ${b.sevenGoals}. So viele dürfen wir nicht verursachen.`],
+    [(b.two - a.two) * .45, `Sie saßen öfter draußen als wir, ${b.two} Zeitstrafen gegen ${a.two}.`, `${a.two} Zeitstrafen haben uns Kraft und Tore gekostet.`],
+  ].sort((x, y) => y[0] - x[0]);
+  if (d === 0) return L[0][0] > .8 && L.at(-1)[0] < -.8 ? `${L[0][1]} Aber: ${L.at(-1)[2]}` : 'Beide waren in allem etwa gleich gut. Das Unentschieden geht in Ordnung.';
+  const x = d > 0 ? L[0] : L.at(-1); if (Math.abs(x[0]) < .8) return d > 0 ? 'Einen einzelnen Grund sehe ich nicht, wir waren überall ein bisschen besser.' : 'Einen einzelnen Grund sehe ich nicht, es fehlte überall ein bisschen.'; return d > 0 ? x[1] : x[2];
+}

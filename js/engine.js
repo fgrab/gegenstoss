@@ -10,14 +10,15 @@ export const POS_NAME = { TW: 'Tor', LA: 'Linksaußen', RL: 'Rückraum links', R
 export const TUNE = {
   goal: { rueck: .50, kreis: .64, aussen: .585, konter: .77, sieben: .76, leer: .88 },
   place: { rueck: .45, kreis: .27, aussen: .28 },
-  turnover: .165, two: .06, seven: .07, red: .0015, blue: .3, // blue = Anteil der direkten Roten Karten, die mit Bericht und Sperre enden
-  rebound: .11,
+  turnover: .165, yellow: .044, two: .0588, seven: .07, red: .0015, blue: .3, // blue = Anteil der direkten Roten Karten, die mit Bericht und Sperre enden
+  rebound: .11, post: .4, // post = Anteil der Fehlwürfe, die an Pfosten oder Latte gehen
   attW: .0045, defW: .004, gkW: .005, home: .012, man: .075,
   def: {
-    '6-0': { rueck: .035, kreis: -.05, aussen: 0, to: -.01, drain: 1 },
-    '5-1': { rueck: -.02, kreis: .02, aussen: .01, to: .02, drain: 1.15 },
-    '3-2-1': { rueck: -.055, kreis: .06, aussen: .025, to: .045, drain: 1.45 },
-  },
+    // deny: wie sehr die Abwehr überdurchschnittliche Angreifer dort ausschaltet (+) oder ihnen Raum gibt (-)
+    '6-0': { rueck: .025, kreis: -.055, aussen: 0, to: -.005, drain: 1, deny: { rueck: -1, kreis: 1, aussen: .2 } },
+    '5-1': { rueck: -.02, kreis: .02, aussen: .01, to: .015, drain: 1.15, deny: { rueck: .7, kreis: -.5, aussen: .1 } },
+    '3-2-1': { rueck: -.055, kreis: .065, aussen: .03, to: .034, drain: 1.45, deny: { rueck: 1, kreis: -1, aussen: -.5 } },
+  }, deny: .011,
   tempo: { ruhig: { dur: 42, to: -.01, goal: .01, konter: .6, drain: .85 }, normal: { dur: 36, to: 0, goal: 0, konter: 1, drain: 1 }, hoch: { dur: 29, to: .015, goal: 0, konter: 1.5, drain: 1.3 } },
   drain: 1.08,
   hard: { fair: { two: .5, goal: .018, seven: .8 }, normal: { two: 1, goal: 0, seven: 1 }, hart: { two: 1.9, goal: -.03, seven: 1.3 } },
@@ -32,8 +33,9 @@ const cdf = x => 1 / (1 + Math.exp(-1.7 * x));
 const other = s => (s === 'home' ? 'away' : 'home');
 
 export class Match {
-  constructor({ home, away, user = 'home', seed = 1, maxDecisions = 3, crowd = 1, edge = 0 }) {
+  constructor({ home, away, user = 'home', seed = 1, maxDecisions = 3, crowd = 1, edge = 0, floor = 1 }) {
     this.edge = edge; // Schwierigkeitsgrad: Bonus für den Gegner des Menschen
+    this.floor = floor; // ein guter Boden kostet beide Mannschaften weniger Kraft
     this.crowd = crowd; // volle Halle stärkt den Heimvorteil
     this.r = makeRng(seed); this.user = user; this.t = 0; this.half = 1;
     this.log = []; this.cur = null; // ein Eintrag je Angriff: womit gespielt wurde und was dabei herauskam
@@ -45,7 +47,7 @@ export class Match {
     const players = team.players.filter(p => !p.inj && !p.ban).map(p => ({ ...p, energy: p.fresh ?? 100, form: clamp((p.mood ?? 0) + this.r.norm() * (p.mood === undefined ? 3.5 : 2.2), -9, 9) + (this.user && key !== this.user ? this.edge : 0), wear: clamp(1 + this.r.norm() * .1, .8, 1.25), ast: 0, goals7: 0, goals: 0, shots: 0, saves: 0, faced: 0, saves7: 0, faced7: 0, two: 0, yellow: 0, red: false, outUntil: 0, sec: 0, lost: 0, won: 0, streak: 0 }));
     const S = { key, team, players, by: Object.fromEntries(players.map(p => [p.id, p])), line: {}, duo: {}, base: null, lock: {}, score: 0, run: 0, timeouts: 3, toHalf: 0, late: 0, wantTO: false, pens: [], buffs: [], yellows: 0,
       tac: { def: '6-0', focus: 'alle', tempo: 'normal', hard: 'normal', seven: false, sevenMode: 'aus', auto: true },
-      st: { poss: 0, shots: 0, turnovers: 0, saves: 0, two: 0, konter: 0, seven: 0, sevenGoals: 0, power: 0 } };
+      st: { poss: 0, shots: 0, turnovers: 0, saves: 0, two: 0, konter: 0, seven: 0, sevenGoals: 0, power: 0, second: 0 } };
     const val = (p, s) => p.att * 2 + p.def + p.gk + this.fit(p, s) * 6 - Math.max(0, TIRED - p.energy) * .7;
     for (const s of SLOTS) S.line[s] = players.filter(p => !Object.values(S.line).includes(p.id) && (p.pos === 'TW') === (s === 'TW')).sort((a, b) => val(b, s) - val(a, s))[0].id;
     return S;
@@ -156,17 +158,17 @@ export class Match {
     if (!this.user) return; // Computer gegen Computer
     const S = this[this.user], d = S.score - this[other(this.user)].score;
     const a = yield* this.ask(this.user, { id: 'half', ai: 'plan', title: `Halbzeit in der Kabine: ${d > 0 ? `${d} ${d === 1 ? 'Tor' : 'Tore'} vorn` : d < 0 ? `${-d} ${d === -1 ? 'Tor' : 'Tore'} zurück` : 'alles offen'}. Was sagst du?`,
-      options: [{ id: 'lob', label: 'Loben', hint: 'Hilft, wenn es läuft. Bei Rückstand verpufft es.' }, { id: 'plan', label: 'Sachlich erklären', hint: 'Weniger Ballverluste, sicher.' }, { id: 'laut', label: 'Laut werden', hint: 'Kann bei Rückstand wecken, sonst eher verkrampfen.' }] }, true);
+      options: [{ id: 'lob', label: 'Loben', hint: '„Das ist stark, Männer. Genau so weiter!“' }, { id: 'plan', label: 'Sachlich erklären', hint: '„Drei Fehler, drei Lösungen. Hört zu.“' }, { id: 'laut', label: 'Laut werden', hint: '„Wollt ihr heute noch mitspielen?“' }] }, true);
     const g = a === 'lob' ? (d > 0 ? .03 : -.005) : a === 'laut' ? (d < -1 ? (this.r.chance(.7) ? .045 : -.02) : -.02) : .004;
     S.buffs.push({ goal: g, to: a === 'plan' ? -.025 : 0, until: 1800 + 900 });
-    if (this.user) yield this.ev('talk', this.user, { talk: a, worked: g > 0 });
+    if (this.user) yield this.ev('talk', this.user, { talk: a, worked: g > 0, d });
   }
   spend(dur, att = this.cur?.side) {
     this.t += dur;
     for (const S of [this.home, this.away]) {
       const on = new Map((S.key === att ? this.field(S) : this.defenders(S)).map(([s, p]) => [p, LOAD[s]])), k = this.keeper(S), m = TUNE.def[S.tac.def].drain * .5 + TUNE.tempo[S.tac.tempo].drain * .5;
       for (const p of S.players) {
-        if (on.has(p)) { p.sec += dur; p.energy = Math.max(15, p.energy - dur / 60 * TUNE.drain * m * on.get(p) * p.wear * (2 - p.stamina * 1.4 / 100)); }
+        if (on.has(p)) { p.sec += dur; p.energy = Math.max(15, p.energy - dur / 60 * TUNE.drain * this.floor * m * on.get(p) * p.wear * (2 - p.stamina * 1.4 / 100)); }
         else if (p === k) { p.sec += dur; p.energy = Math.max(40, p.energy - dur / 60 * .25); }
         else p.energy = Math.min(100, p.energy + dur / 60 * 1.1);
       }
@@ -211,7 +213,7 @@ export class Match {
   *timeout(S) {
     S.wantTO = false; S.timeouts--; S.toHalf++; if (this.t >= LATE) S.late++;
     const a = yield* this.ask(S.key, { id: 'timeout', ai: this.r.pick(['ruhe', 'zug']), title: 'Auszeit! Du hast eine Minute.', options: [
-      { id: 'ruhe', label: 'Ruhe reinbringen', hint: 'Fünf Minuten lang weniger Ballverluste.' }, { id: 'zug', label: 'Spielzug ansagen', hint: 'Der nächste Angriff wird deutlich gefährlicher.' }, { id: 'feuer', label: 'Anfeuern', hint: 'Mehr Schwung im Angriff, aber auch mehr Zeitstrafen.' }] }, true);
+      { id: 'ruhe', label: 'Ruhe reinbringen', hint: '„Den Ball laufen lassen, keine Hektik.“' }, { id: 'zug', label: 'Spielzug ansagen', hint: '„Jetzt genau dieser eine Zug.“' }, { id: 'feuer', label: 'Anfeuern', hint: '„Kämpfen! Jeder Ball gehört uns!“' }] }, true);
     S.buffs.push(a === 'ruhe' ? { to: -.05, until: this.t + 300 } : a === 'zug' ? { goal: .14, until: this.t + 30 } : { goal: .035, two: .6, until: this.t + 300 });
     const O = this[other(S.key)];
     const run = O.run; O.run = 0; this.mom *= .2;
@@ -241,7 +243,7 @@ export class Match {
     if (a === this.user && D.run >= 4 && this.canTimeout(a) && !(A.asked > this.t - 420)) {
       A.asked = this.t;
       const x = yield* this.ask(a, { id: 'run', ai: 'ja', title: `${D.team.short} trifft und trifft: ${D.run} Tore in Folge. Dein Co-Trainer hält die grüne Karte bereit.`, options: [
-        { id: 'ja', label: 'Auszeit nehmen', hint: `Bricht den Lauf. Du kannst noch ${this.toLeft(A)} nehmen.` }, { id: 'nein', label: 'Durchspielen lassen', hint: 'Spart die Auszeit für die Schlussphase.' }] });
+        { id: 'ja', label: 'Auszeit nehmen', hint: `Du kannst noch ${this.toLeft(A)} nehmen.` }, { id: 'nein', label: 'Durchspielen lassen', hint: 'Die Auszeit bleibt dir für später.' }] });
       if (x === 'ja') A.wantTO = true;
     }
     if (A.wantTO) { if (this.toLeft(A)) yield* this.timeout(A); else A.wantTO = false; }
@@ -265,7 +267,7 @@ export class Match {
     const press = this.swing(a);
 
     // ----- Fouls -----
-    if (!isKonter && this.t < 1200 && D.yellows < 3 && r.chance(.09)) {
+    if (!isKonter && this.t < 1200 && D.yellows < 3 && r.chance(TUNE.yellow)) {
       const p = r.pick(this.defenders(D))[1]; if (!p.yellow) { p.yellow++; D.yellows++; yield this.ev('yellow', d, { p }); }
     } else {
       const f = this.defenders(D);
@@ -294,7 +296,7 @@ export class Match {
     const [slot, p] = r.weighted(cand), k = this.keeper(D);
     const mates = al.filter(e => e[1] !== p), assist = mates.length && r.chance(how === 'rueck' ? .45 : .8) ? r.weighted(mates.map(e => [e, e[0] === 'RM' ? 3 : 1]))[1] : null;
     let q = TUNE.goal[how] + (this.rate(p, 'att', slot) - 70) * TUNE.attW - (this.rate(k, 'gk') - 70) * TUNE.gkW + mom * .035 + (a === 'home' ? TUNE.home : -TUNE.home) * this.crowd + this.buff(A, 'goal') + tempo.goal;
-    if (how !== 'konter') q += form[how] - (dAvg - 70) * TUNE.defW + man() * TUNE.man + hard.goal + (A.tac.focus === how ? (A.said <= 3 ? .035 : Math.max(-.09, (3 - A.said) * .025)) : 0);
+    if (how !== 'konter') q += form[how] - form.deny[how] * TUNE.deny * clamp(this.rate(p, 'att', slot) - aAvg, -8, 8) - (dAvg - 70) * TUNE.defW + man() * TUNE.man + hard.goal + (A.tac.focus === how ? (A.said <= 3 ? .035 : Math.max(-.09, (3 - A.said) * .025)) : 0);
     if (press > .12) q += (p.nerve - k.nerve) * .0025;
     if (last && rem < 15) q -= .12;
     const blockP = how === 'rueck' ? .2 : 0;
@@ -304,8 +306,8 @@ export class Match {
     if (r.chance(clamp(q, .08, .95))) { k.faced++; k.streak = 0; yield* this.goal(A, D, info); return 0; }
     const res = r.weighted([['save', .62], ['miss', .3], ['block', blockP]]);
     if (res === 'save') { k.faced++; k.saves++; k.streak++; D.st.saves++; this.shift(d, .16); }
-    yield this.ev(res, a, info);
-    if (end - this.t > 8 && r.chance(TUNE.rebound) && !last) { A.st.poss--; return yield* this.possession(a, d, end, 0); }
+    if (res === 'miss') info.post = r.chance(TUNE.post); yield this.ev(res, a, info);
+    if (end - this.t > 8 && r.chance(TUNE.rebound) && !last) { A.st.poss--; A.st.second++; return yield* this.possession(a, d, end, 0); }
     if (A.tac.seven && res !== 'miss' && end - this.t > 5 && r.chance(.3)) { yield* this.empty(D, A, k); return 0; }
     return res === 'save' ? .2 : .12;
   }
@@ -321,7 +323,7 @@ export class Match {
     this.spend(4);
     const p = by.pos === 'TW' ? by : this.r.pick(this.field(S))[1]; p.shots++; S.st.shots++;
     if (this.r.chance(TUNE.goal.leer)) yield* this.goal(S, O, { p, k: this.keeper(O), how: 'leer', man: 0 });
-    else yield this.ev('miss', S.key, { p, k: this.keeper(O), how: 'leer' });
+    else yield this.ev('miss', S.key, { p, k: this.keeper(O), how: 'leer', post: this.r.chance(TUNE.post) });
   }
   *punish(S, [slot, p0], direct) {
     // Trifft es den eingewechselten Abwehrspezialisten, fehlt trotzdem der Platz, den er eingenommen hat.
@@ -361,7 +363,7 @@ export class Match {
     const q = clamp(TUNE.goal.sieben + (this.sevenSkill(p) - 74) * .006 - (this.keep7(k) - 70) * .005 - (k.joker || 0), .35, .94); k.joker = 0; this.chance(A, q);
     const info = { p, k, how: 'sieben', last, forced, man: 0 };
     if (this.r.chance(q)) { A.st.sevenGoals++; k.faced++; k.faced7++; k.streak = 0; yield* this.goal(A, D, info); return 0; }
-    if (this.r.chance(.75)) { k.faced++; k.faced7++; k.saves7++; k.saves++; k.streak++; D.st.saves++; this.shift(D.key, .22); yield this.ev('save', A.key, info); } else yield this.ev('miss', A.key, info);
+    if (this.r.chance(.75)) { k.faced++; k.faced7++; k.saves7++; k.saves++; k.streak++; D.st.saves++; this.shift(D.key, .22); yield this.ev('save', A.key, info); } else yield this.ev('miss', A.key, { ...info, post: this.r.chance(TUNE.post) });
     return .08;
   }
 }

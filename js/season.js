@@ -31,7 +31,7 @@ const diff = S => DIFF[S.diff] || DIFF.normal;
 export const RULES = {
   wageUnit: 1500,
   recover: { locker: 40, normal: 31, hart: 22 }, gain: { locker: .65, normal: 1, hart: 1.35 }, risk: { locker: .5, normal: 1, hart: 1.7 },
-  upgrades: { licht: { name: 'Licht und Ton', text: 'Macht jedes Heimspiel zum Erlebnis: Die Stimmung steigt, und der Heimvorteil wächst.', cost: [40000, 110000], weeks: 1 }, vip: { name: 'VIP-Bereich', text: 'Wenige Gäste, die viel zahlen. Und der Hauptsponsor zahlt in neuen Verträgen je Stufe 4 % mehr.', cost: [60000, 140000, 280000], weeks: 3 }, laden: { name: 'Laden', text: 'In der Halle kaufen die Besucher je Stufe 25 % mehr Fanartikel.', cost: [22000, 70000], weeks: 1 }, anfahrt: { name: 'Anfahrt', text: 'Bei großen Spielen finden nicht alle einen Parkplatz, dann bleiben viele zu Hause. Mit besserer Anbindung kommen sie.', cost: [36000, 80000, 160000], weeks: 2 }, steh: { name: 'Stehplätze', text: '300 Stehplätze mehr. Die Karte kostet dort 40 % weniger, dafür sind die Fans lauter und stärken den Heimvorteil.', cost: [22000, 42000, 75000], fixed: true, weeks: 2 }, banden: { name: 'Banden', text: 'Mehr Werbeflächen am Spielfeldrand, die du vermieten kannst.', cost: [16000, 32000, 90000], weeks: 1 }, anzeige: { name: 'Anzeige', text: 'Hebt bei jedem Heimspiel die Stimmung und bringt eine Werbefläche, die mehr als doppelt so viel kostet wie eine Bande.', cost: [28000, 95000], fixed: true, weeks: 2 }, kabine: { name: 'Kabinen', text: 'Die Spieler erholen sich jede Woche um 2 % mehr, und neue Spieler verlangen 3 % weniger Gehalt.', cost: [36000, 70000, 130000], weeks: 2 }, imbiss: { name: 'Imbiss', text: 'Verkauft bei Heimspielen Essen und Getränke.', cost: [18000, 60000, 150000], weeks: 1 }, geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Sitztribüne', text: 'Eine Reihe und 350 Sitzplätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Gebäude', text: 'Mehr Komfort und Licht: 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 }, jugend: { name: 'Jugendzentrum', text: 'Je Stufe lernt die A-Jugend 15 % schneller, und im Sommer kommen bessere Talente.', cost: [35000, 70000, 120000], weeks: 2 } },
+  upgrades: { boden: { name: 'Hallenboden', text: 'Ein federnder Boden schont die Knochen: Bei Heimspielen kostet das Laufen weniger Kraft, und es gibt weniger Verletzungen. Die Farben suchst du aus.', cost: [34000, 78000], weeks: 1 }, licht: { name: 'Licht und Ton', text: 'Macht jedes Heimspiel zum Erlebnis: Die Stimmung steigt, und der Heimvorteil wächst.', cost: [40000, 110000], weeks: 1 }, vip: { name: 'VIP-Bereich', text: 'Wenige Gäste, die viel zahlen. Und der Hauptsponsor zahlt in neuen Verträgen je Stufe 4 % mehr.', cost: [60000, 140000, 280000], weeks: 3 }, laden: { name: 'Laden', text: 'In der Halle kaufen die Besucher je Stufe 25 % mehr Fanartikel.', cost: [22000, 70000], weeks: 1 }, anfahrt: { name: 'Anfahrt', text: 'Bei großen Spielen finden nicht alle einen Parkplatz, dann bleiben viele zu Hause. Mit besserer Anbindung kommen sie.', cost: [36000, 80000, 160000], weeks: 2 }, steh: { name: 'Stehplätze', text: '300 Stehplätze mehr. Die Karte kostet dort 40 % weniger, dafür sind die Fans lauter und stärken den Heimvorteil.', cost: [22000, 42000, 75000], fixed: true, weeks: 2 }, banden: { name: 'Banden', text: 'Mehr Werbeflächen am Spielfeldrand, die du vermieten kannst.', cost: [16000, 32000, 90000], weeks: 1 }, anzeige: { name: 'Anzeige', text: 'Hebt bei jedem Heimspiel die Stimmung und bringt eine Werbefläche, die mehr als doppelt so viel kostet wie eine Bande.', cost: [28000, 95000], fixed: true, weeks: 2 }, kabine: { name: 'Kabinen', text: 'Die Spieler erholen sich jede Woche um 2 % mehr, und neue Spieler verlangen 3 % weniger Gehalt.', cost: [36000, 70000, 130000], weeks: 2 }, imbiss: { name: 'Imbiss', text: 'Verkauft bei Heimspielen Essen und Getränke.', cost: [18000, 60000, 150000], weeks: 1 }, geraete: { name: 'Trainingsgeräte', text: 'Spieler entwickeln sich je Stufe 20 % schneller.', cost: [50000, 90000, 150000], weeks: 1 }, physio: { name: 'Physiotherapie', text: 'Je Stufe mehr Erholung, weniger und kürzere Verletzungen.', cost: [40000, 80000, 130000], weeks: 2 }, halle: { name: 'Sitztribüne', text: 'Eine Reihe und 350 Sitzplätze mehr.', cost: [45000, 80000, 130000, 190000, 260000], fixed: true, weeks: 4 }, ambiente: { name: 'Gebäude', text: 'Mehr Komfort und Licht: 6 % mehr Zuschauer.', cost: [40000, 130000], fixed: true, weeks: 3 }, jugend: { name: 'Jugendzentrum', text: 'Je Stufe lernt die A-Jugend 15 % schneller, und im Sommer kommen bessere Talente.', cost: [35000, 70000, 120000], weeks: 2 } },
 };
 export const FOCUS = { angriff: 'Angriff', abwehr: 'Abwehr', tor: 'Torhüter', kondition: 'Kondition', talente: 'Talente', erholung: 'Erholung' };
 export const INTENS = { locker: 'Locker', normal: 'Normal', hart: 'Hart' };
@@ -42,6 +42,7 @@ export const team = (S, id) => S.teams.find(t => t.id === id) || S.others?.flatM
 export const upLevel = (S, k) => S.up[k] || 0;
 export function upCost(S, k) { const u = RULES.upgrades[k], c = u.cost[upLevel(S, k)]; return c && Math.round(c * (u.fixed ? 1 : [1, .75, .5][(S.level || 1) - 1]) / 1000) * 1000; }
 export const mine = S => team(S, S.me);
+export const hasCo = S => { const p = M.at(S, 'co'); return p ? `${M.title('co', p)} ${p.last}` : 'Dein Co-Trainer'; };
 export const main = p => (p.pos === 'TW' ? p.gk : p.att * .6 + p.def * .4);
 export const days = S => S.fixtures.length;
 export const ready = t => t.players.filter(p => !p.inj && !p.ban);
@@ -60,13 +61,13 @@ export function schedule(ids, r, first1) { // first1: ein schon gespielter erste
   }
   return [...first, ...first.map(g => g.map(([h, a]) => [a, h]))];
 }
-export const freshStats = () => ({ games: 0, goals: 0, shots: 0, saves: 0, faced: 0, min: 0, two: 0, grades: 0, ast: 0, won: 0, g7: 0, k7: 0, best: 0 });
+export const freshStats = () => ({ games: 0, goals: 0, shots: 0, saves: 0, faced: 0, min: 0, two: 0, grades: 0, ast: 0, won: 0, g7: 0, k7: 0, best: 0, yel: 0, red: 0, blue: 0 });
 export const seasonal = p => ({ fresh: 100, mood: 0, inj: 0, injName: '', ban: 0, start: main(p), s: freshStats() });
 export function goalOf(S) { const n = S.teams.length, rank = [...S.teams].sort((a, b) => strength(b) - strength(a)).findIndex(t => t.id === S.me) + 1; S.goal = rank === 1 ? 1 : Math.min(n - G.DOWN[S.level || 1], rank); return S.goal; }
 function setup(S) {
   const r = rngAt(S, 1), ids = S.teams.map(t => t.id);
-  delete S.po; S.day = 0; S.trained = false; S.fixtures = schedule(ids, r); S.results = []; S.news = []; S.ledger = []; S.sponsor = null; S.over = false; S.statsFrom = 0; S.extra ||= [];
-  for (const o of S.others || []) { o.fixtures = schedule(o.teams.map(t => t.id), r); o.results = []; for (const t of o.teams) t.players = t.players.map(slim); }
+  delete S.po; S.day = 0; S.trained = false; S.fixtures = schedule(ids, r); S.results = []; S.news = []; S.ledger = []; S.sponsor = null; S.over = false; S.statsFrom = 0; S.fairFrom = 0; for (const t of S.teams) t.fair = freshFair(); S.extra ||= [];
+  for (const o of S.others || []) { o.fixtures = schedule(o.teams.map(t => t.id), r); o.results = []; for (const t of o.teams) { delete t.fair; t.players = t.players.map(slim); } }
   for (const t of S.teams) for (const p of t.players) Object.assign(p, seasonal(p));
   const st = strength(mine(S)); goalOf(S);
   const k = clamp(.94 + (st - lv(S).ref) * .035, .7, 1.25) * lv(S).money * diff(S).money * (1 + .04 * (S.up.vip || 0)), e = v => Math.round(v * k / 500) * 500;
@@ -192,26 +193,36 @@ export function train(S) { // vor jedem Spieltag genau einmal
 export const weeks = n => (n === 1 ? 'eine Woche' : `${n} Wochen`);
 
 // ---------- Zuschauer und Geld ----------
-export function crowdFor(S, price = S.price, opId = next(S)?.op) {
+// Während an Tribünen und Gebäude gebaut wird, sind Plätze gesperrt. ahead: so viele Spieltage voraus
+export const SHUT = { halle: .22, steh: .12, ambiente: .15 }, MAXSHUT = .4;
+export const shutBy = (S, k) => (SHUT[k] ? Math.round(mine(S).cap * SHUT[k] / 10) * 10 : 0);
+export const closed = (S, ahead = 0) => Math.min(Math.round(mine(S).cap * MAXSHUT / 10) * 10, (S.works || []).reduce((n, w) => n + (w.left > ahead ? w.shut || 0 : 0), 0));
+export const seatsNow = (S, ahead = 0) => mine(S).cap - closed(S, ahead);
+export function crowdFor(S, price = S.price, opId = next(S)?.op, ahead = 0) {
   const t = mine(S), n = S.teams.length, tab = table(S), rank = tab.findIndex(x => x.id === S.me), L = lv(S), op = opId ? strength(team(S, opId)) : L.ref - .5;
   const form = tab[rank].last.slice(-4).reduce((x, k) => x + (k === 'w' ? 1 : k === 'l' ? -1 : 0), 0) / 4;
   const guest = opId && team(S, opId), pull = !guest ? 1 : V.isDerby(S.teams, S.me, opId) ? 1.3 : 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
   const now = opId && opId === next(S)?.op && F.family(S) ? 1.25 : 1; // Familientag
   const want = F.extra(S) + now * pull * t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
-  return Math.round(K.crowd(S, A.reach(S, clamp(N.draw(S, want), t.cap * .1, t.cap))));
+  return Math.min(seatsNow(S, ahead), Math.round(K.crowd(S, A.reach(S, clamp(N.draw(S, want), t.cap * .1, t.cap)))));
 }
 export const wages = t => Math.round(t.players.reduce((n, p) => n + wage(p), 0) / 100) * 100;
 export const work = (S, k) => S.works?.find(w => w.k === k);
 export function invest(S, k) { // bezahlt sofort, fertig nach der Bauzeit
   const c = upCost(S, k), u = RULES.upgrades[k]; if (!c || S.money < c || work(S, k) || N.stopped(S, k)) return false;
-  S.money -= c; (S.works ||= []).push({ k, left: u.weeks }); S.ledger.push({ day: S.day, label: `${u.name}, Stufe ${upLevel(S, k) + 1}`, sum: -c }); S.rev++; return true;
+  S.money -= c; (S.works ||= []).push({ k, left: u.weeks, ...(SHUT[k] ? { shut: shutBy(S, k) } : {}) }); S.ledger.push({ day: S.day, label: `${u.name}, Stufe ${upLevel(S, k) + 1}`, sum: -c }); S.rev++; return true;
 }
 function build(S) {
   const done = []; for (const w of S.works || []) if (--w.left <= 0) { S.up[w.k] = upLevel(S, w.k) + 1; if (w.k === 'halle') mine(S).cap += 350; if (w.k === 'steh') mine(S).cap += A.STAND; done.push({ t: `Fertig: ${RULES.upgrades[w.k].name}, Stufe ${S.up[w.k]}`, x: RULES.upgrades[w.k].text }); }
   S.works = (S.works || []).filter(w => w.left > 0); return done;
 }
 // So sieht eine Halle aus: Reihen nach Plätzen, Ausstattung nach Liga oder Ausbau
-export const hallOf = (S, t) => ({ ...(t.id === S.me ? A.look(S) : A.other(t.level || S.level || 1)), rows: clamp(Math.round(2 + (t.cap - (t.id === S.me ? A.standing(S) : 0) - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2) });
+export const hallOf = (S, t) => ({ ...(t.id === S.me ? A.look(S) : A.other(t.level || S.level || 1)), rows: clamp(Math.round(2 + (t.cap - (t.id === S.me ? A.standing(S) : 0) - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2), closed: t.id === S.me ? closed(S) / t.cap : 0 });
+// Zuschauer und Auslastung für Kulisse und Klang. Auswärts wird aus Tabelle und Stärke geschätzt
+export function turnout(S) {
+  const n = next(S), t = team(S, n.home), derby = V.isDerby(S.teams, n.home, n.away), tab = table(S), rank = tab.findIndex(x => x.id === t.id), gate = n.venue === 'home' ? crowdFor(S) : Math.round(t.cap * (derby ? .97 : clamp(.62 + (S.results.length ? (.5 - rank / (tab.length - 1)) * .3 : 0) + (strength(t) - lv(S).ref) * .015 + rngAt(S, 77).range(-.08, .08), .35, 1)));
+  return { gate, fill: gate / t.cap, support: V.support(S) };
+}
 
 // ---------- Spieltag ----------
 const guest = (S, h, a) => ({ ...team(S, a), players: V.tire(team(S, a).players, V.guestTired(S, team(S, h), team(S, a))) });
@@ -221,17 +232,18 @@ export function squad(S) {
   const l = ready(mine(S)); if (l.length <= 16) return l; const set = new Set([...Object.values(S.line || {}), ...Object.values(S.duo || {})]), rank = p => l.filter(x => x.pos === p.pos && main(x) > main(p)).length;
   const v = p => (set.has(p.id) ? 1000 : 0) + (rank(p) < 2 ? 500 : p.pos === 'TW' ? -500 : 0) + main(p); return [...l].sort((a, b) => v(b) - v(a)).slice(0, 16);
 }
-export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
+export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge, floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
+  const soft = m.home.team.id === S.me ? 1 - A.FLOOR.hurt * upLevel(S, 'boden') : 1; if (!G.inPo(S)) for (const [X, O] of [[m.home, m.away], [m.away, m.home]]) { const f = (team(S, X.team.id).fair ||= freshFair()), n = k => X.players.filter(p => p[k]).length; f.g++; f.y += n('yellow'); f.two += X.st.two; f.r += n('red'); f.b += n('blue'); f.s7 += O.st.seven; }
   for (const X of [m.home, m.away]) {
     const t = team(S, X.team.id);
     for (const p of t.players) { if (p.inj) p.inj--; if (p.ban) p.ban--; p.lastMin = 0; } // Spiel ausgesetzt
     for (const q of X.players) {
       const p = t.players.find(x => x.id === q.id), g = grade(q), min = q.sec / 60; p.fresh = Math.round(q.energy); p.lastMin = min; p.lastGrade = g;
-      if (min >= 1 || q.shots || q.faced) { const s = p.s; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7]]) s[k] = (s[k] || 0) + v; s.grades += g || 3.5; }
+      if (min >= 1 || q.shots || q.faced) { const s = p.s; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7], ['yel', q.yellow], ['red', +q.red], ['blue', +!!q.blue]]) s[k] = (s[k] || 0) + v; s.grades += g || 3.5; }
       p.mood = clamp(p.mood * .75 + (g ? (3.4 - g) * .8 : 0) + r.norm() * .5, -5, 5);
       if (q.blue) { p.ban = 1; hurt.push({ t, p, ban: true }); }
-      const phys = t.id === S.me ? (1 - S.up.physio * .15) * M.risk(S) : 1;
+      const phys = soft * (t.id === S.me ? (1 - S.up.physio * .15) * M.risk(S) : 1);
       if (r.chance(.014 * min / 60 * (p.fresh < 50 ? 1.8 : 1) * phys) && injure(S, t, p, r)) hurt.push({ t, p });
     }
   }
@@ -240,7 +252,7 @@ function book(S, m, r, hurt) {
 export function finishDay(S, um, story) {
   const r = rngAt(S, 3), n = next(S), before = table(S), hurt = [], res = [], rated = [], gate = n.venue === 'home' ? crowdFor(S) : 0;
   for (const [h, a] of S.fixtures[S.day]) { const m = [h, a].includes(S.me) ? um : autoMatch(S, h, a); res.push({ h, a, hs: m.home.score, as: m.away.score, best: best(m) }); rated.push(...rate(m)); book(S, m, r, hurt); }
-  S.statsFrom ??= S.day; const seven = SLOTS.map(pos => rated.filter(x => x.pos === pos).sort((a, b) => a.v - b.v)[0]).filter(Boolean), star = [...seven].sort((a, b) => a.v - b.v)[0];
+  S.statsFrom ??= S.day; S.fairFrom ??= S.day; const seven = SLOTS.map(pos => rated.filter(x => x.pos === pos).sort((a, b) => a.v - b.v)[0]).filter(Boolean), star = [...seven].sort((a, b) => a.v - b.v)[0];
   for (const x of seven) { const p = team(S, x.team).players.find(p => p.id === x.id); p.s.best = (p.s.best || 0) + 1; }
   S.results.push(res);
   const my = res.find(x => [x.h, x.a].includes(S.me)), d = (my.h === S.me ? 1 : -1) * (my.hs - my.as), items = [];
@@ -252,7 +264,7 @@ export function finishDay(S, um, story) {
   items.push(['Gehälter', -wages(mine(S))], ['Laufende Kosten', -lv(S).running]); if (M.cost(S)) items.push(['Mitarbeiter', -M.cost(S)]); if (S.youth) Y.play(S, n.op);
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
   for (const o of S.others || []) playOther(S, o, S.day, r);
-  const built = [...N.progress(S), ...build(S)], pap = paper(S, before, res, hurt, story, gate, r); pap.items = [...built, ...pap.items].slice(0, 6);
+  const seen = { gate, cap: mine(S).cap, shut: closed(S) }, built = [...N.progress(S), ...build(S)], pap = paper(S, before, res, hurt, story, seen, r); // Plätze vor der Fertigstellung merken pap.items = [...built, ...pap.items].slice(0, 6);
   S.news.push({ ...pap, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
   if (G.advance(S)) finishSeason(S); else F.after(S);
   S.rev++; return S.news.at(-1);
@@ -262,6 +274,14 @@ const best = m => { const [p, X] = [m.home, m.away].flatMap(X => X.players.map(p
 // Noten für die Sieben des Spieltags; ein Sieg zählt etwas mit
 const rate = m => [m.home, m.away].flatMap(X => X.players.filter(p => (p.pos === 'TW' ? p.faced >= 18 : p.sec >= 1200)).map(p => ({ pos: p.pos, id: p.id, last: p.last, team: X.team.id, note: grade(p), x: p.pos === 'TW' ? `${p.saves} von ${p.faced} gehalten` : [`${p.goals} ${p.goals === 1 ? 'Tor' : 'Tore'}`, p.ast ? `${p.ast} ${p.ast === 1 ? 'Vorlage' : 'Vorlagen'}` : ''].filter(Boolean).join(', '), v: rawGrade(p) - (X.score > (X === m.home ? m.away : m.home).score ? .3 : 0) })));
 
+// ---------- Fairness ----------
+// Strafpunkte: Gelb 1, Zeitstrafe 2, Rot 5, Blau 10. Verglichen wird je Spiel
+export const freshFair = () => ({ g: 0, y: 0, two: 0, r: 0, b: 0, s7: 0 });
+export const FAIR = { y: 1, two: 2, r: 5, b: 10 };
+export function fairness(S) {
+  const L = S.teams.map(t => { const f = t.fair || freshFair(), v = Object.entries(FAIR).reduce((n, [k, w]) => n + f[k] * w, 0); return { t, ...f, pts: v, per: f.g ? v / f.g : 0 }; }).sort((a, b) => (b.g > 0) - (a.g > 0) || a.per - b.per || a.s7 - b.s7), g = L.reduce((n, x) => n + x.g, 0);
+  return { list: L, avg: g ? Object.fromEntries(['y', 'two', 'r', 'b', 's7', 'pts'].map(k => [k, L.reduce((n, x) => n + x[k], 0) / g])) : null, from: S.fairFrom ?? S.day };
+}
 // ---------- Ranglisten ----------
 const one = x => x.toFixed(1).replace('.', ',');
 export const RANKS = {
@@ -295,7 +315,7 @@ export function forecast(S, sp = S.sponsor) {
   const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money, shop = 0; const run = F.running(S), more = { ...S.shop.stock }, rest = { ...S.shop.stock }, exp = [e], low = [l];
   for (let d = S.day; d < days(S); d++) for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); if (d < G.reg(S)) pts[h] += 2 * p, pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
-    const w = h === S.me ? p : 1 - p, seen = h === S.me ? crowdFor(S, S.price, a) : 0, gate = h === S.me ? (v => A.take(S, v) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d) + R.expect(S, d, v))(seen) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
+    const w = h === S.me ? p : 1 - p, seen = h === S.me ? crowdFor(S, S.price, a, d - S.day) : 0, gate = h === S.me ? (v => A.take(S, v, S.price, d - S.day) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d) + R.expect(S, d, v))(seen) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
     const o = { p: w, xmas: F.isXmas(matchDate(S, d)), derby: V.isDerby(S.teams, h, a), family: d === S.day && F.family(S) }, sm = run ? F.outlook(S, d, seen, o, more, true) : 0, sl = run ? F.outlook(S, d, seen * .85, { ...o, p: w * .5 }, rest, S.shop.auto, .9) : 0; shop += sm; e += sm; l += sl;
     e += gate + ad - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 + ad - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
   }
@@ -313,7 +333,7 @@ export function afford(S, k, f = forecast(S)) {
 }
 
 // ---------- Zeitung ----------
-function paper(S, before, res, hurt, story, gate, r) {
+function paper(S, before, res, hurt, story, { gate, cap, shut }, r) {
   const now = table(S), nm = id => team(S, id).short, rk = id => before.findIndex(t => t.id === id), out = [], po = G.inPo(S);
   if (po) for (const x of res.filter(x => ![x.h, x.a].includes(S.me))) out.push({ t: `Aufstiegsrunde: ${nm(x.h)} gegen ${nm(x.a)} ${x.hs}:${x.as}`, x: `${x.best.last} traf ${x.best.goals} Mal.` });
   const dz = res.filter(x => ![x.h, x.a].includes(S.me) && V.isDerby(S.teams, x.h, x.a)).sort((a, b) => Math.abs(a.hs - a.as) - Math.abs(b.hs - b.as))[0]; if (dz) out.push({ t: dz.hs === dz.as ? `Kein Sieger im Derby` : `${nm(dz.hs > dz.as ? dz.h : dz.a)} gewinnt das Derby`, x: `${nm(dz.h)} gegen ${nm(dz.a)} endete ${dz.hs}:${dz.as}.` });
@@ -327,7 +347,7 @@ function paper(S, before, res, hurt, story, gate, r) {
   const mineHurt = hurt.filter(x => x.t.id === S.me); for (const { p, ban } of mineHurt) out.push(ban ? { t: `Sperre für ${p.last}`, x: 'Nach der Blauen Karte fehlt er im nächsten Spiel.' } : { t: `${p.last} fällt aus`, x: `Diagnose ${p.injName}, ${weeks(p.inj)} Pause.` });
   if (!mineHurt.length) { const o = hurt.find(x => !x.ban); if (o) out.push({ t: `${o.t.short} bangt um ${o.p.last}`, x: `${o.p.injName}, voraussichtlich ${weeks(o.p.inj)} Pause.` }); }
   const mv = place(S, S.me, S.results.length - 1) - place(S); if (S.results.length > 1 && mv && !po) out.push({ t: `${mine(S).short} ${mv > 0 ? 'klettert' : 'rutscht ab'} auf Platz ${place(S)}`, x: mv > 0 ? r.pick(['Der Vorstand soll beim Mittagessen gelächelt haben.', 'Am Kiosk vor der Halle wird schon gerechnet.']) : r.pick(['Im Umfeld wird es unruhiger.', 'Der Hausmeister sagt, er habe es kommen sehen.']) });
-  if (gate) out.push({ t: gate >= mine(S).cap ? 'Ausverkauft!' : `${gate.toLocaleString('de-DE')} Zuschauer`, x: gate >= mine(S).cap ? `Alle ${gate.toLocaleString('de-DE')} Plätze waren besetzt.` : `Platz wäre für ${mine(S).cap.toLocaleString('de-DE')} gewesen.` });
+  if (gate) out.push({ t: gate >= cap - shut ? 'Ausverkauft!' : `${gate.toLocaleString('de-DE')} Zuschauer`, x: gate >= cap - shut ? `Alle ${gate.toLocaleString('de-DE')} ${shut ? 'freigegebenen ' : ''}Plätze waren besetzt.${shut ? ` ${shut.toLocaleString('de-DE')} waren wegen der Bauarbeiten gesperrt.` : ''}` : `Platz wäre für ${(cap - shut).toLocaleString('de-DE')} gewesen.` });
   return { day: S.day, ...story, items: out.slice(0, 6) };
 }
 
