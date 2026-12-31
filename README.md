@@ -4,7 +4,7 @@ Der Handball-Manager: Verein gründen, Spiele coachen, durch drei Ligen aufsteig
 
 Als Webseite anbieten: In GitHub unter „Settings“, „Pages“ den Zweig `main` und den Ordner `/ (root)` wählen. Das Spiel braucht keinen Server, Spielstände bleiben im Browser der Spieler.
 
-Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigkeiten, kein Build.
+Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigkeiten, kein Build. Die Schriften Saira und Saira Condensed liegen bei (SIL Open Font License, siehe `fonts/OFL.txt`).
 
 | Datei | Aufgabe |
 |---|---|
