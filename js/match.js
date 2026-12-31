@@ -32,6 +32,7 @@ let G = null;
 const U = () => G.m[G.user], fill = (k, h) => { const e = app.querySelector(`[data-h=${k}]`); if (!e || e._h === h) return; const f = document.activeElement, i = e.contains(f) && f.id; e.innerHTML = h; e._h = h; if (i) refocus(i); };
 // o: { m, user, prep: {line,tac,duo}, venue: Hallendaten, remember(line,tac,duo), done(m,n), next, again, back, quick }
 export function playMatch(o) {
+  sound.mood(null); // im Spiel klingt nur die Halle
   const { m, user } = o, seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0, S = m[user], p = o.prep || {}; [m.home.look, m.away.look] = matchColors(m.home.team, m.away.team);
   for (const [k, , x] of OPTS) if (p.tac && Object.hasOwn(x, p.tac[k])) S.tac[k] = p.tac[k];
   S.tac.auto = !!p.tac?.auto; S.tac.quiet = !!p.tac?.quiet; S.tac.focus = 'alle'; applyLine(m, user, p.line); for (const [s, id] of Object.entries(p.duo || {})) m.setDuo(user, s, id);

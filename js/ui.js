@@ -12,6 +12,7 @@ import { save, clubs } from './save.js';
 import { initPics, loadPics } from './pics.js';
 import { onLost } from './store.js';
 import { sound } from './sound.js';
+import { mixer, speaker } from './mixer.js';
 import { app, id as $, esc, num, size, side, seg, dl, wert, clubColors, lookOf, onSize, refocus } from './stage.js';
 
 const store = { get() { try { return JSON.parse(localStorage.getItem('hm-wahl')) || {}; } catch { return {}; } }, set(v) { try { localStorage.setItem('hm-wahl', JSON.stringify(v)); } catch { /* ohne Speicher geht es auch */ } } };
@@ -19,7 +20,7 @@ let raw, teams, here = false; // here: Startbildschirm ist zu sehen
 const refresh = () => { teams = merge(raw, clubs.current); }, look = t => hallOf({ teams, level: t.level, me: null }, t);
 
 function start() {
-  here = true; document.onkeydown = null; onSize(null); app.onpointermove = app.onpointerdown = null; app.scrollTop = 0;
+  here = true; sound.mood('titel'); document.onkeydown = null; onSize(null); app.onpointermove = app.onpointerdown = null; app.scrollTop = 0;
   const w = { me: 'moosach', op: 'eisenbrueck', venue: 'home', diff: 'normal', ...store.get(), l: '1' }, T = id => teams.find(t => t.id === id); if (!T(w.me)) w.me = teams[0].id;
   let mode = 'home';
   const bureau = S => { here = false; migrate(S, teams); office({ S, start }); };
@@ -32,7 +33,7 @@ function start() {
     const eleven = {}; for (const p of [...main.players].sort((a, b) => (b.att + b.gk) - (a.att + a.gk))) eleven[p.pos] ||= p;
     const bg = hall({ inner: mode === 'home' ? `<g transform="translate(-265 20)">${people(5, eleven, lookOf(main))}</g>` : '', day: 5, ...(mode === 'home' && club ? hallOf(old, club) : look(main)), owner: main });
     if (mode === 'home') {
-      app.className = 'v-start'; app.innerHTML = `${bg}<div class="titel" id="home"><h1>Gegenstoß</h1><p>Der Handball-Manager</p></div><section class="glas menu">${old ? `<button id="cont" class="cont" data-act="cont" ${clubs.known ? '' : 'disabled'}>${crest(club)}<span><b>Weiterspielen</b><span>${esc(club.name)}, ${esc(leagueName(old))}, ${old.over ? 'Saison beendet' : `${old.day + 1}. Spieltag`}</span></span></button>` : ''}
+      app.className = 'v-start'; app.innerHTML = `${bg}<div class="titel" id="home"><h1>Gegenstoß</h1><p>Der Handball-Manager</p></div><button class="glas laut" id="klang" data-act="ton" aria-label="Ton und Musik">${speaker()}</button><section class="glas menu">${old ? `<button id="cont" class="cont" data-act="cont" ${clubs.known ? '' : 'disabled'}>${crest(club)}<span><b>Weiterspielen</b><span>${esc(club.name)}, ${esc(leagueName(old))}, ${old.over ? 'Saison beendet' : `${old.day + 1}. Spieltag`}</span></span></button>` : ''}
         ${[['found', 'Verein gründen', 'Eigener Name, Wappen und Trikot, Start in der untersten Liga'], ['season', 'Verein übernehmen', `Einer von ${raw.filter(t => t.level < 4).length} Vereinen aus drei Ligen`], ['single', 'Einzelspiel', 'Nur ein Spiel, ohne Saison'], ['edit', 'Editor', 'Vereine, Spieler und Ligen umbenennen'], ['places', 'Spielstände', wait ? 'Laden, kopieren und sichern' : `${save.list().filter(x => x.S).length} von ${save.size} Plätzen belegt, laden und sichern`]].map(([k, n, x]) => `<button class="wahl" id="m-${k}" data-act="mode" data-v="${k}" ${wait && k !== 'single' ? 'disabled' : ''}><b>${n}</b><span>${x}</span></button>`).join('')}<p>${wait ? 'Dein Spielstand wird gesucht …' : `${esc(save.where)} Alle mitgelieferten Vereine und Spieler sind erfunden.`}</p></section>`; return refocus(focus);
     }
     if (w.op === w.me || !T(w.op)) w.op = teams.find(t => t.id !== w.me).id; const one = mode === 'single', t = T(w.me), list = (k, n) => `<div class="wahlliste"><h2>${n}</h2>${teams.filter(x => keyOf(x) === w.l && (k === 'me' || x.id !== w.me)).sort((a, b) => strength(b) - strength(a)).map(x => row(k, x)).join('')}</div>`, top = [...t.players].sort((a, b) => b.att - a.att).slice(0, 3);
@@ -41,7 +42,7 @@ function start() {
       <nav class="leiste"><button id="zurueck" data-act="mode" data-v="home">Zurück</button><i></i>${one ? `<button class="vor" id="venue" data-act="venue">${w.venue === 'home' ? 'Heimspiel' : 'Auswärtsspiel'} (tauschen)</button>` : ''}<button class="weiter" id="go" data-act="go"><b>${one ? 'In die Halle' : 'Übernehmen'}</b><span>${one ? esc(T(w.venue === 'home' ? w.me : w.op).hall) : esc(t.short)}</span></button></nav>`; refocus(focus);
   }
   const ACT = {
-    cont: () => bureau(save.open()), me(v) { w.me = v; }, op(v) { w.op = v; }, l(v) { w.l = v; }, diff(v) { w.diff = v; }, venue() { w.venue = w.venue === 'home' ? 'away' : 'home'; },
+    ton() { mixer(() => here && draw('klang')); return false; }, cont: () => bureau(save.open()), me(v) { w.me = v; }, op(v) { w.op = v; }, l(v) { w.l = v; }, diff(v) { w.diff = v; }, venue() { w.venue = w.venue === 'home' ? 'away' : 'home'; },
     mode(v) { if (v === 'places') return places(); if (['found', 'season'].includes(v) && !save.free()) return places('Alle Plätze sind belegt. Lösche zuerst einen Spielstand. Du kannst ihn vorher als Datei sichern.'); mode = v; if (v === 'edit') { here = false; app.onclick = null; clubColors(T(w.me)); editor({ app, raw, teams: () => teams, refresh, back: start }); return false; } if (v === 'found') { here = false; app.onclick = null; colorsForForm(); found({ app, back: start, done: (c, diff, seed) => begin(null, seed, { club: c, diff }) }); return false; } if (v !== 'home' && keyOf(T(w.me)) !== w.l) w.l = keyOf(T(w.me)); },
     go() { store.set(w); sound.wake(); if (mode === 'single') { w.venue === 'home' ? single(w.me, w.op, 'home') : single(w.op, w.me, 'away'); return false; } begin(w.me, (Date.now() ^ (Math.random() * 1e9)) >>> 0, { diff: w.diff }); return false; },
   };

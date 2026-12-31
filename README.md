@@ -43,7 +43,9 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `tools/seasons.mjs` | rechnet ganze Spielzeiten durch: `node tools/seasons.mjs 8` |
 | `js/pace.js` | Zeitbudget eines Spiels |
 | `js/effects.js` | Wirkung der Taktik und Urteil des Co-Trainers |
-| `js/sound.js` | erzeugte Klänge |
+| `js/sound.js`, `js/noises.js` | Tonpult: Musik, Kulisse, Effekte und erzeugte Geräusche |
+| `js/mixer.js` | Fenster „Ton und Musik“ mit den Reglern |
+| `musik/` | eigene Musikstücke, Noten und Instrumente dazu in `tools/musik.js` |
 | `js/ui.js` | Einstieg und Startbildschirm |
 | `tools/weeks.mjs` | spielt Saisons Tag für Tag mit zufälligen Entscheidungen durch: `node tools/weeks.mjs 4` |
 | `tools/simulate.mjs` | Kontrolle der Balance: `npm run sim -- 1000 spiele` oder `npm run sim -- 400 taktik` |

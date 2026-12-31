@@ -31,3 +31,6 @@
 .ezz{display:grid;grid-template-columns:1fr 1fr;gap:6px}.frisch .ezz .ez{display:block;line-height:1.2;padding:4px 10px;margin:0}.ezz .ez b,.ezz .ez span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v-tr .frisch{padding-block:10px}
 .v-ra .raumk{padding-block:10px;gap:5px;line-height:1.25}.v-ra .nae{gap:4px;padding-top:6px}.regler{gap:6px}.regler .sg button{padding:0 9px}
 .raumk .nae .knopf{position:sticky;bottom:0}.v-ra .raumk .nae{position:sticky;bottom:-10px;margin-inline:-16px;padding:6px 16px 10px;background:#1b1315}
+/* Mischpult */
+.laut{width:48px;height:48px;display:grid;place-items:center;border-radius:8px;color:#fff}.laut svg{width:28px;height:28px}.tafel .laut{position:absolute;left:228px;top:18px}.laut:hover{background:#ffffff1f}.laut.glas{left:16px;bottom:16px;padding:0}
+.pultreihe label{display:grid;grid-template-columns:5em 1fr 2.4em;gap:14px;align-items:center;min-height:52px;font-size:18px}.pultreihe input{width:100%;height:44px;margin:0;accent-color:var(--navy)}.pultreihe output{text-align:right;font-weight:700}
