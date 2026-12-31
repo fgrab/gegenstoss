@@ -34,3 +34,7 @@
 /* Mischpult */
 .laut{width:48px;height:48px;display:grid;place-items:center;border-radius:8px;color:#fff}.laut svg{width:28px;height:28px}.tafel .laut{position:absolute;left:228px;top:18px}.laut:hover{background:#ffffff1f}.laut.glas{left:16px;bottom:16px;padding:0}
 .pultreihe label{display:grid;grid-template-columns:5em 1fr 2.4em;gap:14px;align-items:center;min-height:52px;font-size:18px}.pultreihe input{width:100%;height:44px;margin:0;accent-color:var(--navy)}.pultreihe output{text-align:right;font-weight:700}
+/* Einzeltraining in der Jugend */
+.einzel{display:flex;align-items:center;gap:8px;padding:6px 0 8px;font-size:16px}.einzel>*{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:8px}.einzel>b{padding:0 4px 0 0}.einzel button{background:var(--navy);color:#fff;font-weight:700}.einzel button span{font-weight:400}.einzel i{font-style:normal;border:2px dashed #b9ad96;color:#5d554a}
+.einz{font:600 14px/1 Saira,sans-serif;background:var(--navy);color:#fff;border-radius:4px;padding:3px 6px;margin-left:8px;white-space:nowrap}
+.mite{white-space:nowrap}.mite button{width:auto!important;display:inline-block!important}
