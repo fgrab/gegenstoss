@@ -21,7 +21,7 @@ export const PARTS = {
   anfahrt: { name: 'Anfahrt', steps: ['Schulparkplatz', 'Großer Parkplatz', 'Pendelbusse', 'Eigene Haltestelle'], care: 70 },
 };
 // Zwei Gruppen für die Anzeige
-export const GROUPS = { bau: ['Halle', ['halle', 'steh', 'ambiente', 'anzeige', 'licht', 'kabine', 'anfahrt']], geld: ['Geschäft', ['banden', 'vip', 'imbiss', 'laden']] };
+export const GROUPS = { bau: ['Halle', ['halle', 'steh', 'ambiente', 'anzeige', 'licht', 'anfahrt']], geld: ['Geschäft', ['banden', 'vip', 'imbiss', 'laden']] };
 export const KEYS = Object.keys(PARTS), STAND = 300; // Stehplätze je Block
 const BASE = { 1: { halle: 0, steh: 0, banden: 2, anzeige: 1, kabine: 1, imbiss: 2, ambiente: 2, licht: 1, vip: 1, laden: 1, anfahrt: 2 }, 2: { halle: 0, steh: 0, banden: 1, anzeige: 1, kabine: 1, imbiss: 1, ambiente: 1, licht: 1, vip: 0, laden: 0, anfahrt: 1 }, 3: { halle: 0, steh: 0, banden: 0, anzeige: 0, kabine: 0, imbiss: 0, ambiente: 0, licht: 0, vip: 0, laden: 0, anfahrt: 0 } };
 export const typical = (l, k) => BASE[l || 1][k];
