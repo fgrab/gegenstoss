@@ -39,10 +39,10 @@ export function playMatch(o) {
   S.tac.auto = !!p.tac?.auto; S.tac.quiet = !!p.tac?.quiet; S.tac.focus = 'alle'; applyLine(m, user, p.line); for (const [s, id] of Object.entries(p.duo || {})) m.setDuo(user, s, id);
   const g = G = { o, m, user, speed: 1, paused: true, started: false, skip: false, t: 0, half: 1, att: 'home', pick: null, duo: false, say: [], feed: [], scenes: [], flow: [[0, 0]], marks: [], score: [0, 0], change: null, told: new Set(), pens: [], quiet: new Set(), tipAt: 0, logN: 0, calls: [], dir: new Director(makeRng(seed + 9)), bag: { r: makeRng(seed + 5), seen: {} } };
   colors({ hc: m.home.look.color, ac: m.away.look.color }); resetCourt(); app.className = 'v-spiel'; app.onclick = click; app.onpointermove = app.onpointerdown = null;
-  app.innerHTML = `${hall({ day: 5, ...o.venue, owner: m.home.team, inner: '<g id="fld"></g>', proj: gameCam(.6) })}<header class="tafel gross"><div class="led" data-h="led"></div></header><button id="ton" class="ton" data-act="ton"></button>
+  app.innerHTML = `${hall({ day: 5, ...o.venue, owner: m.home.team, inner: '<g id="fld"></g>', proj: gameCam(.6) })}<header class="tafel gross"><div class="led" data-h="led"></div></header><button id="ton" class="ton" data-act="ton"></button><div data-h="back"></div>
     <section class="glas feld"><h2>Auf dem Feld</h2><div data-h="line"></div></section><section class="glas bank"><h2>Bank</h2><div data-h="bench"></div></section><div class="ruf" id="ruf" aria-hidden="true"></div>
     <div class="unten"><div class="wort" data-h="say" aria-live="polite"></div><div class="coach" data-h="coach" aria-live="polite"></div><div class="pult"><div class="tasten" data-h="ctl"></div><div class="verlauf" data-h="flow"></div><div class="takt" data-h="tac"></div></div></div>`;
-  onSize(mount); mount(); give(m, 'home', 'RM'); g.exp = expected(m, user); g.coach = { text: `${o.note ? `${o.note} ` : ''}${g.exp.text} Aufstellung und Taktik kannst du noch ändern.` }; crowdSound(g); paint();
+  onSize(mount); mount(); give(m, 'home', 'RM'); g.exp = expected(m, user); g.coach = { text: `${o.note ? `${o.note} ` : ''}${g.exp.text} Aufstellung und Taktik kannst du noch ändern.` }; crowdSound(g); g.was = JSON.stringify(preset()); paint();
   document.onkeydown = e => { if (G !== g) return; if (e.key === 'Escape' && !g.answer) { shut(); g.pick = null; paint(); } if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); act.play(); } };
   if (o.quick) act.end();
 }
@@ -102,6 +102,7 @@ function holeBox(pen) {
   return `<p><b>Unterzahl bis ${clock(pen.until)}:</b> Welcher Platz bleibt leer?${better ? ` Co-Trainer: ${POS_NAME[idea]}.` : ''}</p><div class="loch" role="group" aria-label="Leerer Platz">${FIELD.map(s => `<button id="l-${s}" data-act="hole" data-v="${s}" class="${better && s === idea ? 'ja' : ''}" aria-pressed="${s === pen.slot}" aria-label="${POS_NAME[s]}" ${shut.includes(s) && s !== pen.slot ? 'disabled' : ''}>${s}</button>`).join('')}</div><button id="l-x" data-act="holex" aria-label="So lassen">×</button>`;
 }
 const parts = {
+  back: () => (!G.started && G.o.back ? '<button id="c-back" class="ton zurueck" data-act="back">‹ Zurück zur Aufstellung</button>' : ''),
   led: () => `${side(G.m.home.team, 0, strong('home'))}<strong>${String(G.score[0]).padStart(2, '0')}</strong><time id="uhr"><b>${clock(G.t)}</b><small>${G.over ? 'Ende' : `${G.half}. Halbzeit`}</small></time><strong>${String(G.score[1]).padStart(2, '0')}</strong>${side(G.m.away.team, 1, strong('away'))}${pens()}`,
   line: () => { const S = U(), sg = suggestions(G.m, S); return SLOTS.map(s => card(S.by[S.line[s]], s, sg[s])).join(''); },
   bench: () => G.m.bench(U()).sort((a, b) => SLOTS.indexOf(a.pos) - SLOTS.indexOf(b.pos)).map(p => card(p)).join(''),
@@ -116,11 +117,15 @@ const paint = (...k) => { if (!G || !$('fld')) return; for (const x of k.length 
 function ruf(text, kind, look) { const r = $('ruf'); if (!r) return; r.textContent = text; r.className = 'ruf'; void r.offsetWidth; r.className = `ruf an ${kind}`; r.style.background = look?.color || '#fff'; r.style.color = look?.ink || '#1b1315'; r.style.animationDuration = `${1.9 / Math.sqrt(G.speed)}s`; }
 const say = (text, label) => { G.coach = { text, label }; };
 
+// Was vor dem Anwurf eingestellt ist
+const preset = () => [{ ...U().line }, { ...U().tac, focus: 'alle', call: 0 }, { ...U().duo }];
+
 // ---------- Bedienung ----------
 function click(e) { const b = e.target.closest('[data-act],[data-fp]'); if (!b || b.disabled) { if (e.target.classList?.contains('over') && G && !G.answer) shut(); return; } if (b.dataset.fp) act.tap(b.dataset.fp); else act[b.dataset.act]?.(b.dataset.v); }
 const act = {
-  play() { const g = G; if (!g.started) { g.started = true; g.paused = false; g.coach = null; g.pick = null; g.o.remember?.({ ...U().line }, { ...U().tac, focus: 'alle', call: 0 }, { ...U().duo }); sound.wake(); loop(g); } else { g.paused = !g.paused; if (g.kick) { g.kick = false; g.pick = null; g.duo = false; g.say = []; ruf('2. Halbzeit'); } } paint(); },
+  play() { const g = G; if (!g.started) { g.started = true; g.paused = false; g.coach = null; g.pick = null; g.o.remember?.(...preset()); sound.wake(); loop(g); } else { g.paused = !g.paused; if (g.kick) { g.kick = false; g.pick = null; g.duo = false; g.say = []; ruf('2. Halbzeit'); } } paint(); },
   speed() { G.speed = { 1: 2, 2: 4, 4: 1 }[G.speed]; paint('ctl'); }, ton() { sound.toggle(); paint(); }, to() { if (G.m.canTimeout(G.user)) U().wantTO = true; paint('ctl'); },
+  back() { const g = G; if (g.started || !g.o.back) return; const now = preset(), changed = JSON.stringify(now) !== g.was; sound.hall(null); G = null; document.onkeydown = null; onSize(null); g.o.back(...(changed ? now : [])); },
   end() { const g = G; sound.hall(null); if (!g.started) act.play(); g.skip = true; g.paused = g.kick = false; g.pick = null; U().tac.auto = true; g.answer?.(undefined); },
   log() { over(`<h1>Spielbogen</h1><p>Vor dem Spiel: ${esc(G.exp.text)}</p><ul class="bogen">${G.feed.map(f => `<li class="${f.k}"><span>${clock(f.t)}</span><span>${esc(f.x)}</span><b>${f.s}</b></li>`).join('') || '<li>Noch ist nichts passiert.</li>'}</ul><h2>Was deine Taktik bringt</h2><div class="fx2">${G.logN ? [...OPTS.map(x => [x[0], x[1]]), ['focus', 'Angriff']].map(([k, l]) => [l, fxRows(seen(), G.user, k)]).filter(x => x[1]).map(([l, x]) => `<div><h3>${l}</h3>${x}</div>`).join('') : '<p>Dafür braucht es ein paar Angriffe.</p>'}</div><div class="acts"><button class="knopf main" id="zu" data-act="shut">Schließen</button></div>`); }, shut,
   tap(i) { // erst wer raus soll, dann wer kommt; oder umgekehrt

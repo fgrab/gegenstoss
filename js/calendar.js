@@ -119,6 +119,7 @@ export function entries(S) {
   }
   if (!sun) {
     const c = S.youth.cand.find(p => p.id === S.youth.fresh), old = Y.leaving(S); if (c) add('talent', 0, `Talent entdeckt: ${c.name} ${c.last}`, `${c.age} Jahre, ${c.pos}. Er überlegt noch drei Wochen, ob er in deine A-Jugend kommt.`, { go: ['team', 'jugend', 'Zur Jugend'] });
+    for (const [id, l] of S.youth.over || []) { const p = Y.get(S, id), q = l.map(x => me.players.find(y => y.id === x)).filter(Boolean); if (p && q.length) add(`over${id}`, 0, `${p.last} hat ${q.map(x => x.last).join(' und ')} überholt`, `Der Jugendtrainer hält ${p.name} ${p.last} (${p.age}) auf ${p.pos} inzwischen für stärker. ${Y.would(S, p)}`, { go: ['team', 'jugend', 'Zur Jugend'] }); }
     if (S.staff.news) add('jobs', 0, 'Neue Bewerbungen liegen vor', 'Für jeden Posten im Verein gibt es neue Kandidaten.', { go: ['verein', 'stab', 'Zu den Mitarbeitern'] });
     if (old.length && S.day === reg(S) - 3) add('alt', 0, old.length > 1 ? `${old.length} Talente sind bald zu alt für die A-Jugend` : `${old[0].last} ist bald zu alt für die A-Jugend`, `${old.map(p => `${p.last} (${p.pos})`).join(', ')}. Hol sie bis zum Saisonwechsel in die Mannschaft, sonst verlassen sie den Verein.`, { go: ['team', 'jugend', 'Zur Jugend'] });
   }

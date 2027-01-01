@@ -47,11 +47,18 @@ function check(S) {
   for (const t of teams) { if (t !== me && t.players.length !== 16) throw new Error('Kadergröße'); if (new Set(t.players.map(p => p.nr)).size !== t.players.length && t === me) throw new Error('Rückennummer doppelt'); if (t !== me && t.players.some(p => p.pay || p.till)) throw new Error('fremder Vertrag'); for (const pos of ['TW', 'LA', 'RL', 'RM', 'RR', 'RA', 'KR']) if (!t.players.some(p => p.pos === pos)) throw new Error('Position leer'); }
   if (me.players.length < 14 || me.players.length > 20 || me.players.filter(p => p.pos === 'TW').length < 2 || me.players.some(p => !p.till || !(p.pay > 0) || p.till < S.year)) throw new Error(`eigener Kader ${me.players.length}`);
 }
+// Bank und Tribüne tauschen; der Kader bleibt dabei vollständig, fit und hat einen Torhüter
+function tribuene(S, r, n) {
+  const ok = () => { const q = Z.squad(S), fit = Z.men(S).filter(p => !p.inj && !p.ban); if (q.length !== Math.min(16, fit.length) || new Set(q).size !== q.length || q.some(p => !fit.includes(p)) || !q.some(p => p.pos === 'TW')) throw new Error('Spieltagskader'); return [q, fit.filter(p => !q.includes(p))]; };
+  if (r.chance(.1)) S.kader = null; const [q, weg] = ok(); if (!weg.length) return; const into = r.pick(weg), raus = r.pick(q.filter(p => into.pos === 'TW' || p.pos !== 'TW')), fest = [...Object.values(S.line || {}), ...Object.values(S.duo || {})]; if (fest.includes(raus.id)) return;
+  Z.reseat(S, into.id, raus.id); const [neu] = ok(); if (!neu.includes(into) || neu.includes(raus)) throw new Error('Tausch mit der Tribüne'); n('Tribüne');
+}
 // Personal und Jugend, ebenfalls ohne Sinn und Verstand
 function verein(S, r) {
   const n = k => { did[k] = (did[k] || 0) + 1; }, k = r.pick(Object.keys(M.ROLES)), j = S.staff.jobs[k], y = S.youth.list; if (j.length && M.hire(S, k, r.pick(j).id)) n('eingestellt'); if (r.chance(.15) && M.dismiss(S, k)) n('entlassen'); if (S.youth.cand.length && Y.invite(S, S.youth.cand[0].id)) n('eingeladen');
-  if (y.length) { Y.toggle(S, r.pick(y).id); if (r.chance(.12) && Y.promote(S, r.pick(S.youth.list).id)) n('hochgeholt'); if (r.chance(.08) && S.youth.list.length && Y.drop(S, r.pick(S.youth.list).id)) n('verabschiedet'); }
+  if (y.length) { Y.toggle(S, r.pick(y).id); if (r.chance(.5) && Y.toggleDual(S, r.pick(y).id)) n('Doppelspielrecht'); if (r.chance(.12) && Y.promote(S, r.pick(S.youth.list).id)) n('hochgeholt'); if (r.chance(.08) && S.youth.list.length && Y.drop(S, r.pick(S.youth.list).id)) n('verabschiedet'); }
   for (const p of [...S.youth.list, ...S.youth.cand]) { const [a, b] = Y.guess(S, p); if (!(b > a && a >= Math.round(Z.main(p)) && p.age >= 15 && p.age <= 18)) throw new Error('Talent'); if (Z.mine(S).players.some(q => q.id === p.id)) throw new Error('doppelt in Jugend und Mannschaft'); }
+  const du = S.youth.dual || []; if (du.length > Y.DUAL.max || du.some(id => !(Y.get(S, id)?.age >= Y.DUAL.min)) || new Set(Z.men(S).map(p => p.nr)).size !== Z.men(S).length) throw new Error('Doppelspielrecht'); tribuene(S, r, n);
   if (S.youth.list.length > 14 || S.youth.boost.some(id => !Y.get(S, id))) throw new Error('Jugendkader'); if (!M.at(S, 'co')) throw new Error('kein Co-Trainer'); for (const [k, p] of Object.entries(S.staff.team)) if (!(p.pay > 0) || bad(M.ROLES[k].does(p.stars))) throw new Error('Personal'); check(S);
 }
 // Fans und Fanshop: wahllos bestellen, Preise drehen, Aktionen starten

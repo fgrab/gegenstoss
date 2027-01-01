@@ -47,6 +47,8 @@ export const mine = S => team(S, S.me);
 export const hasCo = S => { const p = M.at(S, 'co'); return p ? `${M.title('co', p)} ${p.last}` : 'Dein Co-Trainer'; };
 export const main = p => (p.pos === 'TW' ? p.gk : p.att * .6 + p.def * .4);
 export const days = S => S.fixtures.length;
+export const men = S => [...mine(S).players, ...Y.dual(S)]; // alle, die für die Mannschaft spielen dürfen
+const roster = (S, t) => (t.id === S.me ? men(S) : t.players);
 export const ready = t => t.players.filter(p => !p.inj && !p.ban);
 export function strength(t) {
   const a = ready(t), f = a.filter(p => p.pos !== 'TW').map(p => (p.att + p.def) / 2).sort((x, y) => y - x).slice(0, 9), g = Math.max(40, ...a.filter(p => p.pos === 'TW').map(p => p.gk));
@@ -141,7 +143,7 @@ export function table(S, upTo = S.results.length) { upTo = Math.min(upTo, G.reg(
 }
 export const place = (S, id = S.me, upTo) => table(S, upTo).findIndex(t => t.id === id) + 1;
 export function next(S) { const f = S.fixtures[S.day]?.find(x => x.includes(S.me)); return f && { home: f[0], away: f[1], venue: f[0] === S.me ? 'home' : 'away', op: f[0] === S.me ? f[1] : f[0] }; }
-export const scorers = S => S.teams.flatMap(t => t.players.map(p => ({ p, t }))).filter(x => x.p.s.goals).sort((a, b) => b.p.s.goals - a.p.s.goals);
+export const scorers = S => S.teams.flatMap(t => roster(S, t).map(p => ({ p, t }))).filter(x => x.p.s.goals).sort((a, b) => b.p.s.goals - a.p.s.goals);
 
 // ---------- Trainingswoche ----------
 export function autoPlan(S, t = mine(S), mode = S.plan.mode) {
@@ -154,7 +156,7 @@ export function autoPlan(S, t = mine(S), mode = S.plan.mode) {
 // Entscheidungen der laufenden Woche gehen vor, sonst gilt der Co-Trainer oder die eigene Vorgabe
 export const currentPlan = S => { const w = S.wk?.pick || {}, p = S.plan.auto ? autoPlan(S) : { focus: S.plan.focus, intens: S.plan.intens }; return { focus: w.focus || p.focus, intens: w.intens || p.intens, mon: w.mon || 'aus' }; };
 export function recovered(S, p, plan, own = true) {
-  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + ({ frei: 5, lauf: -3 }[plan.mon] || 0) + (own ? S.up.physio * 3 + (S.up.kabine || 0) * 2 + M.rest(S) : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
+  const back = RULES.recover[plan.intens] + (plan.focus === 'erholung' ? 14 : 0) + (plan.focus === 'kondition' ? -3 : 0) + ({ frei: 5, lauf: -3 }[plan.mon] || 0) + (own ? S.up.physio * 3 + (S.up.kabine || 0) * 2 + M.rest(S) : 0) - (own && S.extra?.includes(p.id) ? 4 : 0) - (own && Y.isDual(S, p.id) ? Y.DUAL.load : 0) - Math.max(0, p.age - 28) * .7 + (p.stamina - 70) * .2;
   return clamp(p.fresh + back + Math.max(0, 62 - p.fresh) * .45, 20, 100); // wer ganz leer ist, erholt sich am stärksten
 }
 function develop(S, t, plan, r) {
@@ -229,19 +231,24 @@ export function turnout(S) {
 // ---------- Spieltag ----------
 const guest = (S, h, a) => ({ ...team(S, a), players: V.tire(team(S, a).players, V.guestTired(S, team(S, h), team(S, a))) });
 export function autoMatch(S, h, a) { const m = new Match({ home: team(S, h), away: guest(S, h, a), user: null, seed: rngAt(S, h.length * 7 + S.teams.findIndex(t => t.id === h) * 13).int(1, 1e9) }), g = m.play(); let x = g.next(); while (!x.done) x = g.next(); return m; }
-// Höchstens 16 Spieler stehen im Spieltagskader: Aufgestellte, zwei Torhüter, je Position die zwei Besten, dann die Stärksten
+// Höchstens 16 Spieler stehen im Spieltagskader: Aufgestellte, dann die eigene Auswahl (S.kader). Was offen ist, füllt der Co-Trainer: zwei Torhüter, je Position die zwei Besten, dann die Stärksten
+export const SEATS = 16;
 export function squad(S) {
-  const l = ready(mine(S)); if (l.length <= 16) return l; const set = new Set([...Object.values(S.line || {}), ...Object.values(S.duo || {})]), rank = p => l.filter(x => x.pos === p.pos && main(x) > main(p)).length;
-  const v = p => (set.has(p.id) ? 1000 : 0) + (rank(p) < 2 ? 500 : p.pos === 'TW' ? -500 : 0) + main(p); return [...l].sort((a, b) => v(b) - v(a)).slice(0, 16);
+  const l = ready({ players: men(S) }); if (l.length <= SEATS) return l; const own = new Set(S.kader || []), set = new Set([...Object.values(S.line || {}), ...Object.values(S.duo || {})]), rank = p => l.filter(x => x.pos === p.pos && main(x) > main(p)).length;
+  const v = p => (set.has(p.id) ? 4000 : 0) + (own.has(p.id) ? 2000 : 0) + (rank(p) < 2 ? 500 : p.pos === 'TW' ? -500 : 0) + main(p); const s = [...l].sort((a, b) => v(b) - v(a)), in_ = s.slice(0, SEATS), tw = p => p.pos === 'TW'; if (!in_.some(tw) && s.some(tw)) in_[SEATS - 1] = s.find(tw); return in_;
+}
+// Tauscht Bank und Tribüne. Wer gerade verletzt oder gesperrt ist, behält seinen Platz in der Auswahl
+export function reseat(S, into, out) {
+  const cur = squad(S).map(p => p.id), gone = men(S).filter(p => (p.inj || p.ban) && S.kader?.includes(p.id)).map(p => p.id); S.kader = [...cur.filter(id => id !== out), ...gone, into]; for (const k in S.duo) if (S.duo[k] === out) delete S.duo[k]; S.rev++;
 }
 export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge + (S.spur?.d === S.day ? S.spur.v : 0), floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
   const soft = m.home.team.id === S.me ? 1 - A.FLOOR.hurt * upLevel(S, 'boden') : 1; if (!G.inPo(S)) for (const [X, O] of [[m.home, m.away], [m.away, m.home]]) { const f = (team(S, X.team.id).fair ||= freshFair()), n = k => X.players.filter(p => p[k]).length; f.g++; f.y += n('yellow'); f.two += X.st.two; f.r += n('red'); f.b += n('blue'); f.s7 += O.st.seven; }
   for (const X of [m.home, m.away]) {
     const t = team(S, X.team.id);
-    for (const p of t.players) { if (p.inj) { p.inj--; p.s.miss = (p.s.miss || 0) + 1; } if (p.ban) p.ban--; p.lastMin = 0; } // Spiel ausgesetzt
+    for (const p of t.id === S.me ? [...t.players, ...(S.youth?.list || []).filter(p => p.s)] : t.players) { if (p.inj) { p.inj--; p.s.miss = (p.s.miss || 0) + 1; } if (p.ban) p.ban--; p.lastMin = 0; } // Spiel ausgesetzt
     for (const q of X.players) {
-      const p = t.players.find(x => x.id === q.id), g = grade(q), min = q.sec / 60; p.fresh = Math.round(q.energy); p.lastMin = min; p.lastGrade = g;
+      const p = roster(S, t).find(x => x.id === q.id), g = grade(q), min = q.sec / 60; p.fresh = Math.round(q.energy); p.lastMin = min; p.lastGrade = g;
       if (min >= 1 || q.shots || q.faced) { const s = p.s; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7], ['yel', q.yellow], ['red', +q.red], ['blue', +!!q.blue]]) s[k] = (s[k] || 0) + v; s.grades += g || 3.5; }
       p.mood = clamp(p.mood * .75 + (g ? (3.4 - g) * .8 : 0) + r.norm() * .5, -5, 5);
       if (q.blue) { p.ban = 1; hurt.push({ t, p, ban: true }); }
@@ -255,7 +262,7 @@ export function finishDay(S, um, story) {
   const r = rngAt(S, 3), n = next(S), before = table(S), hurt = [], res = [], rated = [], gate = n.venue === 'home' ? crowdFor(S) : 0;
   for (const [h, a] of S.fixtures[S.day]) { const m = [h, a].includes(S.me) ? um : autoMatch(S, h, a); res.push({ h, a, hs: m.home.score, as: m.away.score, best: best(m) }); rated.push(...rate(m)); book(S, m, r, hurt); }
   S.statsFrom ??= S.day; S.fairFrom ??= S.day; const seven = SLOTS.map(pos => rated.filter(x => x.pos === pos).sort((a, b) => a.v - b.v)[0]).filter(Boolean), star = [...seven].sort((a, b) => a.v - b.v)[0];
-  for (const x of seven) { const p = team(S, x.team).players.find(p => p.id === x.id); p.s.best = (p.s.best || 0) + 1; }
+  for (const x of seven) { const p = roster(S, team(S, x.team)).find(p => p.id === x.id); p.s.best = (p.s.best || 0) + 1; }
   S.results.push(res);
   const my = res.find(x => [x.h, x.a].includes(S.me)), d = (my.h === S.me ? 1 : -1) * (my.hs - my.as), items = [];
   if (gate) { items.push(['Eintritt', Math.round(A.take(S, gate) * F.ticket(S))]); }
@@ -292,7 +299,7 @@ export const RANKS = {
   note: ['Beste Note', (p, S) => (p.s.games >= S.results.length * .6 && p.s.games ? 7 - p.s.grades / p.s.games : 0), v => one(7 - v)], best: ['Sieben des Spieltags', p => p.s.best || 0], two: ['Zeitstrafen', p => p.s.two],
 };
 export const SINCE = ['ast', 'punkte', 'g7', 'won', 'k7', 'best']; // erst später eingeführt, alte Spielstände zählen ab dann
-export function ranking(S, k) { const [, f, show = v => v] = RANKS[k]; return S.teams.flatMap(t => t.players.map(p => ({ p, t, v: f(p, S) }))).filter(x => x.v > 0).sort((a, b) => b.v - a.v).map(x => ({ ...x, text: show(x.v) })); }
+export function ranking(S, k) { const [, f, show = v => v] = RANKS[k]; return S.teams.flatMap(t => roster(S, t).map(p => ({ p, t, v: f(p, S) }))).filter(x => x.v > 0).sort((a, b) => b.v - a.v).map(x => ({ ...x, text: show(x.v) })); }
 
 // ---------- Kader einschätzen ----------
 export const room = p => { const x = p.pot - main(p); return x >= 8 ? 'viel' : x >= 3 ? 'etwas' : 'kaum'; };

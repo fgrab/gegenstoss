@@ -31,6 +31,6 @@ function trade(S, max) {
 function staff(S) { for (const k of ['jugend', 'co', 'scout', 'athletik', 'tor']) { const c = S.staff.jobs[k].filter(p => p.stars > M.stars(S, k)).sort((a, b) => b.stars / b.pay - a.stars / a.pay)[0]; if (c && Z.forecast(S).end - (c.pay - (M.at(S, k)?.pay || 0)) * S.fixtures.length > S.money * .8) M.hire(S, k, c.id); } }
 function young(S, end) {
   for (const c of [...S.youth.cand]) if (c.fee < S.money * .2) Y.invite(S, c.id); S.youth.boost = [...S.youth.list].sort((a, b) => Y.guess(S, b)[1] - Y.guess(S, a)[1]).slice(0, 2).map(p => p.id);
-  for (const p of end ? Y.leaving(S) : S.youth.list.filter(p => Y.share(S, p) <= 2)) { stat.all.push(Z.main(p) - Z.lv(S).ref); if (Y.share(S, p) <= 3 && !Y.full(S)) { stat.up++; if (Z.main(p) > Z.lv(S).ref - 4) stat.big++; Y.promote(S, p.id); } }
+  for (const p of end ? Y.leaving(S) : S.youth.list.filter(p => Y.share(S, p) <= 2)) { stat.all.push(Z.main(p) - Z.lv(S).ref); if (Y.share(S, p) <= 3 && !Y.full(S) && p.age >= Y.DUAL.min) { stat.up++; if (Z.main(p) > Z.lv(S).ref - 4) stat.big++; Y.promote(S, p.id); } }
 }
 const q = stat.all.sort((a, b) => a - b), at = f => q.length ? q[Math.floor(q.length * f)].toFixed(1) : '-'; if (buy !== 'nicht') console.log(`Talente je Saison hochgeholt ${(stat.up / N / Y_).toFixed(1)}, davon fast Liganiveau ${(stat.big / N / Y_).toFixed(1)}; Stärke mit 18 gegen Liga: ${at(.1)}/${at(.5)}/${at(.9)}`);

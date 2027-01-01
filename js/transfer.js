@@ -3,7 +3,7 @@
 import * as Z from './season.js';
 import { SLOTS } from './engine.js';
 import * as F from './fans.js';
-import { fill } from './youth.js';
+import { fill, dual } from './youth.js';
 import { reg, pace } from './leagues.js';
 import { makeRng } from './rng.js';
 
@@ -87,19 +87,19 @@ export function offerPay(S, id, pay) { // Gebot an den Spieler
   d.k = Math.max(d.km, d.k - (d.k - d.km) * .5); d.msg = `${gap > .28 ? `${p.last} schüttelt den Kopf.` : gap > .1 ? `Das ist ${p.last} zu wenig.` : `${p.last} zögert noch.`} Er möchte ${eur(wish(S, d))} je Spieltag.`; return { msg: d.msg };
 }
 const log = (S, p, from, to, fee) => { S.tm.moves.unshift({ day: S.day, last: p.last, name: p.name, pos: p.pos, age: p.age, from: from?.id || '', to: to?.id || '', fee }); S.tm.moves.length = Math.min(S.tm.moves.length, 60); };
-const number = (t, p) => { const used = new Set(t.players.filter(x => x !== p).map(x => x.nr)); for (let n = p.nr; used.has(p.nr); n = n % 98 + 2) p.nr = n; };
+export const number = (t, p, more = []) => { const used = new Set([...t.players, ...more].filter(x => x !== p).map(x => x.nr)); for (let n = p.nr; used.has(p.nr); n = n % 98 + 2) p.nr = n; };
 function fillGap(S, t, p, r) { // der abgebende Verein holt Ersatz, damit sein Kader vollständig bleibt
   const n = Z.makePlayer(r, `${t.id}-e${S.year}-${S.tm.n++}`, p.pos, Z.main(p) - r.range(0, 4), r.int(20, 29), new Set(t.players.map(x => x.last))); if (inLeague(S, t)) Object.assign(n, Z.seasonal(n)); t.players[t.players.indexOf(p)] = n; number(t, n);
 }
 const clearOwn = p => { for (const k of ['till', 'pay', 'role', 'gone', 'list', 'since']) delete p[k]; };
-export function join(S, p, deal) { const me = Z.mine(S); me.players.push(p); Object.assign(p, Z.seasonal(p), deal, { since: S.year }); number(me, p); S.rev++; return p; } // rückt aus der Jugend auf
+export function join(S, p, deal) { const me = Z.mine(S); me.players.push(p); Object.assign(p, Z.seasonal(p), deal, { since: S.year }); number(me, p, dual(S)); S.rev++; return p; } // rückt aus der Jugend auf
 function sign(S, d, pay) {
   const { p, t } = find(S, d.id), me = Z.mine(S); delete S.tm.deals[d.id];
   if (d.kind === 'renew') { Object.assign(p, { till: d.end, pay, role: d.role, list: false }); p.mood = clamp(p.mood + 1, -5, 5); return { ok: true, end: true, msg: `${p.last} verlängert bis ${summer(d.end)}.` }; }
   if (d.kind === 'pre') { S.tm.coming.push({ id: p.id, pay, till: d.end, role: d.role }); return { ok: true, end: true, msg: `${p.last} kommt im ${summer(S.year)} ablösefrei.` }; }
   if (S.money < d.fee) { S.tm.deals[d.id] = d; return { msg: d.msg = 'Die Ablöse kannst du gerade nicht mehr bezahlen.' }; }
   if (t) fillGap(S, t, p, rng(S, 700 + S.tm.n)); else S.tm.free = S.tm.free.filter(x => x !== p);
-  me.players.push(p); Object.assign(p, Z.seasonal(p), { till: d.end, pay, role: d.role, since: S.year }); number(me, p); if (d.fee) { S.money -= d.fee; S.ledger.push({ day: S.day, label: 'Neuzugänge', sum: -d.fee }); }
+  me.players.push(p); Object.assign(p, Z.seasonal(p), { till: d.end, pay, role: d.role, since: S.year }); number(me, p, dual(S)); if (d.fee) { S.money -= d.fee; S.ledger.push({ day: S.day, label: 'Neuzugänge', sum: -d.fee }); }
   log(S, p, t, me, d.fee); return { ok: true, end: true, msg: `${p.name} ${p.last} unterschreibt bis ${summer(d.end)}.` };
 }
 
