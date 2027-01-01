@@ -42,6 +42,7 @@ export const MOTIV = {
   fahnen: 'So viele Fahnen hat die Halle lange nicht gesehen. Der Hausmeister zählt noch die Stangen.',
 };
 // Motiv der Choreografie, wenn der Verein etwas dazugegeben hat
-export const choreo = S => (S.wk?.day === S.day && S.wk.ev?.find(e => e.k === 'choreo' && e.done === 'ja')?.m) || '';
+export const motiv = S => { const e = S.wk?.ev?.find(e => e.k === 'choreo' && e.done === 'ja'); return e ? e.m || 'wappen' : ''; }; // ältere Spielstände kennen noch kein Motiv
+export const choreo = S => (S.wk?.day === S.day ? motiv(S) : '');
 // Laute Halle durch die Choreografie oder mitgereiste Fans
 export const support = S => (S.wk?.day === S.day && S.wk.ev?.some(e => ['choreo', 'fanbus'].includes(e.k) && e.done === 'ja') ? 1 : 0);

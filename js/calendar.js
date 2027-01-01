@@ -181,7 +181,7 @@ export function sunday(S) {
   if (S.boast === d && lost) { F.cheer(S, -2.2, 'Leeres Versprechen in der Zeitung'); after.push({ t: 'Deine Ansage fällt dir auf die Füße', x: 'Nach „Wir gewinnen das“ und einer Niederlage sind einige Fans verärgert.' }); }
   const big = V.derby(S.teams, m.h, m.a); if (big === 1 && m.hs !== m.as) after.unshift(lost ? { t: 'Ausgerechnet gegen die Nachbarn', x: 'Die Fans ärgern sich über diese Niederlage etwas mehr als sonst.' } : { t: 'Die Nachbarn sind geschlagen', x: 'Darüber freuen sich eure Fans ein bisschen mehr als über andere Siege.' });
   if (big === 2 && m.hs !== m.as) after.unshift(lost ? { t: 'Die Derbyniederlage sitzt tief', x: 'In der Stadt gibt es heute nur ein Thema. Die Fans sind verärgert.' } : { t: 'Derbysieger!', x: 'Eure Fans feiern bis in die Nacht. Die Begeisterung im Umfeld wächst deutlich.' });
-  const ch = S.wk.ev.find(e => e.k === 'choreo' && e.done === 'ja'); if (V.MOTIV[ch?.m]) after.push({ t: 'Alle reden über die Choreo', x: V.MOTIV[ch.m] });
+  const ch = V.MOTIV[V.motiv(S)]; if (ch) after.push({ t: 'Alle reden über die Choreo', x: ch });
   if (S.po?.note) { after.unshift(S.po.note); delete S.po.note; } after.push(...T.promises(S)); if (S.youth.last) after.push(S.youth.last); for (const x of [N.site(S), R.report(S), F.report(S), A.report(S)]) if (x) after.push(x); delete S.promise; delete S.boast; S.wd = 6; { const x = E.report(S, !lost && m.hs !== m.as); if (x) after.unshift(x); } E.run(S); after.unshift(...(S.mile || [])); delete S.mile; S.wk.after = after; S.rev++;
 }
 // Frische zum heutigen Tag: Sie wächst von Tag zu Tag bis zum Ende des Trainings
