@@ -78,6 +78,8 @@ const FEE = { 1: 320, 2: 230, 3: 150 }, LEN = [[8, 1.12], [17, 1], [34, .9]], TA
 const rng = (S, salt) => makeRng((S.seed + S.year * 4447 + S.day * 6863 + salt * 977) >>> 0);
 export const slots = (S, k) => (k === 'tafel' ? upLevel(S, 'anzeige') : [4, 6, 8, 12][upLevel(S, 'banden')]);
 export const adsOf = (S, k) => S.hall.ads.filter(a => a.k === k), free = (S, k) => slots(S, k) - adsOf(S, k).length;
+// Jeder Vertrag behält seinen Platz. Ältere Spielstände kennen noch keinen, sie bekommen den ersten freien
+export function places(S, k) { const out = Array(slots(S, k)).fill(null), rest = []; for (const a of adsOf(S, k)) if (a.slot < out.length && !out[a.slot]) out[a.slot] = a; else rest.push(a); for (const a of rest) { const i = out.indexOf(null); if (i >= 0) { a.slot = i; out[i] = a; } } return out; }
 export const income = S => S.hall.ads.reduce((n, a) => n + a.fee, 0);
 const sign = (o, left = o.len) => ({ k: o.k, firm: o.firm, fee: o.fee, left });
 export const usual = (S, k = 'bande') => r10(FEE[S.level || 1] * (k === 'tafel' ? TAFEL : 1) * (.7 + S.fans / 165)); // begeisterte Fans, höhere Preise
@@ -86,7 +88,7 @@ function offer(S, r, k) {
   const [len, f] = r.pick(LEN); return { n: S.hall.n++, k, firm: r.pick(l), len, fee: Math.max(20, r10(usual(S, k) * f * r.range(.75, 1.25))), wait: 3 };
 }
 function add(S, r) { const open = ['bande', 'tafel'].filter(k => free(S, k) > 0), k = open.includes('tafel') && r.chance(.3) ? 'tafel' : open.includes('bande') ? 'bande' : open[0]; if (!k || S.hall.offers.length >= 5) return false; const o = offer(S, r, k); if (o) S.hall.offers.push(o); return !!o; }
-export function accept(S, n) { const o = S.hall.offers.find(x => x.n === n); if (!o || free(S, o.k) < 1) return null; S.hall.offers = S.hall.offers.filter(x => x !== o); S.hall.ads.push(sign(o)); const n0 = S.hall.offers.length; tidy(S); S.rev++; return { msg: `${o.firm} wirbt jetzt für ${o.fee} € je Spieltag.${n0 > S.hall.offers.length ? ` ${o.k === 'tafel' ? 'Die Anzeigetafel ist damit voll' : 'Damit sind alle Banden vergeben'}, die übrigen Angebote dafür verfallen.` : ''}` }; }
+export function accept(S, n, slot) { const o = S.hall.offers.find(x => x.n === n); if (!o || free(S, o.k) < 1) return null; S.hall.offers = S.hall.offers.filter(x => x !== o); if (places(S, o.k)[slot] !== null) slot = places(S, o.k).indexOf(null); S.hall.ads.push({ ...sign(o), slot }); const n0 = S.hall.offers.length; tidy(S); S.rev++; return { msg: `${o.firm} wirbt jetzt für ${o.fee} € je Spieltag.${n0 > S.hall.offers.length ? ` ${o.k === 'tafel' ? 'Die Anzeigetafel ist damit voll' : 'Damit sind alle Banden vergeben'}, die übrigen Angebote dafür verfallen.` : ''}` }; }
 // Angebote ohne freie Fläche verschwinden sofort
 function tidy(S) { S.hall.offers = S.hall.offers.filter(o => free(S, o.k) > 0); }
 // Neue Angebote dieser Woche, die sich noch annehmen lassen
@@ -116,7 +118,7 @@ export const expect = (S, i) => S.hall.ads.reduce((n, a) => n + (a.left > i ? a.
 
 // ---------- Aussehen und Wirkung ----------
 export const gate = S => (next(S)?.venue === 'home' ? crowdFor(S) : crowdFor(S, S.price, null));
-export const look = S => ({ ...floor(S), steh: upLevel(S, 'steh'), anz: upLevel(S, 'anzeige'), kab: upLevel(S, 'kabine'), imb: upLevel(S, 'imbiss'), licht: upLevel(S, 'licht'), vip: upLevel(S, 'vip'), laden: upLevel(S, 'laden'), led: upLevel(S, 'banden') === 3, boards: S.hall ? Array.from({ length: slots(S, 'bande') }, (_, i) => adsOf(S, 'bande')[i]?.firm || '') : null, screen: S.hall ? adsOf(S, 'tafel').map(a => a.firm) : [] });
+export const look = S => ({ ...floor(S), steh: upLevel(S, 'steh'), anz: upLevel(S, 'anzeige'), kab: upLevel(S, 'kabine'), imb: upLevel(S, 'imbiss'), licht: upLevel(S, 'licht'), vip: upLevel(S, 'vip'), laden: upLevel(S, 'laden'), led: upLevel(S, 'banden') === 3, boards: S.hall ? Array.from({ length: slots(S, 'bande') }, (_, i) => places(S, 'bande')[i]?.firm || '') : null, screen: S.hall ? places(S, 'tafel').filter(Boolean).map(a => a.firm) : [] });
 export const other = l => ({ boden: l === 1 ? 1 : 0, steh: l === 3 ? 0 : 1, anz: l === 3 ? 0 : 1, kab: 3 - l, imb: 3 - l, licht: l === 3 ? 0 : 1, vip: l === 1 ? 1 : 0, laden: l === 1 ? 1 : 0, led: l === 1 });
 export function gain(S, k) { // was die nächste Stufe bringt, in einem Satz mit Zahlen
   const n = gate(S), e = v => `${r10(v).toLocaleString('de-DE')} €`, l = upLevel(S, k), fill = n / mine(S).cap;

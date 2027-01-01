@@ -23,7 +23,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/office.js` | alles zwischen zwei Spielen, Menü in `AREAS` |
 | `js/match.js` | laufendes Spiel und Spielbericht |
 | `js/hall.js` | gezeichnete Halle, Spielfeld und Figuren |
-| `js/board.js`, `js/stations.js`, `js/rooms.js`, `js/desk.js` | Szenen zum Antippen: Taktiktafel, Trainingshalle, Trainingsräume, Verträge, Trainerteam, Verhandlungstisch, Talentvergleich; Stil in `css/szenen.css` |
+| `js/board.js`, `js/stations.js`, `js/rooms.js`, `js/desk.js`, `js/trade.js` | Szenen zum Antippen: Taktiktafel, Trainingshalle, Trainingsräume, Verträge, Trainerteam, Verhandlungstisch, Talentvergleich, Werbeflächen, Fanshop, Kassenbuch; Stil in `css/szenen.css` |
 | `js/stage.js` | Bühne, die sich dem Bildschirm anpasst, und kleine Helfer |
 | `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel |
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |

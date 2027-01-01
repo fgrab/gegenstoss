@@ -2,11 +2,12 @@
 import { man } from './hall.js';
 import { crest } from './crest.js';
 import { esc, eur } from './stage.js';
-const I = '#1b1315', DARK = { color: '#33363d', ink: '#fff' }, NEUTRAL = { color: '#e8e4da', ink: I }, ST = `stroke="${I}" stroke-width="2.200"`;
-const fig = (p, x, y, z = 1, o = {}, kit = NEUTRAL, back = '', front = '') => `<g transform="translate(${x} ${y}) scale(${z})">${back}${man(p, kit, o)}${front}</g>`;
-const per = (id, age = 45) => ({ id: String(id), nr: '', pos: 'RM', age, last: '' }), zopf = `<path d="M-15 -112Q-24 -86 -17 -70H17Q24 -86 15 -112Z" fill="#3a2418" ${ST}/>`;
-const svg = (inner, vb, cls = '') => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`, hash = s => [...s].reduce((a, c) => a + c.charCodeAt(0), 0);
-const big = inner => `<div class="haus szene"><svg viewBox="0 0 848 512">${inner}</svg></div>`;
+export const I = '#1b1315', NEUTRAL = { color: '#e8e4da', ink: '#1b1315' };
+const DARK = { color: '#33363d', ink: '#fff' }, ST = `stroke="${I}" stroke-width="2.200"`;
+export const fig = (p, x, y, z = 1, o = {}, kit = NEUTRAL, back = '', front = '') => `<g transform="translate(${x} ${y}) scale(${z})">${back}${man(p, kit, o)}${front}</g>`;
+export const per = (id, age = 45) => ({ id: String(id), nr: '', pos: 'RM', age, last: '' }), zopf = `<path d="M-15 -112Q-24 -86 -17 -70H17Q24 -86 15 -112Z" fill="#3a2418" ${ST}/>`;
+export const svg = (inner, vb, cls = '') => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`, hash = s => [...s].reduce((a, c) => a + c.charCodeAt(0), 0);
+export const big = (inner, cls = '') => `<div class="haus szene ${cls}"><svg viewBox="0 0 848 512">${inner}</svg></div>`;
 const FIRM = ['#c4531f', '#5b4a8a', '#1f5f9c', '#1d7a45', '#8a3b5c'];
 
 // ---------- Sponsor ----------
