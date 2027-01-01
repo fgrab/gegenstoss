@@ -4,6 +4,7 @@ import { makeRng } from './rng.js';
 import { lv, mine, next, main, crowdFor, team } from './season.js';
 import { isDerby } from './travel.js';
 import { familyDay } from './events.js';
+import * as Eg from './eigen.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BASE = { 1: 900, 2: 450, 3: 180 };
 export const moodName = v => (v < 30 ? 'verärgert' : v < 45 ? 'skeptisch' : v < 60 ? 'treu' : v < 78 ? 'begeistert' : 'euphorisch');
 // cost: Einkauf, price: üblicher Preis, rate: Käufe je Besucher
@@ -28,10 +29,12 @@ const target = S => BASE[S.level || 1] * (.4 + S.fans * .012);
 export const trend = S => Math.round((target(S) - S.fan.members) * .05);
 
 // ---------- Publikumsliebling ----------
-const pop = p => (p.s?.goals || 0) * .5 + (p.s?.saves || 0) * .12 + (p.s?.best || 0) * 3 + main(p) * 1.2 + (p.age <= 21 ? 5 : 0);
-export const stars = S => [...mine(S).players].sort((a, b) => pop(b) - pop(a) || (a.id < b.id ? -1 : 1)).slice(0, 3);
+const pop = (S, p) => (Eg.isOwn(S, p) ? Eg.heart(S, p) * .5 : 0) + (p.s?.goals || 0) * .5 + (p.s?.saves || 0) * .12 + (p.s?.best || 0) * 3 + main(p) * 1.2 + (p.age <= 21 ? 5 : 0);
+export const stars = S => [...mine(S).players].sort((a, b) => pop(S, b) - pop(S, a) || (a.id < b.id ? -1 : 1)).slice(0, 3);
 export const loved = (S, p) => S.results.length >= 3 && stars(S)[0] === p;
-export function sold(S, p) { if (!loved(S, p)) return ''; cheer(S, -4, `${p.last} verkauft`); return ` Die Fans sind sauer, ${p.last} war ihr Liebling.`; }
+export function sold(S, p) { const fav = loved(S, p), own = Eg.farewell(S, p); if (!fav && !own) return ''; cheer(S, -(fav ? 4 : 0) - own, `${p.last} verkauft`); return fav ? ` Die Fans sind sauer, ${p.last} war ihr Liebling${own ? ' und kommt aus der eigenen Jugend' : ''}.` : ` ${own > 2 ? 'Viele Fans sind enttäuscht' : 'Einige Fans schütteln den Kopf'}, ${p.last} kommt aus der eigenen Jugend.`; }
+// Warum er zu den Lieblingen gehört
+export function why(S, p) { const n = S.year - Eg.rec(S, p).y + 1; return Eg.isOwn(S, p) ? `Eigengewächs, ${n < 2 ? 'erste' : `${n}.`} Saison` : p.s.best > 2 ? `${p.s.best} Mal in der Sieben des Spieltags` : p.pos === 'TW' ? (p.s.saves ? `${p.s.saves} Paraden in dieser Saison` : 'Rückhalt im Tor') : p.s.goals > 1 ? `${p.s.goals} Tore in dieser Saison` : 'Einer der Stärksten'; }
 
 // ---------- Fanshop ----------
 const pull = (S, k, price) => { const i = ITEMS[k], e = i.price / (i.price - i.cost) * (1.25 - S.fans / 200); return (i.price / price) ** e; }; // begeisterte Fans zahlen auch mehr

@@ -1,5 +1,6 @@
 // Saisonlogik ohne Oberfläche: Spielplan, Tabelle, Training, Form, Verletzungen, Finanzen, Zeitung.
 // Der Spielstand S ist reines JSON und lässt sich so speichern, wie er ist.
+import * as Eg from './eigen.js';
 import { Match, SLOTS, TIRED, grade, rawGrade } from './engine.js';
 export { TIRED };
 import { near } from './geo.js';
@@ -276,8 +277,8 @@ export function finishDay(S, um, story) {
   items.push(['Gehälter', -wages(mine(S))], ['Laufende Kosten', -lv(S).running]); if (M.cost(S)) items.push(['Mitarbeiter', -M.cost(S)]); if (S.youth) Y.play(S, n.op);
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
   for (const o of S.others || []) playOther(S, o, S.day, r);
-  const seen = { gate, cap: mine(S).cap, shut: closed(S) }, built = [...N.progress(S), ...build(S)], pap = paper(S, before, res, hurt, story, seen, r); // Plätze vor der Fertigstellung merken pap.items = [...built, ...pap.items].slice(0, 6);
-  S.news.push({ ...pap, seen, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
+  const seen = { gate, cap: mine(S).cap, shut: closed(S) }, built = [...N.progress(S), ...build(S)], pap = paper(S, before, res, hurt, story, seen, r), mile = Eg.after(S, um); // Plätze vor der Fertigstellung merken pap.items = [...built, ...mile.map(({ t, x }) => ({ t, x })), ...pap.items].slice(0, 6);
+  S.mile = mile; S.news.push({ ...pap, seen, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
   if (G.advance(S)) { finishSeason(S); B.close(S, rngAt(S, 8)); } else F.after(S);
   S.rev++; return S.news.at(-1);
 }

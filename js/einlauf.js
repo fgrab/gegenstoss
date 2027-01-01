@@ -8,6 +8,8 @@ import { app, esc, calm } from './stage.js';
 const NS = 'http://www.w3.org/2000/svg', FEUER = [[228, 322], [602, 322]]; // Flammengeräte, weit neben den Kindern
 let on = !calm.matches; try { const v = localStorage.getItem('hm-szenen'); if (v) on = v === 'an'; } catch { /* ohne Speicher gilt die Vorgabe */ }
 export const scenes = { get on() { return on; }, toggle() { on = !on; try { localStorage.setItem('hm-szenen', on ? 'an' : 'aus'); } catch { /* egal */ } } };
+// Zusatz beim Aufruf für Spieler aus der eigenen Jugend
+const eig = r => (!r ? '' : r.g >= 49 && (r.g + 1) % 50 === 0 ? `, heute zum ${r.g + 1}. Mal dabei` : ', Eigengewächs');
 export const premix = k => { if (on && SHOW[k]) sound.premix(k, SHOW[k].T); };
 // Dunkle Vereinsfarben leuchten nicht, deshalb strahlen die Scheinwerfer in einem helleren Ton
 const strahl = c => { const n = c.slice(1).match(/../g).map(x => parseInt(x, 16)), m = Math.max(...n); return m < 30 ? '#e8ecf5' : `rgb(${n.map(v => Math.round(v * 235 / m))})`; };
@@ -15,7 +17,7 @@ const strahl = c => { const n = c.slice(1).match(/../g).map(x => parseInt(x, 16)
 const reihe = T => { const k = T.look.kapt, l = Object.values(T.line).map(id => T.by[id]).filter(Boolean), cap = l.find(p => p.id === k); return [...l.filter(p => p !== cap), ...(cap ? [cap] : []), ...T.players.filter(p => !l.includes(p) && p.pos !== 'TW' && !p.red)]; };
 
 // kind: Ablauf aus ablauf.js; m: Spiel, user: eigene Seite, venue: Hallendaten, fest: Spruch auf dem Banner. Fertig, sobald die Szene endet oder angetippt wird
-export function play(kind, { m, user, venue: v = {}, fest = '' }) {
+export function play(kind, { m, user, venue: v = {}, fest = '', eigen = {} }) {
   const S = SHOW[kind], W = m[user], D = m[user === 'home' ? 'away' : 'home'], fern = user === 'away', o = m.home.team, LW = W.look, LD = D.look, H = reihe(W), G = reihe(D), ein = kind.startsWith('einlauf'), gross = kind === 'einlauf_gross', L = Math.min(2, v.licht || 0), a = Math.min(2, v.a || 0), anz = v.anz ?? -1, flammen = L > 1, farbe = strahl(LW.color);
   const e = document.createElement('div'); e.className = 'einl'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', ein ? 'Die Mannschaften laufen ein. Tippen überspringt.' : 'Szene nach dem Abpfiff. Tippen überspringt.');
   e.innerHTML = `<div class="schau"><div class="cam${gross ? ' duster' : ''}"><div class="hl"></div><svg viewBox="0 0 1200 720"><g class="kids"></g><g class="fg"></g><g class="bn"></g></svg><canvas width="1200" height="720"></canvas><canvas class="hell" width="1200" height="720"></canvas><svg viewBox="0 0 1200 720"><g class="tf"></g></svg></div></div><div class="schild" hidden></div><p class="tippen">Tippen zum Überspringen</p>`;
@@ -32,7 +34,7 @@ export function play(kind, { m, user, venue: v = {}, fest = '' }) {
     n.setAttribute('transform', `translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) scale(${f.k.toFixed(3)})`); b.setAttribute('transform', `translate(0 ${(f.up || 0).toFixed(1)})`); n.y = f.y; n.seen = true;
   };
   const ruf = i => { // wer gerade einläuft, unten links und auf der Anzeigetafel
-    if (wer === i) return; wer = i; const p = H[i], s = q('.schild'), t = q('.tf'); s.hidden = !p; t.innerHTML = ''; if (!p) return; s.innerHTML = `<b>${p.nr}</b><div><strong>${esc(p.name)} ${esc(p.last)}</strong><span>${POS_NAME[p.pos]}${p.id === LW.kapt ? ', Kapitän' : ''}</span></div>`; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = '';
+    if (wer === i) return; wer = i; const p = H[i], s = q('.schild'), t = q('.tf'); s.hidden = !p; t.innerHTML = ''; if (!p) return; s.innerHTML = `<b>${p.nr}</b><div><strong>${esc(p.name)} ${esc(p.last)}</strong><span>${POS_NAME[p.pos]}${p.id === LW.kapt ? ', Kapitän' : ''}${eig(eigen[p.id])}</span></div>`; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = '';
     t.innerHTML = anz > 1 ? `<path d="M494 94H706L698 166H502Z" fill="${esc(LW.color)}"/><svg x="504" y="96" width="78" height="70" viewBox="-30 -124 60 58">${man(p, LW, { pose: 'ruhe' })}</svg><text x="640" y="134" font-size="44" text-anchor="middle" fill="${esc(LW.ink)}">${p.nr}</text><text x="640" y="157" font-size="${p.last.length > 10 ? 15 : 19}" text-anchor="middle" fill="${esc(LW.ink)}">${esc(p.last)}</text>` : anz === 1 ? `<path d="M498 102H702V162H498Z" fill="#0b0d14"/><text x="600" y="142" font-size="${p.last.length > 10 ? 22 : 28}" text-anchor="middle" fill="#ffb52e">${p.nr} ${esc(p.last)}</text>` : '';
   };
   const paint = t => {

@@ -1,0 +1,108 @@
+/* Planungswand, Eigengewächse und das Spruchband der Fans */
+.kp,.eig{display:grid;grid-template-columns:minmax(0,1fr) 284px;height:100%}
+.kp>*,.eig>*{min-height:0}
+.kp .kpl{display:flex;flex-direction:column;padding:10px 12px 8px;gap:8px}
+.kp .akte,.eig .akte{padding:16px}
+.kp .kpo{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.kp .jahre{display:flex;gap:5px}
+.kp .jahre button{min-height:48px;padding:3px 14px;border-radius:7px;background:#ece8de;line-height:1.1}
+.kp .jahre b,.kp .jahre span{display:block}
+.kp .jahre b{font:700 20px/1.1 "Saira Condensed",sans-serif}
+.kp .jahre span{font-size:14px}
+.kp .jahre [aria-pressed=true]{background:var(--navy);color:#fff}
+.kp .platz p{font-size:16px;text-align:right}
+.kp .platz p b{font:800 24px/1 "Saira Condensed",sans-serif}
+.kp .platz div{display:flex;gap:3px;margin-top:3px}
+.kp .platz i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px #a89d8a}
+.kp .platz .an{background:var(--club);box-shadow:none}
+.kp .platz .zu{background:#e2452f;box-shadow:0 0 0 2px #1b1315}
+.kp .platz.voll b{color:#b3301c}
+.kp .wand{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#2b87c2;border-radius:8px;overflow:hidden}
+.kp .spa{display:flex;flex-direction:column;min-height:0;border-left:2px solid #ffffff55}
+.kp .spa:first-child{border:0}
+.kp .spa h2{display:flex;justify-content:space-between;align-items:center;padding:5px 7px;color:#fff;background:#17456a;font-size:20px}
+.kp .spa h2 span{font:700 13px/1.35 Saira,sans-serif;padding:0 6px;border-radius:4px}
+.kp .l-gut{background:#1f7a4d}
+.kp .l-schwach,.kp .l-eng{background:#ffd34a;color:#1b1315}
+.kp .l-leer{background:#e2452f}
+.kp .maen,.kp .jug{padding:6px 5px;display:flex;flex-direction:column;gap:4px}
+.kp .maen{flex:1 1 auto;overflow:auto;scrollbar-width:none}
+.kp .jug{background:#ea7a3c;border-top:3px dashed #fff;min-height:118px;flex:none}
+.kp .kk{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 3px;align-items:center;min-height:44px;flex:none;padding:2px 4px 3px 8px;border-radius:5px;background:#fff;color:#1b1315;box-shadow:inset 4px 0 0 var(--club),0 2px 0 #0004}
+.kp .kk.kid{box-shadow:inset 4px 0 0 #ffd34a,0 2px 0 #0004}
+.kp .kk b{letter-spacing:-.2px;font:700 16.5px/1.15 "Saira Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp .kk strong{font:700 17px/1.15 "Saira Condensed",sans-serif;white-space:nowrap}
+.kp .kk strong i,.kp .kpleg i{font-style:normal;font-size:11px;margin-left:2px}
+.kp .kk small{font-size:13px;color:#5c534c}
+.kp .kk span{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.kp .kk em{font:700 14px/17px "Saira Condensed",sans-serif;padding:0 4px;border-radius:3px;background:#e4dfd2;white-space:nowrap}
+.kp .kk .ei{background:#ffd34a}
+.kp .kk .du{background:#1f7a4d;color:#fff}
+.kp .kk .li{background:#e2452f;color:#fff}
+.kp .kk .vor{background:#17456a;color:#fff}
+.kp .kk .spross{position:absolute;right:-3px;top:-4px}
+.kp .kk:has(.spross) small{margin-right:13px}
+.kp .auf{color:#1f7a4d}
+.kp .halb{color:#a8771a}
+.kp .aus.aus{color:#8d857c;font-weight:400}
+.kp .kk.gem{outline:2px dashed #17456a;outline-offset:-2px}
+.kp .kk.fort{background:#ffffff8c;box-shadow:none}
+.kp .kk.fort b{text-decoration:line-through}
+.kp .kk.fort em{background:#1b1315;color:#fff}
+.kp .kk[aria-pressed=true]{outline:3px solid #1b1315;outline-offset:0;z-index:2}
+.kp .luecke{min-height:40px;display:grid;place-items:center;border:2px dashed #ffffffb0;border-radius:5px;color:#fff;font-weight:600;font-size:14px;flex:none}
+.kp .kpleg{display:flex;gap:16px;font-size:14px;flex-wrap:wrap}
+.kp .kpleg span{display:flex;align-items:center;gap:5px}
+.kp .kpleg .f1,.kp .kpleg .f2{width:14px;height:14px;border-radius:3px;background:#2b87c2;margin:0}
+.kp .kpleg .f2{background:#ea7a3c}
+.kp .akte h1{font-size:28px}
+.kp .prat{display:grid;gap:7px}
+.kp .prat li{padding-left:12px;border-left:5px solid #1f7a4d;font-size:16px;line-height:1.3}
+.kp .prat .p-gelb{border-color:#f0b31e}
+.kp .prat .p-rot{border-color:#e2452f}
+.kp .merk button{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:44px;border-bottom:1px solid #cfc8b8;line-height:1.2}
+.kp .merk span{font-size:15px}
+.kp .kl{font-size:14.5px;line-height:1.3;color:#5c534c}
+.kp .kopf svg{width:66px;height:72px}
+.kp .akte dt{white-space:nowrap}
+.kp .tun{margin-top:auto;display:grid;gap:6px}
+.kp .tun .knopf{margin:0;min-height:46px;padding:0 10px;background:var(--navy);color:#fff}
+.kp .tun .ist{background:#fff;color:#1b1315;box-shadow:inset 0 0 0 2px var(--navy)}
+.kp .tun .matt{background:#ddd6c6;color:#1b1315}
+.kp .tun .knopf:disabled{background:#d0c9ba;color:#4d4745}
+.akte .egz,.wer2 .egz{display:flex;align-items:center;gap:8px;color:#1f7a4d;font-size:17px}
+.spross{flex:none}
+.eig .kpl{padding:12px 22px 14px;display:flex;flex-direction:column;gap:10px}
+.eig .chips{margin:0}
+.eig .port{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:22px}
+.eig .bild2{background:#cfe0ec;border-radius:10px;overflow:hidden;min-height:0}
+.eig .bild2 svg{width:100%;height:100%}
+.eig .wer2{display:flex;flex-direction:column;gap:9px;justify-content:center}
+.eig .wer2 h1{font-size:42px}
+.eig .zz{display:flex;gap:30px}
+.eig .zz div{font-size:16px;display:flex;align-items:baseline;gap:7px}
+.eig .zz b{font:800 38px/1 "Saira Condensed",sans-serif}
+.eig .herz span{font-weight:700}
+.eig .herz div{height:16px;border-radius:8px;background:#ddd6c6;overflow:hidden;margin:4px 0 6px}
+.eig .herz i{display:block;height:100%;background:#e2452f}
+.eig .pfad{display:grid;grid-template-columns:repeat(var(--n),1fr)}
+.eig .pfad li{position:relative;text-align:center;font-size:15px}
+.eig .pfad li:before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:5px;background:#ddd6c6}
+.eig .pfad li:first-child:before{display:none}
+.eig .pfad .da:before{background:#1f7a4d}
+.eig .pfad i{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;margin:0 auto 5px;border-radius:50%;background:#ddd6c6;color:#fff;font-style:normal;font-weight:700}
+.eig .pfad .da i{background:#1f7a4d}
+.eig .pfad .nah i{background:#fff;box-shadow:inset 0 0 0 4px #1f7a4d}
+.eig .pfad b,.eig .pfad span{display:block}
+.eig .pfad span{min-height:20px}
+.eig .lieb li{padding:5px 0;border-bottom:1px solid #cfc8b8}
+.eig .lieb .jersey{width:44px;height:46px;flex:none}
+.eig .lieb b{display:flex;align-items:center;gap:6px;font-size:18px;line-height:1.2}
+.eig .lieb button{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;text-align:left}.eig .lieb span{font-size:15px;line-height:1.25}
+.tuch{transform-box:fill-box;transform-origin:50% 100%;animation:tuch 2.4s ease-in-out infinite}
+@keyframes tuch{50%{transform:rotate(.7deg) translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.tuch{animation:none}}
+.eig .pfad .da+.nah:before{background:linear-gradient(90deg,#1f7a4d 50%,#ddd6c6 50%)}
+.eig .nix{align-items:center;justify-content:center;text-align:center}.eig .nix>div{max-width:460px;display:grid;gap:12px;justify-items:center}.eig .nix .knopf{margin:0}
+.eig .chips{display:flex;flex-wrap:wrap;gap:6px}td .spross,.liebling .spross{width:17px;height:17px;vertical-align:-3px}.pl .spross{position:absolute;right:-4px;top:-6px;width:17px;height:17px}.akte .kopf .spross{width:20px;height:20px}.akte .kopf .egz{font-size:16px;gap:6px}
+.raumk [aria-label=Rolle]{flex-wrap:nowrap;gap:4px}.raumk [aria-label=Rolle] button{padding:0 5px;font-size:15px;flex:1 1 auto}

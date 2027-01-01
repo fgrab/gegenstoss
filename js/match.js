@@ -102,6 +102,8 @@ const pens = () => { if (!live().length) return `<small class="pen mitte">${kuli
 const strong = k => `Stärke ${Math.round(G.m.power(G.m[k]))}`;
 // Eigene Strafe: Der Trainer bestimmt, welcher Platz leer bleibt
 const hole = () => { const S = U(); return S.tac.auto || G.over ? null : S.pens.find(p => !G.quiet.has(p)); };
+// Solange die Frage offen ist, steht die Uhr
+const halted = g => g.hold && G === g && !g.skip && !!hole(), freed = () => { if (!hole()) G.hold = false; paint(); };
 function holeBox(pen) {
   const m = G.m, S = U(), shut = m.closed(S), idea = S.tac.quiet ? null : m.holeIdea(S, pen), better = idea && idea !== pen.slot;
   return `<p><b>Unterzahl bis ${clock(pen.until)}:</b> Welcher Platz bleibt leer?${better ? ` Co-Trainer: ${POS_NAME[idea]}.` : ''}</p><div class="loch" role="group" aria-label="Leerer Platz">${FIELD.map(s => `<button id="l-${s}" data-act="hole" data-v="${s}" class="${better && s === idea ? 'ja' : ''}" aria-pressed="${s === pen.slot}" aria-label="${POS_NAME[s]}" ${shut.includes(s) && s !== pen.slot ? 'disabled' : ''}>${s}</button>`).join('')}</div><button id="l-x" data-act="holex" aria-label="So lassen">×</button>`;
@@ -115,7 +117,7 @@ const parts = {
     if (w) { const a = S.by[S.line[w]], b = S.by[S.duo[w]], ok = G.m.free(S, a) && G.m.free(S, b); return `<p class="gross">${esc(a.last)}: Angriff, ${esc(b.last)}: Abwehr</p><button id="duo-r" data-act="duoSwap" data-v="${w}" ${ok ? '' : 'disabled'}>Rollen tauschen</button><button id="duo-x" data-act="duoOff" data-v="${w}">Paar auflösen</button><button id="pick-x" data-act="tap" data-v="${esc(p.id)}">Fertig</button>`; }
     if (p) return `<p class="gross">${esc(p.last)} (Kraft ${Math.round(p.energy)} %): ${G.duo ? 'Wer übernimmt nur seine Abwehr?' : s ? 'Wer kommt für ihn?' : 'Für wen kommt er?'}</p>${s && s !== 'TW' ? (Object.keys(S.duo).length < 2 ? `<button id="duo" data-act="duo" aria-pressed="${G.duo}">Nur in der Abwehr tauschen</button>` : '') : ''}<button id="pick-x" data-act="tap" data-v="${esc(p.id)}">Abbrechen</button>`; return G.say.slice(-2).map((x, i, a) => `<p class="${i === a.length - 1 ? 'gross' : ''}">${esc(x)}</p>`).join(''); },
   coach: () => (!G.pick && hole() ? holeBox(hole()) : G.coach && !G.pick ? `<p><b>Co-Trainer:</b> ${esc(G.coach.text)}</p>${G.coach.label ? `<button id="tipgo" class="ja" data-act="tip">${esc(G.coach.label)}</button>` : ''}<button id="tipx" data-act="tipx" aria-label="Hinweis schließen">×</button>` : ''),
-  ctl: () => `<button id="c-play" class="main" data-act="play">${!G.started || G.kick ? 'Anwurf' : G.paused ? 'Weiter' : 'Pause'}</button><button id="c-speed" data-act="speed" aria-label="Tempo der Anzeige: ${G.speed}-fach">Tempo ${G.speed}×</button><button id="c-to" data-act="to" ${G.started && G.m.canTimeout(G.user) ? '' : 'disabled'}>${U().wantTO ? 'Kommt …' : `Auszeit (${G.m.toLeft(U())})`}</button><button id="c-log" data-act="log">Spielbogen</button><button id="c-end" data-act="end">Zum Ende</button>`,
+  ctl: () => `<button id="c-play" class="main" data-act="play">${!G.started || G.kick ? 'Anwurf' : G.paused || halted(G) ? 'Weiter' : 'Pause'}</button><button id="c-speed" data-act="speed" aria-label="Tempo der Anzeige: ${G.speed}-fach">Tempo ${G.speed}×</button><button id="c-to" data-act="to" ${G.started && G.m.canTimeout(G.user) ? '' : 'disabled'}>${U().wantTO ? 'Kommt …' : `Auszeit (${G.m.toLeft(U())})`}</button><button id="c-log" data-act="log">Spielbogen</button><button id="c-end" data-act="end">Zum Ende</button>`,
   flow, tac: () => { const T = U().tac; return OPTS.map(([k, n, o]) => group(k, n, o, T[k])).join('') + group('focus', `Ansage für 3 Angriffe${T.call ? ` (noch ${T.call})` : ''}`, CALL, T.focus) + group('help', 'Wer wechselt?', Object.fromEntries(Object.entries(HELP).map(([k, [l]]) => [k, l])), helper(T)); },
 };
 const paint = (...k) => { if (!G || !$('fld')) return; for (const x of k.length ? k : Object.keys(parts)) fill(x, parts[x]()); if (!k.length) { drawCourt(G.m, G.att, G.pick); $('ton').textContent = `Ton ${sound.on ? 'an' : 'aus'}`; } };
@@ -128,7 +130,7 @@ const preset = () => [{ ...U().line }, { ...U().tac, focus: 'alle', call: 0 }, {
 // ---------- Bedienung ----------
 function click(e) { const b = e.target.closest('[data-act],[data-fp]'); if (!b || b.disabled) { if (e.target.classList?.contains('over') && G && !G.answer) shut(); return; } if (b.dataset.fp) act.tap(b.dataset.fp); else act[b.dataset.act]?.(b.dataset.v); }
 const act = {
-  play(fast) { const g = G; if (!g.started) { g.started = true; g.R = begin(g.m, g.user); g.paused = false; g.coach = null; g.pick = null; g.o.remember?.(...preset()); sound.wake(); if (g.o.einlauf && E.scenes.on && !fast) E.play(`einlauf_${g.o.einlauf}`, { m: g.m, user: g.user, venue: g.o.venue }).then(() => { if (G === g) loop(g); }); else loop(g); } else { g.paused = !g.paused; if (g.kick) { g.kick = false; g.pick = null; g.duo = false; g.say = []; ruf('2. Halbzeit'); } } paint(); },
+  play(fast) { const g = G; if (!g.started) { g.started = true; g.R = begin(g.m, g.user); g.paused = false; g.coach = null; g.pick = null; g.o.remember?.(...preset()); sound.wake(); if (g.o.einlauf && E.scenes.on && !fast) E.play(`einlauf_${g.o.einlauf}`, { m: g.m, user: g.user, venue: g.o.venue, eigen: g.o.eigen }).then(() => { if (G === g) loop(g); }); else loop(g); } else if (halted(g)) { U().pens.forEach(p => g.quiet.add(p)); g.hold = g.paused = false; } else { g.paused = !g.paused; if (g.kick) { g.kick = false; g.pick = null; g.duo = false; g.say = []; ruf('2. Halbzeit'); } } paint(); },
   speed() { G.speed = { 1: 2, 2: 4, 4: 1 }[G.speed]; paint('ctl'); }, ton() { sound.toggle(); paint(); }, to() { if (G.m.canTimeout(G.user)) U().wantTO = true; paint('ctl'); },
   back() { const g = G; if (g.started || !g.o.back) return; const now = preset(), changed = JSON.stringify(now) !== g.was; sound.hall(null); G = null; document.onkeydown = null; onSize(null); g.o.back(...(changed ? now : [])); },
   end() { const g = G; sound.hall(null); if (!g.started) act.play(true); g.skip = true; g.paused = g.kick = false; g.pick = null; U().tac.auto = true; g.answer?.(undefined); },
@@ -138,7 +140,7 @@ const act = {
     const a = slotOf(g.pick), b = slotOf(i), s = a || b, inn = a ? i : g.pick; if (!!a === !!b) { g.pick = i; g.duo = false; return paint(); }
     if (!target(S.by[i]).includes('dim')) { if (g.duo && m.setDuo(g.user, s, inn)) { g.pick = S.line[s]; g.duo = false; return paint(); } if (!g.duo) m.setLine(g.user, s, inn); } g.pick = null; g.duo = false; paint();
   },
-  hole(v) { const p = hole(); if (!p) return; if (v !== p.slot) G.m.setHole(G.user, v, p); G.quiet.add(p); paint(); }, holex() { G.quiet.add(hole()); paint(); }, holes() { G.quiet.clear(); G.pick = null; paint(); },
+  hole(v) { const p = hole(); if (!p) return; if (v !== p.slot) G.m.setHole(G.user, v, p); G.quiet.add(p); freed(); }, holex() { G.quiet.add(hole()); freed(); }, holes() { G.quiet.clear(); G.pick = null; G.hold = true; paint(); },
   duo() { G.duo = !G.duo; paint(); }, duoOff(v) { G.m.setDuo(G.user, v); G.pick = null; paint(); }, duoSwap(v) { G.m.swapDuo(G.user, v); paint(); },
   sug(v) { const i = v.indexOf(':'); G.m.setLine(G.user, v.slice(0, i), v.slice(i + 1)); paint(); },
   tac(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1), T = U().tac; if (k === 'help') setHelper(T, x); else if (k === 'focus') { const off = T.focus === x; T.focus = off ? 'alle' : x; T.call = off ? 0 : 3; } else if (T[k] !== x) { if (G.started) changed(k, T[k], x); T[k] = x; } paint(); },
@@ -150,15 +152,15 @@ function note(g, k, from, to) { const n = g.logN || 0, L = g.R.marks, i = L.find
 function changed(k, from, to) { G.change = { k, from, to, n: G.logN || 0 }; G.marks.push(G.t); note(G, k, from, to); G.tip = null; say(`${OPT_NAMES[k][to]}: Ich beobachte das und melde mich nach sechs Angriffen.`); }
 
 // ---------- Ablauf ----------
-const wait = (g, ms, tick) => new Promise(res => { let done = 0, last = performance.now(); const f = () => { if (G !== g) return; const now = performance.now(), halt = g.paused || !!g.pick || !!app.querySelector('.over'); sound.still(halt); if (!halt) done += Math.min(250, now - last) * g.speed; last = now; if (g.skip) done = ms; tick?.(Math.min(1, done / ms)); done >= ms ? res() : setTimeout(f, 40); }; f(); });
+const wait = (g, ms, tick) => new Promise(res => { let done = 0, last = performance.now(); const f = () => { if (G !== g) return; const now = performance.now(), halt = g.paused || halted(g) || !!g.pick || !!app.querySelector('.over'); sound.still(halt); if (!halt) done += Math.min(250, now - last) * g.speed; last = now; if (g.skip) done = ms; tick?.(Math.min(1, done / ms)); done >= ms ? res() : setTimeout(f, 40); }; f(); });
 function ask(g, d) {
   if (g.skip) return Promise.resolve(d.ai); const talk = ['half', 'timeout'].includes(d.id);
   return new Promise(res => { g.answer = v => { g.answer = null; if (talk && v) g.said = d.id; if (G === g) shut(); res(v); }; over(`<h1>${esc(d.title)}</h1>${d.options.map((o, i) => `<button class="wahl hell" id="a${i}" data-act="ans" data-v="${esc(o.id)}"><b>${esc(o.label)}</b><span>${esc(o.hint || '')}</span></button>`).join('')}`); });
 }
 function react(g, e) {
   const m = g.m, T = m[e.side], O = m[e.side === 'home' ? 'away' : 'home'], mine = e.side === g.user;
-  if (e.type === 'goal') { g.flow.push([e.t, e.score[0] - e.score[1]]); ruf(`TOR ${T.team.short}`, 'goal', T.look); sound.crowd(e.side === 'home' ? 'heimtor' : 'gasttor', g.speed); if (e.side === 'home') { const h = app.querySelector('.hall'); h.classList.remove('jubel'); void h.getBoundingClientRect(); h.classList.add('jubel'); } }
-  else if (e.type === 'save') { ruf(`Gehalten: ${e.k.last}`, '', O.look); sound.crowd(e.side === 'home' ? 'gastparade' : 'parade', g.speed); } else if (e.type === 'miss' || e.type === 'block') sound.crowd(e.post ? 'pfosten' : e.side === 'home' ? 'heimfehl' : 'gastfehl', g.speed); if (e.type === 'two' || e.type === 'red') { g.pens.push({ side: e.side, name: e.p.last, until: e.t + 120 }); ruf(`${e.blue ? 'Rote und Blaue Karte' : e.type === 'red' ? 'Rote Karte' : '2 Minuten'}: ${e.p.last}`); sound.whistle(2); }
+  if (e.type === 'goal') { g.flow.push([e.t, e.score[0] - e.score[1]]); const own = mine && g.o.eigen?.[e.p?.id]; if (own?.first) { own.first = false; ruf(`ERSTES TOR: ${e.p.last}`, 'goal', T.look); g.feed.unshift({ t: e.t, x: `${e.side === 'home' ? 'Hallensprecher: ' : ''}Das erste Tor für ${e.p.name} ${e.p.last}, aus der eigenen Jugend!`, k: 'tipp', s: '' }); } else ruf(`TOR ${T.team.short}`, 'goal', T.look); sound.crowd(e.side === 'home' ? 'heimtor' : 'gasttor', g.speed); if (e.side === 'home') { const h = app.querySelector('.hall'); h.classList.remove('jubel'); void h.getBoundingClientRect(); h.classList.add('jubel'); } }
+  else if (e.type === 'save') { ruf(`Gehalten: ${e.k.last}`, '', O.look); sound.crowd(e.side === 'home' ? 'gastparade' : 'parade', g.speed); } else if (e.type === 'miss' || e.type === 'block') sound.crowd(e.post ? 'pfosten' : e.side === 'home' ? 'heimfehl' : 'gastfehl', g.speed); if (e.type === 'two' || e.type === 'red') { g.pens.push({ side: e.side, name: e.p.last, until: e.t + 120 }); if (mine && hole()) g.hold = true; ruf(`${e.blue ? 'Rote und Blaue Karte' : e.type === 'red' ? 'Rote Karte' : '2 Minuten'}: ${e.p.last}`); sound.whistle(2); }
   else if (e.type === 'timeout') { if (mine) g.marks.push(e.t); ruf(`Auszeit ${T.team.short}`); sound.whistle(1); } else if (e.type === 'start') sound.whistle(1); else if (e.type === 'half' || e.type === 'end') { ruf(e.type === 'half' ? 'Halbzeit' : 'Abpfiff'); sound.siren(); }
   hear(g, e, mine); sound.scene(scene(g, e));
   // Angriffe zählen erst, wenn ihr Ergebnis auf dem Schirm war
@@ -189,7 +191,7 @@ function remind(g, t) {
 // Pässe nach echter Zeit, damit es auch bei hohem Tempo ruhig bleibt
 const NEXT = ['LA', 'RL', 'RM', 'RR', 'RA'];
 function pass(g) {
-  const now = performance.now(); if (g.skip || g.paused || g.pick || app.querySelector('.over') || now - g.passAt < 430) return; g.passAt = now;
+  const now = performance.now(); if (g.skip || g.paused || halted(g) || g.pick || app.querySelector('.over') || now - g.passAt < 430) return; g.passAt = now;
   const on = g.m.field(g.m[g.att]).map(e => e[0]), L = NEXT.filter(s => on.includes(s)), i = L.indexOf(holder()), o = i < 0 ? [L[L.length >> 1]] : [L[i - 1], L[i + 1], Math.random() < .3 && on.includes('KR') && i > 0 && i < L.length - 1 && 'KR'].filter(Boolean); if (o.length) give(g.m, g.att, o[Math.floor(Math.random() * o.length)], g.pick);
 }
 async function loop(g) {

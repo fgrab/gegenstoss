@@ -1,5 +1,6 @@
 // Transfermarkt ohne Oberfläche: Verträge, Verhandlungen, Angebote anderer Vereine, Wechsel in der Liga.
 // Nur der eigene Verein hat gespeicherte Verträge (p.till = letzte Spielzeit, p.pay = Gehalt je Spieltag); bei allen anderen ergibt sich das Ende aus der Spieler-Kennung.
+import { isOwn } from './eigen.js';
 import * as Z from './season.js';
 import { SLOTS } from './engine.js';
 import * as F from './fans.js';
@@ -58,11 +59,12 @@ export function can(S, id) {
 }
 
 // ---------- Verhandeln ----------
+const home = (S, p) => (isOwn(S, p) ? .94 : 1); // wer hier groß geworden ist, verlangt etwas weniger
 export const deal = (S, id) => S.tm.deals[id];
 export function open(S, id) {
   const c = can(S, id); if (!c.kind) return null; if (deal(S, id)?.kind === c.kind) return deal(S, id);
   const { p, t } = find(S, id), r = rng(S, hash(id)), first = t && Z.main(p) >= Math.max(...t.players.filter(x => x.pos === p.pos).map(Z.main)), hard = { leicht: .92, schwer: 1.1 }[S.diff] || 1;
-  const ask = r1000(value(S, p) * DEAL.open * (first ? DEAL.top : 1) * hard * r.range(.94, 1.08)), k = DEAL.wish * r.range(.95, 1.06) * (c.kind === 'renew' ? 1 - clamp(p.mood, -4, 4) * .012 : hard ** .5) * (c.kind === 'pre' ? 1.08 : 1);
+  const ask = r1000(value(S, p) * DEAL.open * (first ? DEAL.top : 1) * hard * r.range(.94, 1.08)), k = DEAL.wish * r.range(.95, 1.06) * (c.kind === 'renew' ? home(S, p) * (1 - clamp(p.mood, -4, 4) * .012) : hard ** .5) * (c.kind === 'pre' ? 1.08 : 1);
   S.rev++; return S.tm.deals[id] = { id, kind: c.kind, step: c.kind === 'buy' ? 'club' : 'pay', ask, min: r1000(ask * DEAL.floor * r.range(.92, 1)), left: 3, fee: 0, k, km: Math.min(k, DEAL.wishFloor * r.range(.96, 1.05)), end: ends(S, c.kind)[1], role: p.age <= 21 ? 'talent' : 'rot', msg: '' };
 }
 export const ends = (S, kind) => (['renew', 'pre'].includes(kind) ? [1, 2, 3] : [0, 1, 2]).map(n => S.year + n);
@@ -151,7 +153,7 @@ export function promises(S) {
 
 // ---------- Auslaufende Verträge ----------
 export const expiring = S => Z.mine(S).players.filter(p => p.till === S.year && !p.gone).sort((a, b) => Z.main(b) - Z.main(a));
-const quick = (S, p) => r10(Z.base(p) * DEAL.wish);
+const quick = (S, p) => r10(Z.base(p) * DEAL.wish * home(S, p));
 export const renewCost = S => expiring(S).reduce((n, p) => n + quick(S, p) - p.pay, 0);
 export function renewAll(S) { const l = expiring(S); for (const p of l) { p.pay = quick(S, p); p.till = S.year + (p.age >= 32 ? 1 : 2); p.role = 'rot'; delete S.tm.deals[p.id]; } S.rev++; return l.length; } // der Co-Trainer zahlt, was gefordert wird
 // Saisonwechsel, noch vor dem Älterwerden: wer geht, wer kommt
