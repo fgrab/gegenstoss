@@ -146,8 +146,9 @@ export class Match {
       if (this.half === 1) {
         this.t = 1800;
         yield this.ev('half', 'home');
-        yield* this.talk();
+        // Erholt wird vor der Ansprache: Wer danach wechselt, sieht schon die Frische für die zweite Halbzeit
         for (const S of [this.home, this.away]) { S.toHalf = 0; S.run = 0; S.players.forEach(p => { p.energy = Math.min(100, p.energy + 14); }); }
+        yield* this.talk();
         this.mom *= .4;
       }
     }
