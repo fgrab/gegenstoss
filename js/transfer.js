@@ -72,16 +72,17 @@ export function wish(S, d, k = d.k) {
   return Math.max(100, r10(Z.base(p) * k * len * role * f * (d.kind === 'renew' ? 1 : 1 - .03 * (S.up.kabine || 0))));
 }
 const fail = (S, d, msg) => { S.tm.no[d.id] = week(S) + (d.kind === 'renew' ? 3 : 9); delete S.tm.deals[d.id]; S.rev++; return { end: true, msg }; };
+const tone = gap => (gap > .28 ? 'weit' : gap > .1 ? 'wenig' : 'nah'); // so fern war das letzte Gebot
 const step = (d, gap) => { d.left -= gap > .28 ? 2 : 1; return d.left <= 0; };
 export function offerFee(S, id, v) { // Gebot an den Verein
   const d = deal(S, id), { p, t } = find(S, id); if (d?.step !== 'club' || S.money < v) return null; S.rev++;
-  if (v >= d.min) { d.fee = Math.min(v, d.ask); d.step = 'pay'; d.left = 3; d.msg = `${t.short} stimmt ${eur(d.fee)} zu. Jetzt musst du dich mit ${p.last} einigen.`; return { ok: true, msg: d.msg }; }
-  const gap = 1 - v / d.min; if (step(d, gap)) return fail(S, d, `${t.short} bricht die Gespräche ab. In diesem Transferfenster geht da nichts mehr.`);
+  if (v >= d.min) { d.fee = Math.min(v, d.ask); d.step = 'pay'; d.left = 3; delete d.say; d.msg = `${t.short} stimmt ${eur(d.fee)} zu. Jetzt musst du dich mit ${p.last} einigen.`; return { ok: true, msg: d.msg }; }
+  const gap = 1 - v / d.min; d.say = tone(gap); if (step(d, gap)) return fail(S, d, `${t.short} bricht die Gespräche ab. In diesem Transferfenster geht da nichts mehr.`);
   d.ask = Math.max(d.min, r1000(d.ask - (d.ask - d.min) * .5)); d.msg = `${gap > .28 ? 'Das hält man dort für einen Scherz.' : gap > .1 ? 'Das ist ihnen deutlich zu wenig.' : 'Ihr seid nah beieinander.'} ${t.short} verlangt ${eur(d.ask)}.`; return { msg: d.msg };
 }
 export function offerPay(S, id, pay) { // Gebot an den Spieler
   const d = deal(S, id), { p } = find(S, id); if (d?.step !== 'pay') return null; const low = wish(S, d, d.km); S.rev++;
-  if (pay >= low) return sign(S, d, Math.min(pay, wish(S, d))); const gap = 1 - pay / low;
+  if (pay >= low) return sign(S, d, Math.min(pay, wish(S, d))); const gap = 1 - pay / low; d.say = tone(gap);
   if (step(d, gap)) return fail(S, d, d.kind === 'renew' ? `${p.last} ist enttäuscht und will erst in ein paar Wochen wieder reden.` : `${p.last} sagt ab.`);
   d.k = Math.max(d.km, d.k - (d.k - d.km) * .5); d.msg = `${gap > .28 ? `${p.last} schüttelt den Kopf.` : gap > .1 ? `Das ist ${p.last} zu wenig.` : `${p.last} zögert noch.`} Er möchte ${eur(wish(S, d))} je Spieltag.`; return { msg: d.msg };
 }

@@ -109,7 +109,7 @@ export function entries(S) {
   else add('er', 6, 'Die Liga spielt', 'Am Sonntag erscheint die Zeitung mit allen Ergebnissen.', { s: 'Ergebnisse' });
   out.push(...termine(S)); if (S.wk.gift && !sun) add('gift', 0, S.wk.gift.t, S.wk.gift.x);
   if (sun && winter(S) && E.gap(S)) add('pause', 6, 'Die Winterpause beginnt', `Die Rückrunde startet am ${long(matchDate(S, S.day))}. Bis dahin ist Zeit für ein Trainingslager oder ein Testspiel.`, { top: 1, go: ['start', 'kalender', 'Im Kalender planen'] });
-  if (S.day === 0 && !S.sponsor && !sun) add('sponsor', 0, 'Wähle deinen Hauptsponsor', 'Drei Firmen wollen auf dein Trikot.', { stop: 1, o: S.offers.map(o => [o.id, o.name, `${eur(o.week)} je Spieltag${o.win ? `, ${eur(o.win)} je Sieg` : ''}${o.bonus ? `, ${eur(o.bonus)} bei Platz ${S.goal} oder besser` : ''}`]) });
+  if (S.day === 0 && !S.sponsor && !sun) add('sponsor', 0, 'Wähle deinen Hauptsponsor', 'Drei Firmen wollen auf dein Trikot.', { stop: 1, o: S.offers.map(o => [o.id, o.name, `${eur(o.week)} je Spieltag${o.win ? `, ${eur(o.win)} je Sieg` : ''}${o.bonus ? `, ${eur(o.bonus)} bei Platz ${S.goal} oder besser` : ''}`]), go: ['verein', 'sponsor', 'Am Schreibtisch ansehen'] });
   if (!sun) {
     const w = T.win(S), M = S.tm, ex = T.expiring(S), names = l => `${l.slice(0, 5).map(p => p.last).join(', ')}${l.length > 5 ? ` und ${l.length - 5} weitere` : ''}`;
     for (const b of M.bids) { const p = me.players.find(x => x.id === b.pid); if (p) add(`bid${b.n}`, 0, `${Z.team(S, b.to).short} will ${p.last}`, `Das Angebot: ${eur(b.fee)}. Sein Marktwert liegt bei ${eur(T.value(S, p))}.${F.loved(S, p) ? ' Er ist der Liebling der Fans.' : ''}`, { bis: 4, info: 1, go: ['markt', 'angebote', 'Zum Angebot'] }); }
