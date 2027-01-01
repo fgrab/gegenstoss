@@ -33,5 +33,15 @@ export function arrive(S) { // am Morgen des Spieltags steckt die Fahrt in den B
   const x = ownTrip(S); if (S.trip === `${S.year}/${S.day}`) return; S.trip = `${S.year}/${S.day}`; if (x?.loss) for (const p of S.teams.find(t => t.id === S.me).players) p.fresh = Math.max(20, p.fresh - x.loss);
 }
 export const arrived = S => S.trip === `${S.year}/${S.day}`;
+// Motive der Choreografie (choreo.js) und was man danach darüber erzählt
+export const MOTIV = {
+  wappen: 'Das Wappen über die halbe Tribüne, gehalten von hunderten Händen. Das Foto davon hängt schon in der Geschäftsstelle.',
+  schrift: '„Eine Halle, ein Verein!“ stand auf der Tribüne. Die Fans haben dafür bis tief in die Nacht geklebt.',
+  gruss: '„Zwei Punkte bleiben hier“ stand auf der Tribüne. Die Gäste fanden das weniger lustig als eure Fans.',
+  riese: 'Kapitän und Torwart hingen meterhoch über den Rängen. Beide möchten ihr Bild gern behalten.',
+  fahnen: 'So viele Fahnen hat die Halle lange nicht gesehen. Der Hausmeister zählt noch die Stangen.',
+};
+// Motiv der Choreografie, wenn der Verein etwas dazugegeben hat
+export const choreo = S => (S.wk?.day === S.day && S.wk.ev?.find(e => e.k === 'choreo' && e.done === 'ja')?.m) || '';
 // Laute Halle durch die Choreografie oder mitgereiste Fans
 export const support = S => (S.wk?.day === S.day && S.wk.ev?.some(e => ['choreo', 'fanbus'].includes(e.k) && e.done === 'ja') ? 1 : 0);

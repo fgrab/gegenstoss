@@ -9,6 +9,7 @@ import { crest, matchColors, readable } from './crest.js';
 import { effects, verdict, tip, spoke, unclear, reason, SPEECH, OPT_NAMES } from './effects.js';
 import { sound } from './sound.js';
 import * as E from './einlauf.js';
+import { schmuck } from './choreo.js';
 import { story } from './captain.js';
 import { artikel, begin, record } from './reporter.js';
 import { reihe, held, schwach, grund } from './noten.js';
@@ -44,10 +45,10 @@ export function playMatch(o) {
   S.tac.auto = !!p.tac?.auto; S.tac.quiet = !!p.tac?.quiet; S.tac.focus = 'alle'; applyLine(m, user, p.line); for (const [s, id] of Object.entries(p.duo || {})) m.setDuo(user, s, id);
   const g = G = { o, m, user, seed, speed: 1, paused: true, started: false, skip: false, t: 0, half: 1, att: 'home', pick: null, duo: false, say: [], feed: [], scenes: [], flow: [[0, 0]], marks: [], score: [0, 0], change: null, told: new Set(), pens: [], quiet: new Set(), tipAt: 0, logN: 0, calls: [], dir: new Director(makeRng(seed + 9)), bag: { r: makeRng(seed + 5), seen: {} } };
   colors({ hc: m.home.look.color, ac: m.away.look.color }); resetCourt(); app.className = 'v-spiel'; app.onclick = click; app.onpointermove = app.onpointerdown = null;
-  app.innerHTML = `${hall({ day: 5, ...o.venue, owner: m.home.team, inner: '<g id="fld"></g>', proj: gameCam(.6) })}<header class="tafel gross"><div class="led" data-h="led"></div></header><button id="ton" class="ton" data-act="ton"></button><div data-h="back"></div>
+  app.innerHTML = `${hall({ day: 5, ...o.venue, owner: m.home.team, inner: '<g id="fld"></g>', proj: gameCam(.6), deko: schmuck(o.venue || {}, m[user].team, user === 'away') })}<header class="tafel gross"><div class="led" data-h="led"></div></header><button id="ton" class="ton" data-act="ton"></button><div data-h="back"></div>
     <section class="glas feld"><h2>Auf dem Feld</h2><div data-h="line"></div></section><section class="glas bank"><h2>Bank</h2><div data-h="bench"></div></section><div class="ruf" id="ruf" aria-hidden="true"></div>
     <div class="unten"><div class="wort" data-h="say" aria-live="polite"></div><div class="coach" data-h="coach" aria-live="polite"></div><div class="pult"><div class="tasten" data-h="ctl"></div><div class="verlauf" data-h="flow"></div><div class="takt" data-h="tac"></div></div></div>`;
-  onSize(mount); mount(); give(m, 'home', 'RM'); g.exp = expected(m, user); g.coach = { text: `${o.note ? `${o.note} ` : ''}${g.exp.text} Aufstellung und Taktik kannst du noch ändern.` }; crowdSound(g); if (o.einlauf && !o.quick) setTimeout(() => G === g && E.premix(`einlauf_${o.einlauf}`), 600); if (o.finale) setTimeout(() => G === g && E.premix('aufstieg'), 2500); g.was = JSON.stringify(preset()); paint();
+  onSize(mount); mount(); give(m, 'home', 'RM'); g.exp = expected(m, user); g.coach = { text: `${o.note ? `${o.note} ` : ''}${g.exp.text} Aufstellung und Taktik kannst du noch ändern.` }; crowdSound(g); if (o.einlauf && !o.quick) setTimeout(() => G === g && (E.premix(`einlauf_${o.einlauf}`), o.venue?.choreo && E.premix('choreo')), 600); if (o.finale) setTimeout(() => G === g && E.premix('aufstieg'), 2500); g.was = JSON.stringify(preset()); paint();
   document.onkeydown = e => { if (G !== g) return; if (e.key === 'Escape' && !g.answer) { shut(); g.pick = null; paint(); } if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); act.play(); } };
   if (o.quick) act.end();
 }

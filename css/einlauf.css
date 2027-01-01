@@ -14,3 +14,6 @@
 .bindz{display:flex;gap:8px;flex-wrap:wrap}.bindz .knopf{flex:1;margin:0;padding:0 10px;min-height:44px}
 /* Trikot mit Hose und Wappen */
 .entw svg.voll{width:70px;height:90px}.entw.weit svg.voll{width:120px;height:168px}.eng .kopf svg.voll{width:66px;height:94px}.trk .kopf.gross svg.voll{width:150px;height:200px}.schrank svg.voll{width:58px;height:84px}.look svg.voll{width:130px;height:186px}
+/* Choreografie: flirrende Karten und geschwenkte Fahnen */
+.einl .flirr{opacity:0;animation:flirr 1.1s steps(1) infinite}.einl .f1{animation-delay:-.37s}.einl .f2{animation-delay:-.73s}@keyframes flirr{0%{opacity:.16}33%{opacity:0}}.einl .beams{transition:opacity .4s}.einl .bild .beams{opacity:.12}
+.wink{transform-origin:0 20px;animation:wink 1.4s ease-in-out infinite alternate}@keyframes wink{from{transform:rotate(-16deg)}to{transform:rotate(13deg)}}.einl.spar :is(.wink,.flirr){animation:none}@media(prefers-reduced-motion:reduce){.wink,.einl .flirr{animation:none}}

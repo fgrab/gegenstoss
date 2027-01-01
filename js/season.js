@@ -229,7 +229,7 @@ export const hallOf = (S, t) => ({ ...(t.id === S.me ? A.look(S) : A.other(t.lev
 // Zuschauer und Auslastung für Kulisse und Klang. Auswärts wird aus Tabelle und Stärke geschätzt
 export function turnout(S) {
   const n = next(S), t = team(S, n.home), derby = V.derby(S.teams, n.home, n.away), tab = table(S), rank = tab.findIndex(x => x.id === t.id), gate = n.venue === 'home' ? crowdFor(S) : Math.round(t.cap * (derby === 2 ? .97 : clamp(.62 + .12 * derby + (S.results.length ? (.5 - rank / (tab.length - 1)) * .3 : 0) + (strength(t) - lv(S).ref) * .015 + rngAt(S, 77).range(-.08, .08), .35, 1)));
-  return { gate, fill: gate / t.cap, support: V.support(S) };
+  return { gate, fill: gate / t.cap, support: V.support(S), choreo: V.choreo(S) };
 }
 
 // ---------- Spieltag ----------
@@ -357,6 +357,7 @@ function paper(S, before, res, hurt, story, { gate, cap, shut }, r) {
   const up = !po && S.results.length > 3 && others.map(x => ({ x, w: x.hs > x.as ? x.h : x.a, l: x.hs > x.as ? x.a : x.h })).filter(o => o.x.hs !== o.x.as && rk(o.w) - rk(o.l) >= 4).sort((a, b) => (rk(b.w) - rk(b.l)) - (rk(a.w) - rk(a.l)))[0];
   if (up) out.push({ t: `Überraschung: ${nm(up.w)} schlägt ${nm(up.l)}`, x: `${up.x.hs}:${up.x.as} hieß es am Ende. ${up.x.best.last} kam auf ${up.x.best.goals} Tore.` });
   else if (!po) { const big = others.sort((a, b) => Math.abs(b.hs - b.as) - Math.abs(a.hs - a.as))[0]; if (Math.abs(big.hs - big.as) >= 9) { const w = big.hs > big.as ? big.h : big.a; out.push({ t: `Kantersieg für ${nm(w)}`, x: `${nm(big.h)} gegen ${nm(big.a)} endete ${big.hs}:${big.as}.` }); } else { const s = others.sort((a, b) => b.best.goals - a.best.goals)[0]; out.push({ t: `${s.best.last} trifft ${s.best.goals} Mal`, x: `Der Mann von ${s.best.team} war beim ${s.hs}:${s.as} zwischen ${nm(s.h)} und ${nm(s.a)} kaum zu halten.` }); } }
+  const ch = V.MOTIV[V.choreo(S)]; if (ch) out.unshift({ t: 'Die Fans zeigen ihre Choreo', x: ch });
   const mineHurt = hurt.filter(x => x.t.id === S.me); for (const { p, ban } of mineHurt) out.push(ban ? { t: `Sperre für ${p.last}`, x: 'Nach der Blauen Karte fehlt er im nächsten Spiel.' } : { t: `${p.last} fällt aus`, x: `Diagnose ${p.injName}, ${weeks(p.inj)} Pause.` });
   if (!mineHurt.length) { const o = hurt.find(x => !x.ban); if (o) out.push({ t: `${o.t.short} bangt um ${o.p.last}`, x: `${o.p.injName}, voraussichtlich ${weeks(o.p.inj)} Pause.` }); }
   const mv = place(S, S.me, S.results.length - 1) - place(S); if (S.results.length > 1 && mv && !po) out.push({ t: `${mine(S).short} ${mv > 0 ? 'klettert' : 'rutscht ab'} auf Platz ${place(S)}`, x: mv > 0 ? r.pick(['Der Vorstand soll beim Mittagessen gelächelt haben.', 'Am Kiosk vor der Halle wird schon gerechnet.']) : r.pick(['Im Umfeld wird es unruhiger.', 'Der Hausmeister sagt, er habe es kommen sehen.']) });
