@@ -9,7 +9,8 @@ export function cleanClub(x, t, full = true) {
   x ||= {}; const c = x.crest || {}, k = x.kit || {}, o = t.crest || {}, q = t.kit;
   const color = col(x.color, t.color), ink = col(x.ink, t.ink);
   const geo = valid(x.geo) ? x.geo.map(v => Math.round(v * 100) / 100) : t.geo;
-  return { ...t, ...(geo ? { geo } : {}), name: text(x.name, 28, t.name), short: text(x.short, 13, t.short), hall: text(x.hall, 32, t.hall), coach: text(x.coach, 28, t.coach), style: text(x.style, 90, t.style), color, ink,
+  const erz = Array.isArray(x.erz) ? [...new Set(x.erz)].filter(id => typeof id === 'string' && /^[\w-]{1,40}$/.test(id) && id !== t.id).slice(0, 2) : t.erz;
+  return { ...t, ...(geo ? { geo } : {}), ...(erz ? { erz } : {}), name: text(x.name, 28, t.name), short: text(x.short, 13, t.short), hall: text(x.hall, 32, t.hall), coach: text(x.coach, 28, t.coach), style: text(x.style, 90, t.style), color, ink,
     crest: { shape: pick(c.shape, SHAPES, o.shape || 'schild'), pat: pick(c.pat, PATS, o.pat || 'uni'), sym: pick(c.sym, SYMS, o.sym || '') }, kit: { pat: pick(k.pat, KITS, q?.pat || 'uni'), a: col(k.a, q?.a || color), b: col(k.b, q?.b || ink), h: col(k.h, q?.h || HOSE) },
     players: t.players.map(p => cleanPlayer(x.players?.[p.id] || (Array.isArray(x.players) && x.players.find(y => y?.id === p.id)), p, full)) };
 }

@@ -2,7 +2,7 @@
 // S.fans ist die Begeisterung (5 bis 95), S.fan der Fanklub, S.shop der Fanshop.
 import { makeRng } from './rng.js';
 import { lv, mine, next, main, crowdFor, team } from './season.js';
-import { isDerby } from './travel.js';
+import { derby as rivalry } from './travel.js';
 import { familyDay } from './events.js';
 import * as Eg from './eigen.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BASE = { 1: 900, 2: 450, 3: 180 };
@@ -44,7 +44,7 @@ const fresh = S => { const s = S.shirt, d = s ? s.from : 0; return (d !== null &
 const month = d => d.getUTCMonth();
 // Erwartete Käufe an einem Spieltag mit v Besuchern; der Rest kommt aus dem Fanklub
 export function demand(S, k, v, o = {}, price = S.shop.price[k]) {
-  const boost = (k === 'trikot' ? fresh(S) : 1) * (o.xmas ? 1.7 : 1) * (o.derby && k === 'schal' ? 1.8 : 1) * (o.family ? (k === 'tier' ? 2.2 : 1.3) : 1) * (o.won ? 1.15 : 1);
+  const boost = (k === 'trikot' ? fresh(S) : 1) * (o.xmas ? 1.7 : 1) * (k === 'schal' ? [1, 1.3, 1.8][o.derby || 0] : 1) * (o.family ? (k === 'tier' ? 2.2 : 1.3) : 1) * (o.won ? 1.15 : 1);
   return (v * (1 + .25 * (S.up.laden || 0)) + S.fan.members * .35) * ITEMS[k].rate * (.5 + S.fans / 100) * pull(S, k, price) * boost;
 }
 const visitors = S => { const n = next(S); return n?.venue === 'home' ? crowdFor(S) : crowdFor(S, S.price, null); };
@@ -84,9 +84,9 @@ export const ticket = (S, d = S.day) => (family(S, d) ? .7 : 1); // Anteil des K
 
 // ---------- Spieltag und Sommer ----------
 export function matchday(S, n, d, gate, date) { // d: Tordifferenz aus eigener Sicht
-  const derby = isDerby(S.teams, S.me, n.op), L = lv(S).price;
+  const derby = rivalry(S.teams, S.me, n.op), L = lv(S).price;
   if (gate) { const v = (L - S.price) * 1.92 / L; if (v) cheer(S, v, v > 0 ? 'Günstige Eintrittskarten' : 'Teure Eintrittskarten'); }
-  cheer(S, (d > 0 ? 1.4 : d < 0 ? -1 : .2) + (derby ? (d > 0 ? 1.8 : d < 0 ? -1.4 : 0) : 0), `${d > 0 ? (derby ? 'Derbysieg' : 'Sieg') : d < 0 ? (derby ? 'Derbyniederlage' : 'Niederlage') : 'Unentschieden'} gegen ${team(S, n.op).short}`);
+  cheer(S, (d > 0 ? 1.4 : d < 0 ? -1 : .2) + (d > 0 ? 1.8 : d < 0 ? -1.4 : 0) * [0, .4, 1][derby], `${d > 0 ? (derby === 2 ? 'Derbysieg' : 'Sieg') : d < 0 ? (derby === 2 ? 'Derbyniederlage' : 'Niederlage') : 'Unentschieden'} gegen ${team(S, n.op).short}`);
   if (S.fans > 70) cheer(S, -(S.fans - 70) * .06, 'Die Begeisterung wird zur Gewohnheit');
   S.fan.members = Math.max(20, S.fan.members + trend(S)); const sum = sell(S, gate, { derby, won: d > 0, family: family(S), xmas: isXmas(date) }); return sum;
 }

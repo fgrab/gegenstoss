@@ -207,7 +207,7 @@ export const seatsNow = (S, ahead = 0) => mine(S).cap - closed(S, ahead);
 export function crowdFor(S, price = S.price, opId = next(S)?.op, ahead = 0) {
   const t = mine(S), n = S.teams.length, tab = table(S), rank = tab.findIndex(x => x.id === S.me), L = lv(S), op = opId ? strength(team(S, opId)) : L.ref - .5;
   const form = tab[rank].last.slice(-4).reduce((x, k) => x + (k === 'w' ? 1 : k === 'l' ? -1 : 0), 0) / 4;
-  const guest = opId && team(S, opId), pull = !guest ? 1 : V.isDerby(S.teams, S.me, opId) ? 1.3 : 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
+  const guest = opId && team(S, opId), pull = !guest ? 1 : (k => (k ? [1, 1.15, 1.3][k] : 0))(V.derby(S.teams, S.me, opId)) || 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
   const now = opId && F.family(S, S.day + ahead) ? 1.25 : 1; // Familientag
   const want = F.extra(S) + now * pull * t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
   return Math.min(seatsNow(S, ahead), Math.round(K.crowd(S, A.reach(S, clamp(N.draw(S, want), t.cap * .1, t.cap)))));
@@ -222,13 +222,13 @@ function build(S) {
   const done = []; for (const w of S.works || []) if (--w.left <= 0) { S.up[w.k] = upLevel(S, w.k) + 1; if (w.k === 'halle') mine(S).cap += 350; if (w.k === 'steh') mine(S).cap += A.STAND; done.push({ t: `Fertig: ${RULES.upgrades[w.k].name}, Stufe ${S.up[w.k]}`, x: RULES.upgrades[w.k].text }); }
   S.works = (S.works || []).filter(w => w.left > 0); return done;
 }
-// Großer Einlauf beim ersten Heimspiel, bei Derbys, in der Aufstiegsrunde und beim letzten Heimspiel der Saison, sonst der kurze
-export function occasion(S) { const home = S.fixtures.map((f, d) => (f.some(x => x[0] === S.me) ? d : -1)).filter(d => d >= 0), n = next(S); return G.inPo(S) || S.day === home[0] || S.day === home.filter(d => d < G.reg(S)).at(-1) || V.isDerby(S.teams, n.home, n.away) ? 'gross' : 'klein'; }
+// Großer Einlauf beim ersten Heimspiel, gegen Erzrivalen, in der Aufstiegsrunde und beim letzten Heimspiel der Saison, sonst der kurze
+export function occasion(S) { const home = S.fixtures.map((f, d) => (f.some(x => x[0] === S.me) ? d : -1)).filter(d => d >= 0), n = next(S); return G.inPo(S) || S.day === home[0] || S.day === home.filter(d => d < G.reg(S)).at(-1) || V.derby(S.teams, n.home, n.away) === 2 ? 'gross' : 'klein'; }
 // So sieht eine Halle aus: Reihen nach Plätzen, Ausstattung nach Liga oder Ausbau
 export const hallOf = (S, t) => ({ ...(t.id === S.me ? A.look(S) : A.other(t.level || S.level || 1)), rows: clamp(Math.round(2 + (t.cap - (t.id === S.me ? A.standing(S) : 0) - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2), closed: t.id === S.me ? closed(S) / t.cap : 0 });
 // Zuschauer und Auslastung für Kulisse und Klang. Auswärts wird aus Tabelle und Stärke geschätzt
 export function turnout(S) {
-  const n = next(S), t = team(S, n.home), derby = V.isDerby(S.teams, n.home, n.away), tab = table(S), rank = tab.findIndex(x => x.id === t.id), gate = n.venue === 'home' ? crowdFor(S) : Math.round(t.cap * (derby ? .97 : clamp(.62 + (S.results.length ? (.5 - rank / (tab.length - 1)) * .3 : 0) + (strength(t) - lv(S).ref) * .015 + rngAt(S, 77).range(-.08, .08), .35, 1)));
+  const n = next(S), t = team(S, n.home), derby = V.derby(S.teams, n.home, n.away), tab = table(S), rank = tab.findIndex(x => x.id === t.id), gate = n.venue === 'home' ? crowdFor(S) : Math.round(t.cap * (derby === 2 ? .97 : clamp(.62 + .12 * derby + (S.results.length ? (.5 - rank / (tab.length - 1)) * .3 : 0) + (strength(t) - lv(S).ref) * .015 + rngAt(S, 77).range(-.08, .08), .35, 1)));
   return { gate, fill: gate / t.cap, support: V.support(S) };
 }
 
@@ -245,7 +245,7 @@ export function squad(S) {
 export function reseat(S, into, out) {
   const cur = squad(S).map(p => p.id), gone = men(S).filter(p => (p.inj || p.ban) && S.kader?.includes(p.id)).map(p => p.id); S.kader = [...cur.filter(id => id !== out), ...gone, into]; for (const k in S.duo) if (S.duo[k] === out) delete S.duo[k]; S.rev++;
 }
-export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), band: Kp.order(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, year: S.year, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge + (S.spur?.d === S.day ? S.spur.v : 0), floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
+export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), band: Kp.order(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.derby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, year: S.year, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge + (S.spur?.d === S.day ? S.spur.v : 0), floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : [1, 1.07, 1.15][derby] - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
   const soft = m.home.team.id === S.me ? 1 - A.FLOOR.hurt * upLevel(S, 'boden') : 1; if (!G.inPo(S)) for (const [X, O] of [[m.home, m.away], [m.away, m.home]]) { const f = (team(S, X.team.id).fair ||= freshFair()), n = k => X.players.filter(p => p[k]).length; f.g++; f.y += n('yellow'); f.two += X.st.two; f.r += n('red'); f.b += n('blue'); f.s7 += O.st.seven; }
   for (const X of [m.home, m.away]) {
@@ -329,7 +329,7 @@ export function forecast(S, sp = S.sponsor) {
   for (let d = S.day; d < days(S); d++) { const c = Ev.due(S, d); e -= c; l -= c; for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); if (d < G.reg(S)) pts[h] += 2 * p, pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
     const w = h === S.me ? p : 1 - p, seen = h === S.me ? crowdFor(S, S.price, a, d - S.day) : 0, gate = h === S.me ? (v => A.take(S, v, S.price, d - S.day) * F.ticket(S, d) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d) + R.expect(S, d, v))(seen) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
-    const o = { p: w, xmas: F.isXmas(matchDate(S, d)), derby: V.isDerby(S.teams, h, a), family: F.family(S, d) }, sm = run ? F.outlook(S, d, seen, o, more, true) : 0, sl = run ? F.outlook(S, d, seen * .85, { ...o, p: w * .5 }, rest, S.shop.auto, .9) : 0; shop += sm; e += sm; l += sl;
+    const o = { p: w, xmas: F.isXmas(matchDate(S, d)), derby: V.derby(S.teams, h, a), family: F.family(S, d) }, sm = run ? F.outlook(S, d, seen, o, more, true) : 0, sl = run ? F.outlook(S, d, seen * .85, { ...o, p: w * .5 }, rest, S.shop.auto, .9) : 0; shop += sm; e += sm; l += sl;
     e += gate + ad - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 + ad - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
   } }
   const rank = Object.keys(pts).sort((a, b) => pts[b] - pts[a]).indexOf(S.me) + 1, n = S.teams.length, prize = k => prizeFor(S, k), bad = Math.min(n, rank + 2);
@@ -349,7 +349,7 @@ export function afford(S, k, f = forecast(S)) {
 function paper(S, before, res, hurt, story, { gate, cap, shut }, r) {
   const now = table(S), nm = id => team(S, id).short, rk = id => before.findIndex(t => t.id === id), out = [], po = G.inPo(S);
   if (po) for (const x of res.filter(x => ![x.h, x.a].includes(S.me))) out.push({ t: `Aufstiegsrunde: ${nm(x.h)} gegen ${nm(x.a)} ${x.hs}:${x.as}`, x: `${x.best.last} traf ${x.best.goals} Mal.` });
-  const dz = res.filter(x => ![x.h, x.a].includes(S.me) && V.isDerby(S.teams, x.h, x.a)).sort((a, b) => Math.abs(a.hs - a.as) - Math.abs(b.hs - b.as))[0]; if (dz) out.push({ t: dz.hs === dz.as ? `Kein Sieger im Derby` : `${nm(dz.hs > dz.as ? dz.h : dz.a)} gewinnt das Derby`, x: `${nm(dz.h)} gegen ${nm(dz.a)} endete ${dz.hs}:${dz.as}.` });
+  const dz = res.filter(x => ![x.h, x.a].includes(S.me) && V.derby(S.teams, x.h, x.a) === 2).sort((a, b) => Math.abs(a.hs - a.as) - Math.abs(b.hs - b.as))[0]; if (dz) out.push({ t: dz.hs === dz.as ? `Kein Sieger im Derby` : `${nm(dz.hs > dz.as ? dz.h : dz.a)} gewinnt das Derby`, x: `${nm(dz.h)} gegen ${nm(dz.a)} endete ${dz.hs}:${dz.as}.` });
   const lead = now[0], was = before[0];
   if (S.results.length > 1 && !po) out.push(lead.id !== was.id ? { t: `${nm(lead.id)} übernimmt die Spitze`, x: `Mit ${lead.pts} Punkten zieht ${nm(lead.id)} an ${nm(was.id)} vorbei.` } : { t: r.pick([`${nm(lead.id)} bleibt vorn`, `Niemand holt ${nm(lead.id)} ein`]), x: `${lead.pts} Punkte aus ${lead.g} Spielen, Verfolger ${nm(now[1].id)} hat ${now[1].pts}.` });
   if (S.others?.length && S.day % 6 === 5 && !po) { const o = S.others[S.day % S.others.length], [a, b] = table(o); out.push({ t: `${leagueName(S, o.level, o.st)}: ${nm(a.id)} führt`, x: `${a.pts} Punkte aus ${a.g} Spielen, dahinter lauert ${nm(b.id)} mit ${b.pts}.` }); }

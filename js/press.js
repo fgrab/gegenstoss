@@ -98,7 +98,7 @@ export const now = (S, ev) => (ev.done ? null : { ...ask(S, ev.k, ev.qs[ev.a.len
 export function plan(S, r) { // montags: was die Presse in dieser Woche vorhat
   const P = init(S), out = []; if (S.over || !S.day) return out; const fresh = k => S.year * 100 + S.day - (P.last[k] ?? -99) >= 6, pick = (T, L) => { const l = L.map(k => [k, fresh(k) && T[k].ok(S, n)]).filter(x => x[1]); return l.length ? (([k, c]) => ({ k, ...c }))(r.pick(l)) : null; }, n = Z.next(S); if (!n) return out;
   if (r.chance(PRESS.week)) { const c = pick(WEEK, Object.keys(WEEK)); if (c) { P.last[c.k] = S.year * 100 + S.day; out.push({ k: 'anfrage', qs: [c], a: [] }); } }
-  const pl = places(S), a = pl(S.me), b = pl(n.op), N = S.teams.length, c = { op: n.op, derby: V.isDerby(S.teams, S.me, n.op), po: inPo(S), top: S.day > 4 && a <= 4 && b <= 4, low: S.day > 9 && a > N - 5 && b > N - 5, end: S.day >= reg(S) - 3 }, near = S.day > 5 && Math.abs(a - b) === 1;
+  const pl = places(S), a = pl(S.me), b = pl(n.op), N = S.teams.length, c = { op: n.op, derby: V.derby(S.teams, S.me, n.op) === 2, po: inPo(S), top: S.day > 4 && a <= 4 && b <= 4, low: S.day > 9 && a > N - 5 && b > N - 5, end: S.day >= reg(S) - 3 }, near = S.day > 5 && Math.abs(a - b) === 1;
   if ((c.derby || c.po || c.top || c.low || c.end || near) && S.year * 100 + S.day - (P.last.pk ?? -99) >= PRESS.gap && r.chance(c.derby || c.po ? .9 : PRESS.pk)) { P.last.pk = S.year * 100 + S.day; const old = FRIDAY.archiv.ok(S, n), two = old ? { k: 'archiv', ...old } : !out.length && r.chance(.6) ? pick(FRIDAY, ['form', 'tief']) : null; if (two && !old) P.last[two.k] = S.year * 100 + S.day; out.push({ k: 'pk', qs: [{ k: 'spiel', ...c }, ...(two ? [two] : [])], a: [] }); }
   return out;
 }
@@ -115,7 +115,7 @@ export function settle(S, ev, over) {
 
 // ---------- Nach dem Abpfiff ----------
 export function mic(S, m) { // nach dem Verbuchen; S.day steht schon auf dem nächsten Spieltag
-  init(S); delete S.wk.mic; if (S.over) return null; const r = rng(S, 3), X = m[m.user], O = m[m.user === 'home' ? 'away' : 'home'], d = X.score - O.score, pl = places(S), derby = m.derby; if (!r.chance(Math.abs(d) >= 8 || derby ? .6 : PRESS.post)) return null;
+  init(S); delete S.wk.mic; if (S.over) return null; const r = rng(S, 3), X = m[m.user], O = m[m.user === 'home' ? 'away' : 'home'], d = X.score - O.score, pl = places(S), derby = m.derby === 2; if (!r.chance(Math.abs(d) >= 8 || derby ? .6 : PRESS.post)) return null;
   const find = q => q && mate(S, q.id), hero = [...X.players].filter(p => p.goals >= 9 || p.saves >= 17).sort((a, b) => b.goals + b.saves / 2 - a.goals - a.saves / 2)[0], x = { d, red: find(X.players.find(p => p.red)), hero: find(hero) }, l = Object.keys(AFTER).map(k => [k, AFTER[k].ok(x)]).filter(y => y[1]); if (!l.length) return null;
   const [k, c] = r.pick(l); return (S.wk.mic = { c: { k, ...c, home: m.user === 'home', fav: pl(S.me) < pl(O.team.id) } });
 }

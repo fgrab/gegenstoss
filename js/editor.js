@@ -5,6 +5,7 @@ import { cleanClub, clean, parseList, applyTo } from './clubs.js';
 import { strength, makeClub, SQUAD, DIFF, leagueName, STAFFEL, keyOf } from './season.js';
 import * as O from './geo.js';
 import { save, clubs } from './save.js';
+import { dist } from './travel.js';
 import { app as stage, id as $, esc } from './stage.js';
 
 const toTop = () => { stage.className = 'v-form'; stage.scrollTop = 0; };
@@ -20,6 +21,12 @@ function bindPlace(t, changed) {
   $('f-city').onchange = e => set([...O.CITY[e.target.value]]);
   $('land').onclick = e => { const b = $('land').getBoundingClientRect(), g = O.back((e.clientX - b.left) / b.width * O.W, (e.clientY - b.top) / b.height * O.H); if (O.inside(g)) set(g); };
 }
+// Erzrivalen: Die Auswahl ist nach Entfernung sortiert. Ein Eintrag zählt für beide Vereine.
+const foeForm = (t, all) => {
+  const L = all.filter(x => x.id !== t.id).map(x => [x, dist(t, x)]).sort((a, b) => a[1] - b[1]), by = L.filter(([x]) => x.erz?.includes(t.id)).map(([x]) => esc(x.short));
+  const sel = i => `<label class="fld"><span>${i + 1}. Erzrivale</span><select id="f-erz${i}" data-erz><option value="">Keiner</option>${L.map(([x, d]) => `<option value="${esc(x.id)}" ${t.erz?.[i] === x.id ? 'selected' : ''}>${esc(x.short)}, ${Math.round(d)} km</option>`).join('')}</select></label>`;
+  return `<h2>Erzrivalen</h2><p class="note">Spiele gegen Erzrivalen sind große Derbys, egal wie weit der Weg ist. Ein Eintrag gilt für beide Vereine. Ohne Eintrag ist es der nächste Nachbar in der Liga, wenn ihr auch für ihn der nächste seid.</p><div class="form">${sel(0)}${sel(1)}</div>${by.length ? `<p class="note">${by.join(', ')} ${by.length > 1 ? 'haben' : 'hat'} diesen Verein schon als Erzrivalen eingetragen.</p>` : ''}`;
+};
 const picture = t => `<div class="look">${crest(t)}${jersey(t, 7, '', true)}<b>${esc(t.name || 'Dein Verein')}</b><span>${esc(t.hall || '')}</span></div>`;
 function lookForm(t, own) {
   const k = kitOf(t), c = { shape: 'schild', pat: 'uni', sym: '', ...t.crest };
@@ -66,13 +73,15 @@ export function found({ app, back, done }) {
 // ---------- Editor ----------
 // own: nur der eigene Verein der laufenden Saison; sonst der ganze Datensatz
 const table = (t, full) => `<div class="ptab"><table><thead><tr><th>Pos.</th><th>Nr.</th><th>Vorname</th><th>Nachname</th>${full ? '<th>Alter</th><th>Angriff</th><th>Abwehr</th>' : ''}</tr></thead><tbody>${t.players.map((p, i) => { const inp = (k, w, type = 'text', a = '') => `<input data-p="${i}" data-k="${k}" value="${esc(p[k])}" ${type === 'number' ? 'type="number" inputmode="numeric"' : `maxlength="${k === 'last' ? 20 : 18}"`} style="width:${w}" aria-label="${{ nr: 'Nummer', name: 'Vorname', last: 'Nachname', age: 'Alter', att: 'Angriff', def: 'Abwehr', gk: 'Torwart' }[k]} ${esc(p.last)}" ${a}>`; return `<tr><td><b>${p.pos}</b></td><td>${inp('nr', '4.2em', 'number', 'min="1" max="99"')}</td><td>${inp('name', '8em')}</td><td>${inp('last', '10em')}</td>${full ? `<td>${inp('age', '4.2em', 'number', 'min="16" max="42"')}</td>${p.pos === 'TW' ? `<td colspan="2">${inp('gk', '4.2em', 'number', 'min="36" max="97"')} Torwart</td>` : `<td>${inp('att', '4.2em', 'number', 'min="36" max="97"')}</td><td>${inp('def', '4.2em', 'number', 'min="36" max="97"')}</td>`}` : ''}</tr>`; }).join('')}</tbody></table></div>`;
-function clubForm({ app, t, full, title, sub, back, store, reset }) {
+function clubForm({ app, t, all, full, title, sub, back, store, reset }) {
   const d = JSON.parse(JSON.stringify(t)); let dirty = false, leave = false;
   const draw = () => {
     app.innerHTML = `${top(title, sub, 'Zurück')}<div class="in pad found"><div id="pic" class="pic">${picture(d)}</div><div id="form">${lookForm(d, !full)}${placeForm(d, 'Danach werden die vier Staffeln der 3. Liga jeden Sommer eingeteilt. Eine Änderung wirkt beim nächsten Saisonwechsel.')}
+      ${foeForm(d, all)}
       <h2>Spieler</h2>${table(d, full)}<details><summary>Kaderliste einfügen</summary><p class="note">Je Zeile ein Spieler, zum Beispiel „RL 23 Max Beispiel 27“. Position, Nummer und Alter kannst du weglassen. Positionen: 2 TW, 2 LA, 3 RL, 2 RM, 2 RR, 2 RA, 3 KR.</p><textarea id="list" rows="8" aria-label="Kaderliste"></textarea><button type="button" id="read">Übernehmen</button></details>
       <p id="msg" class="coach" role="status" hidden></p><div class="seg acts"><button type="button" id="ok" class="main big">Speichern</button>${reset ? '<button type="button" id="reset">Auf Original zurücksetzen</button>' : ''}</div></div></div>`;
     bind($('form'), d, () => { dirty = true; }); bindPlace(d, () => { dirty = true; });
+    app.querySelectorAll('[data-erz]').forEach(x => x.onchange = () => { d.erz = [...new Set([0, 1].map(i => $(`f-erz${i}`).value).filter(Boolean))]; dirty = true; });
     $('form').addEventListener('input', e => { const { p, k } = e.target.dataset; if (k) { d.players[p][k] = e.target.value; dirty = true; } });
     $('read').onclick = () => { const r = parseList($('list').value, cleanClub(d, t, full).players); d.players = r.players.map((p, i) => (full ? p : { ...p, age: t.players[i].age })); dirty = r.count > 0; draw(); say(`${r.count} Spieler übernommen${r.extra ? `, ${r.extra} Zeilen passten auf keine freie Position` : ''}. Noch nicht gespeichert.`); };
     $('ok').onclick = () => { if (d.pic !== undefined) setPic(t.id, d.pic); delete d.pic; store(cleanClub(d, t, full)); back(); };
@@ -83,7 +92,7 @@ function clubForm({ app, t, full, title, sub, back, store, reset }) {
   draw(); toTop();
 }
 export function editOwn({ app, S, me, back }) {
-  clubForm({ app, t: me, full: false, title: 'Mein Verein', sub: 'Name, Wappen, Trikot, Standort und Spielernamen', back, store(x) { Object.assign(me, x); S.rev++; save.put(S); } });
+  clubForm({ app, t: me, all: [S, ...(S.others || [])].flatMap(g => g.teams), full: false, title: 'Mein Verein', sub: 'Name, Wappen, Trikot, Standort, Erzrivalen und Spielernamen', back, store(x) { Object.assign(me, x); S.rev++; save.put(S); } });
 }
 export function editor({ app, raw, teams, refresh, back }) {
   let key = '1'; const LK = ['1', '2', '30', '31', '32', '33', '4'], lvl = () => +key[0], data = () => clubs.current || { v: 1, leagues: [1, 2, 3].map(l => leagueName({ level: l })), teams: {} };
@@ -102,7 +111,7 @@ export function editor({ app, raw, teams, refresh, back }) {
     if ($('lname')) $('lname').onchange = e => { const x = JSON.parse(JSON.stringify(d)); x.leagues[lvl() - 1] = e.target.value; commit(clean(x, raw)); draw('Liganame gespeichert.'); };
     app.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const t = T.find(x => x.id === b.dataset.e), had = !!d.teams[t.id] || !!picOf(t);
       const put = x => { const n = JSON.parse(JSON.stringify(data())); n.teams[t.id] = x; commit(clean(n, raw)); };
-      clubForm({ app, t, full: true, title: 'Verein bearbeiten', sub: esc(lvl() < 4 ? leagueName(d, lvl(), t.st) : 'Nachrücker'), back: () => draw(), store: put, reset: had ? () => { put(raw.find(x => x.id === t.id)); const n = JSON.parse(JSON.stringify(data())); delete n.teams[t.id]; clubs.put(n); refresh(); setPic(t.id, null); } : null }); });
+      clubForm({ app, t, all: T, full: true, title: 'Verein bearbeiten', sub: esc(lvl() < 4 ? leagueName(d, lvl(), t.st) : 'Nachrücker'), back: () => draw(), store: put, reset: had ? () => { put(raw.find(x => x.id === t.id)); const n = JSON.parse(JSON.stringify(data())); delete n.teams[t.id]; clubs.put(n); refresh(); setPic(t.id, null); } : null }); });
     const pack = () => JSON.stringify({ format: 'gegenstoss-vereine', v: 1, leagues: d.leagues, teams: Object.fromEntries(T.map(({ id, level, st, cap, players, pic, ...t }) => [id, { ...t, players: players.map(({ id, pos, nr, name, last, age, att, def, gk }) => (pos === 'TW' ? { id, pos, nr, name, last, age, gk } : { id, pos, nr, name, last, age, att, def })) }])), wappen: exportPics(T.map(t => t.id)) }, null, 1);
     const read = txt => { // erst prüfen und zeigen, was drinsteckt, dann nach Rückfrage ersetzen
       const box = $('ask'), tell = m => { box.hidden = false; box.textContent = m; box.scrollIntoView({ block: 'nearest' }); }; let x; try { x = JSON.parse(txt); } catch { return tell('Das ist keine vollständige Gegenstoß-Datei. Es wurde nichts geändert.'); }

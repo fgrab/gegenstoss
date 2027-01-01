@@ -227,11 +227,11 @@ async function loop(g) {
 // Welche Szene zum Ergebnis passt. Ein Sieg durch ein Tor in der letzten Minute zählt wie ein Derbysieg
 function ending(g) {
   const us = g.user === 'home' ? 1 : -1, d = (g.m.home.score - g.m.away.score) * us, turn = g.flow.findLastIndex(f => f[1] * us <= 0) + 1; if (d < 0) return 'nieder'; if (!d) return 'remis'; if (us < 0) return 'aus';
-  return g.m.derby || g.flow[turn]?.[0] >= 3540 ? 'derby' : 'sieg';
+  return g.m.derby === 2 || g.flow[turn]?.[0] >= 3540 ? 'derby' : 'sieg';
 }
 // ---------- Spielbericht ----------
 async function report(g) {
-  const m = g.m, H = m.home, A = m.away, S = m[g.user], O = m[g.user === 'home' ? 'away' : 'home'], o = g.o, v = o.venue || {}, R = Object.assign(g.R, { gate: v.gate, fill: v.fill, exp: g.exp.n, seed: g.seed, calls: g.calls }), a = artikel(R), n = { ...headline(m), lead: [...a.saetze, a.zusatz].filter(Boolean).join(' '), kurz: a.saetze[0] }; if (!m.derby) n.title = a.titel;
+  const m = g.m, H = m.home, A = m.away, S = m[g.user], O = m[g.user === 'home' ? 'away' : 'home'], o = g.o, v = o.venue || {}, R = Object.assign(g.R, { gate: v.gate, fill: v.fill, exp: g.exp.n, seed: g.seed, calls: g.calls }), a = artikel(R), n = { ...headline(m), lead: [...a.saetze, a.zusatz].filter(Boolean).join(' '), kurz: a.saetze[0] }; if (m.derby !== 2) n.title = a.titel;
   // Notenschnitt vor diesem Spiel, erst ab drei Einsätzen aussagekräftig
   const avg = Object.fromEntries([...H.players, ...A.players].filter(p => p.s?.games > 2).map(p => [p.id, p.s.grades / p.s.games])), u = { team: 'wir', p: null, sel: null }; o.done?.(m, n); // erst verbuchen und sichern, dann zeigen
   G = null; document.onkeydown = null; onSize(null); app.onclick = null; let view = 'bericht';
