@@ -15,6 +15,9 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/commentary.js` | Radio-, Ticker- und Zeitungstexte |
 | `js/season.js` | Saison: Spielplan, Tabelle, Training, Form, Verletzungen, Geld, Zeitung; Stellschrauben in `RULES` |
 | `js/calendar.js` | Die Woche: Datum, Tageseingang, Entscheidungen, Ereignisse in `TYPES` |
+| `js/events.js` | Termine im Kalender: Regeln in `EVENTS`, Verlauf und Wirkung in `RUN`, Winterpause |
+| `js/planner.js` | Monatsblatt, Planung eines Tages, Rückmeldung nach einem Termin |
+| `js/scenes.js` | gezeichnete Szenen und Zeichen zu den Terminen |
 | `js/office.js` | alles zwischen zwei Spielen, Menü in `AREAS` |
 | `js/match.js` | laufendes Spiel und Spielbericht |
 | `js/hall.js` | gezeichnete Halle, Spielfeld und Figuren |
@@ -29,7 +32,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/abo.js` | Dauerkarten und Rückrundenkarten |
 | `js/neubau.js` | Neubau einer Arena, Kredit und Hallenname |
 | `js/site.js` | Bild der Arena von außen |
-| `js/fans.js` | Fans, Fanklub, Aktionen und Fanshop |
+| `js/fans.js` | Fans, Fanklub und Fanshop |
 | `js/wares.js` | Bilder der Fanartikel |
 | `js/travel.js` | Auswärtsfahrten (Kosten, Müdigkeit, Hotel) und Derbys |
 | `js/geo.js` | Standorte, Entfernungen, Einteilung der Staffeln nach kürzesten Wegen, Landkarte (Umriss: Natural Earth) |

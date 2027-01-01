@@ -8,6 +8,7 @@ import * as F from '../js/fans.js';
 import * as A from '../js/arena.js';
 import * as K from '../js/abo.js';
 import * as R from '../js/trikot.js';
+import * as E from '../js/events.js';
 import { KITS } from '../js/crest.js';
 import * as Y from '../js/youth.js';
 import { makeRng } from '../js/rng.js';
@@ -18,13 +19,13 @@ for (let i = 0; i < N; i++) {
   let S = Z.newSeason(base, i % 2 ? 'moosach' : club.id, from + i * 13, i % 2 ? {} : { club }); C.ensure(S); let last = 0;
   for (let y = 0; y < 2; y++) {
     while (!S.over) {
-      const now = +C.dateOf(S); if (now <= last) throw new Error(`Datum läuft nicht vorwärts: ${C.long(C.dateOf(S))}`); if (C.dateOf(S).getUTCDay() !== (S.wd + 1) % 7) throw new Error('Wochentag'); last = now;
+      const now = +C.dateOf(S); if (now <= last) throw new Error(`Datum läuft nicht vorwärts: ${C.long(C.dateOf(S))}`); if (C.dateOf(S).getUTCDay() !== (C.weekday(S) + 1) % 7) throw new Error('Wochentag'); last = now;
       S = JSON.parse(JSON.stringify(S)); // jeder Tag muss sich speichern lassen
       for (const e of C.items(S)) { if (bad(e.t + e.x + JSON.stringify(e.o || ''))) throw new Error(e.t + e.x); if (e.ev) seen[e.id] = (seen[e.id] || 0) + (e.day === S.wd); if (e.o && (C.isOpen(e) || r.chance(.4))) { if (e.stop) stops++; if (e.stop || r.chance(.7)) C.choose(S, e.id, r.pick(e.o)[0]); } }
       for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
       if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r); if (r.chance(.4)) fans(S, r); if (r.chance(.4)) halle(S, r); trikot(S, r);
       if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
-      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); weeks++; } else { const d = S.wd; C.step(S); if (S.wd === d) throw new Error('Die Zeit steht'); }
+      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); weeks++; } else { const d = S.wd, b = S.brk; C.step(S); if (S.wd === d && S.brk === b) throw new Error('Die Zeit steht'); }
     }
     if (r.chance(.5)) T.renewAll(S); Z.nextSeason(S); check(S); C.begin(S);
   }
@@ -54,8 +55,14 @@ function verein(S, r) {
 }
 // Fans und Fanshop: wahllos bestellen, Preise drehen, Aktionen starten
 function fans(S, r) {
-  const k = r.pick(F.KEYS), a = r.pick(Object.keys(F.ACTS)), cash = S.money; if (r.chance(.5)) F.setPrice(S, k, r.pick([-1, 1])); if (r.chance(.4)) F.order(S, k, r.pick(F.lots(S, k))); if (r.chance(.1)) F.refill(S); if (r.chance(.05)) F.setAuto(S, !S.shop.auto); if (F.act(S, a)) did[a] = (did[a] || 0) + 1;
+  const k = r.pick(F.KEYS), cash = S.money; if (r.chance(.5)) F.setPrice(S, k, r.pick([-1, 1])); if (r.chance(.4)) F.order(S, k, r.pick(F.lots(S, k))); if (r.chance(.1)) F.refill(S); if (r.chance(.05)) F.setAuto(S, !S.shop.auto); termine(S, r);
   if (S.money < 0 && S.money < cash || S.fans < 5 || S.fans > 95 || !(S.fan.members >= 20) || F.KEYS.some(x => !(S.shop.stock[x] >= 0) || !(F.need(S, x) >= 0) || S.shop.price[x] <= F.cost(S, x)) || S.fan.log.some(x => bad(x.t) || !Number.isFinite(x.v))) throw new Error('Fans');
+}
+// Termine: wahllos planen, verschieben, absagen und Talente einladen
+function termine(S, r) {
+  const id = r.pick(Object.keys(E.EVENTS)), n = E.today(S) + r.int(1, 60), why = E.why(S, id, n); if (bad(why)) throw new Error(why); if (!why && E.book(S, id, n, { ort: r.pick(Object.keys(E.PLACE)), aim: r.pick(Object.keys(E.AIM)) })) did[id] = (did[id] || 0) + 1;
+  const e = E.ahead(S)[0]; if (e && r.chance(.1)) E.cancel(S, e); else if (e && r.chance(.1)) E.move(S, e, n + 7); for (const x of S.cal) if (x.tal) { E.invite(S, x, r.int(0, 2)); if (x.got > 2) throw new Error('Sichtung'); }
+  for (const x of S.cal) { if (bad(`${x.t || ''}${x.x || ''}`)) throw new Error(x.t + x.x); if (x.done && x.d > E.today(S)) throw new Error('Termin zu früh'); if (!x.done && x.d <= E.today(S) && x.id !== 'lager') throw new Error(`Termin verpasst: ${x.id}`); }
 }
 // Trikots: Entwürfe, Abstimmung, Sondertrikot
 function trikot(S, r) {

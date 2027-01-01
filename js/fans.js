@@ -3,8 +3,8 @@
 import { makeRng } from './rng.js';
 import { lv, mine, next, main, crowdFor, team } from './season.js';
 import { isDerby } from './travel.js';
-import { matchDate, short } from './calendar.js';
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), stamp = S => `${S.year}/${S.day}`, BASE = { 1: 900, 2: 450, 3: 180 };
+import { familyDay } from './events.js';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), BASE = { 1: 900, 2: 450, 3: 180 };
 export const moodName = v => (v < 30 ? 'verärgert' : v < 45 ? 'skeptisch' : v < 60 ? 'treu' : v < 78 ? 'begeistert' : 'euphorisch');
 // cost: Einkauf, price: üblicher Preis, rate: Käufe je Besucher
 export const ITEMS = {
@@ -73,35 +73,11 @@ export function outlook(S, d, v, o, stock, more, f = 1) {
 }
 export const isXmas = d => month(d) === 11 || (month(d) === 10 && d.getUTCDate() > 20);
 
-// ---------- Aktionen ----------
-// Aktionen wirken am stärksten, wenn die Stimmung noch Luft nach oben hat
-export const effect = (S, v) => v * clamp((90 - S.fans) / 40, .15, 1); const please = (S, v, t) => cheer(S, effect(S, v), t);
-const r100 = v => Math.round(v / 100) * 100;
-export const ACTS = {
-  autogramm: { name: 'Autogrammstunde', x: 'Die Mannschaft schreibt einen Nachmittag lang. Alle sind 3 % weniger frisch.', up: 1.5, cost: 0, cool: 3, go(S) { for (const p of mine(S).players) p.fresh = Math.max(20, p.fresh - 3); please(S, 1.5, 'Autogrammstunde'); } },
-  schule: { name: 'Handballtag an Schulen', x: 'Trainer und Spieler besuchen Schulen und bringen Bälle mit.', up: .8, cost: 1500, cool: 5, go(S) { S.fan.members = Math.round(S.fan.members * 1.05); please(S, .8, 'Handballtag an Schulen'); } },
-  familie: { name: 'Familientag', x: 'Für das nächste Heimspiel: ein Viertel mehr Zuschauer und mehr Umsatz im Fanshop, aber 30 % weniger Einnahmen je Karte.', up: 1, cost: 0, cool: 4, home: true, go(S) { S.fan.family = stamp(S); please(S, 1, 'Familientag'); } },
-  fest: { name: 'Großes Fanfest', x: 'Musik, Torwandwerfen und alle Spieler zum Anfassen.', up: 4, cost: 5000, cool: 12, go(S) { S.fan.members = Math.round(S.fan.members * 1.06); please(S, 4, 'Fanfest'); } },
-};
-export const actCost = (S, k) => r100(ACTS[k].cost * lv(S).money);
-// Erster Spieltag, vor dem eine Aktion wieder geht: Pause, eine Aktion je Woche, Heimspiel. null: erst in der neuen Saison
-function when(S, k) {
-  const a = ACTS[k], l = S.fan.acts[k]; for (let d = Math.max(S.day + (S.fan.week === stamp(S) ? 1 : 0), l?.[0] === S.year ? l[1] + a.cool : 0); d < S.fixtures.length; d++) if (S.fixtures[d].some(x => (a.home ? x[0] === S.me : x.includes(S.me)))) return d; return null;
-}
-const from = (S, d) => { const x = matchDate(S, d - 1); x.setUTCDate(x.getUTCDate() + 1); return short(x); }; // Eine neue Woche beginnt am Tag nach dem Spiel
-// Ein Satz über den Aktionen: Geht gerade etwas, und wenn nicht, was als Nächstes?
-export function plan(S) {
-  if (S.over || !next(S)) return 'Die Saison ist vorbei. Aktionen gibt es wieder in der neuen Saison.'; const used = S.fan.week === stamp(S); if (!used && Object.keys(ACTS).some(k => !why(S, k))) return 'Eine Aktion ist in dieser Woche möglich.';
-  const w = Object.keys(ACTS).map(k => [k, when(S, k)]).filter(x => x[1] !== null && x[1] > S.day).sort((a, b) => a[1] - b[1])[0], then = w ? ` ${used ? 'Die nächste geht' : `Als Nächstes geht: ${ACTS[w[0]].name}`} ab Sonntag, ${from(S, w[1])}` : ''; return `${used ? 'Für diese Woche hast du schon eine Aktion gemacht.' : 'Gerade ist keine Aktion möglich.'}${then}`;
-}
-export function why(S, k) { // Grund, warum eine Aktion gerade nicht geht, sonst leer
-  const a = ACTS[k], l = S.fan.acts[k]; if (S.over || !next(S)) return 'Erst wieder in der neuen Saison';
-  const d = when(S, k); if (d !== S.day) { const t = d === null ? 'erst in der neuen Saison' : `ab ${from(S, d)}`; return l?.[0] === S.year && l[1] === S.day ? `Gerade gemacht, wieder ${t}` : l?.[0] === S.year && l[1] + a.cool > S.day ? `Braucht noch Pause, wieder ${t}` : S.fan.week === stamp(S) ? `Nur eine Aktion je Woche, wieder ${t}` : `Nur vor einem Heimspiel, ${t}`; }
-  return S.money < actCost(S, k) ? 'Dafür reicht das Geld nicht' : '';
-}
-export function act(S, k) { if (why(S, k)) return false; const c = actCost(S, k), was = S.fans, club = S.fan.members; if (c) { S.money -= c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -c }); } S.fan.acts[k] = [S.year, S.day]; S.fan.week = stamp(S); ACTS[k].go(S); S.rev++; const up = S.fan.members - club; return `${felt(S.fans - was)}${up > 0 ? ` Der Fanklub hat ${up.toLocaleString('de-DE')} neue Mitglieder.` : ''}`; }
-export const family = S => S.fan?.family === stamp(S);
-export const ticket = S => (family(S) ? .7 : 1); // Anteil des Kartenpreises, der am Familientag bleibt
+// ---------- Termine ----------
+// Aktionen stehen als Termine in events.js. Sie wirken am stärksten, wenn die Stimmung noch Luft nach oben hat
+export const effect = (S, v) => v * clamp((90 - S.fans) / 40, .15, 1);
+export const family = (S, d = S.day) => familyDay(S, d);
+export const ticket = (S, d = S.day) => (family(S, d) ? .7 : 1); // Anteil des Kartenpreises, der am Familientag bleibt
 
 // ---------- Spieltag und Sommer ----------
 export function matchday(S, n, d, gate, date) { // d: Tordifferenz aus eigener Sicht

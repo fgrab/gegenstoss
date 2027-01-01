@@ -9,6 +9,7 @@ import * as M from './staff.js';
 import * as Y from './youth.js';
 import * as V from './travel.js';
 import * as F from './fans.js';
+import * as Ev from './events.js';
 import * as A from './arena.js';
 import * as N from './neubau.js';
 import * as K from './abo.js';
@@ -66,7 +67,7 @@ export const seasonal = p => ({ fresh: 100, mood: 0, inj: 0, injName: '', ban: 0
 export function goalOf(S) { const n = S.teams.length, rank = [...S.teams].sort((a, b) => strength(b) - strength(a)).findIndex(t => t.id === S.me) + 1; S.goal = rank === 1 ? 1 : Math.min(n - G.DOWN[S.level || 1], rank); return S.goal; }
 function setup(S) {
   const r = rngAt(S, 1), ids = S.teams.map(t => t.id);
-  delete S.po; S.day = 0; S.trained = false; S.fixtures = schedule(ids, r); S.results = []; S.news = []; S.ledger = []; S.sponsor = null; S.over = false; S.statsFrom = 0; S.fairFrom = 0; for (const t of S.teams) t.fair = freshFair(); S.extra ||= [];
+  delete S.po; S.cal = []; delete S.gift; delete S.brk; S.day = 0; S.trained = false; S.fixtures = schedule(ids, r); S.results = []; S.news = []; S.ledger = []; S.sponsor = null; S.over = false; S.statsFrom = 0; S.fairFrom = 0; for (const t of S.teams) t.fair = freshFair(); S.extra ||= [];
   for (const o of S.others || []) { o.fixtures = schedule(o.teams.map(t => t.id), r); o.results = []; for (const t of o.teams) { delete t.fair; t.players = t.players.map(slim); } }
   for (const t of S.teams) for (const p of t.players) Object.assign(p, seasonal(p));
   const st = strength(mine(S)); goalOf(S);
@@ -161,7 +162,7 @@ function develop(S, t, plan, r) {
     const was = main(p), played = clamp((p.lastMin || 0) / 45, 0, 1), room = clamp((p.pot - was) / 7, 0, 1);
     const speed = p.age <= 20 ? .24 : p.age <= 24 ? .13 : p.age <= 28 ? .06 : 0;
     const fit = plan.focus === 'talente' ? (p.age <= 21 ? 1.9 : .4) : plan.focus === 'erholung' ? .4 : plan.focus === 'kondition' ? .6 : 1;
-    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * (plan.mon === 'frei' ? .85 : 1) * RULES.gain[plan.intens] * kit * (own ? M.teach(S, p, plan.focus) : 1) * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5) * slow;
+    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * (plan.mon === 'frei' ? .85 : 1) * RULES.gain[plan.intens] * (own && S.wk?.lost ? .6 : 1) * kit * (own ? M.teach(S, p, plan.focus) : 1) * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5) * slow;
     const old = p.age >= 32 ? -(p.age - 31) * .018 * slow : 0;
     if (p.pos === 'TW') { p.gk = clamp(p.gk + g * (plan.focus === 'tor' ? 1.9 : 1) + old, 38, 97); if (p.seven) p.seven = clamp(p.seven + g + old, 38, 97); }
     else { p.att = clamp(p.att + g * (plan.focus === 'angriff' ? 1.6 : plan.focus === 'abwehr' ? .6 : 1) + old, 38, 97); p.def = clamp(p.def + g * (plan.focus === 'abwehr' ? 1.9 : plan.focus === 'angriff' ? .6 : 1) + old, 38, 97); }
@@ -173,7 +174,7 @@ function develop(S, t, plan, r) {
   return out;
 }
 const HURT = [['Muskelverhärtung', 1], ['Prellung', 1], ['Zerrung', 2], ['Bänderdehnung', 2], ['Kapselverletzung', 3], ['Muskelfaserriss', 4], ['Bänderriss', 7]];
-function injure(S, t, p, r) {
+export function injure(S, t, p, r) {
   if (p.inj || (p.pos === 'TW' && t.players.filter(x => x.pos === 'TW' && !x.inj && !x.ban).length < 2) || ready(t).length < 11) return null;
   const [name, w] = r.weighted(HURT.map((h, i) => [h, 8 - i])); p.injName = name; p.inj = Math.max(1, w - (t.id === S.me ? Math.floor(S.up.physio / 2) : 0)); return p;
 }
@@ -183,7 +184,7 @@ export function train(S) { // vor jedem Spieltag genau einmal
     const own = t.id === S.me, plan = own ? currentPlan(S) : autoPlan(S, t, 'balance'), d = develop(S, t, plan, r);
     const hurt = r.chance((own ? RULES.risk[plan.intens] * (1 - S.up.physio * .15) * M.risk(S) : 1) * (plan.focus === 'erholung' ? .2 : 1) * .06) ? injure(S, t, r.pick(ready(t)), r) : null;
     if (own) {
-      lines.push(`Training: ${FOCUS[plan.focus]}, ${INTENS[plan.intens].toLowerCase()}.`);
+      lines.push(`Training: ${FOCUS[plan.focus]}, ${INTENS[plan.intens].toLowerCase()}.${S.wk?.lost ? ' Eine Einheit ist ausgefallen.' : ''}`);
       const b = d.sort((x, y) => y[1] - x[1])[0]; if (b[1] > .12) lines.push(`${b[0].last} hat in dieser Woche den größten Schritt gemacht.`);
       if (hurt) lines.push(`${hurt.last} hat sich im Training verletzt: ${hurt.injName}, ${weeks(hurt.inj)} Pause.`);
     }
@@ -202,7 +203,7 @@ export function crowdFor(S, price = S.price, opId = next(S)?.op, ahead = 0) {
   const t = mine(S), n = S.teams.length, tab = table(S), rank = tab.findIndex(x => x.id === S.me), L = lv(S), op = opId ? strength(team(S, opId)) : L.ref - .5;
   const form = tab[rank].last.slice(-4).reduce((x, k) => x + (k === 'w' ? 1 : k === 'l' ? -1 : 0), 0) / 4;
   const guest = opId && team(S, opId), pull = !guest ? 1 : V.isDerby(S.teams, S.me, opId) ? 1.3 : 1 + .08 * Math.max(0, 1 - V.dist(t, guest) / 150); // Derbys ziehen, nahe Gäste bringen Fans mit
-  const now = opId && opId === next(S)?.op && F.family(S) ? 1.25 : 1; // Familientag
+  const now = opId && F.family(S, S.day + ahead) ? 1.25 : 1; // Familientag
   const want = F.extra(S) + now * pull * t.cap * (.42 + S.fans * .005 + (S.results.length ? (1 - rank / (n - 1) * 2) * .1 : 0) + form * .06 + (op - L.ref + .5) * .012) * (1 + .06 * (upLevel(S, 'ambiente') - (3 - (S.level || 1)))) * Math.pow(L.price / price, 1.15);
   return Math.min(seatsNow(S, ahead), Math.round(K.crowd(S, A.reach(S, clamp(N.draw(S, want), t.cap * .1, t.cap)))));
 }
@@ -313,12 +314,12 @@ const winP = (S, h, a) => 1 / (1 + Math.exp(-((strength(team(S, h)) - strength(t
 // Rechnet den Rest der Saison hoch: erwartet und vorsichtig (halb so viele Siege, weniger Zuschauer, zwei Plätze schlechter)
 export function forecast(S, sp = S.sponsor) {
   const pts = Object.fromEntries(table(S).map(t => [t.id, t.pts])), cost = wages(mine(S)) + lv(S).running + M.cost(S); let e = S.money, l = S.money, shop = 0; const run = F.running(S), more = { ...S.shop.stock }, rest = { ...S.shop.stock }, exp = [e], low = [l];
-  for (let d = S.day; d < days(S); d++) for (const [h, a] of S.fixtures[d]) {
+  for (let d = S.day; d < days(S); d++) { const c = Ev.due(S, d); e -= c; l -= c; for (const [h, a] of S.fixtures[d]) {
     const p = winP(S, h, a); if (d < G.reg(S)) pts[h] += 2 * p, pts[a] += 2 * (1 - p); if (h !== S.me && a !== S.me) continue;
-    const w = h === S.me ? p : 1 - p, seen = h === S.me ? crowdFor(S, S.price, a, d - S.day) : 0, gate = h === S.me ? (v => A.take(S, v, S.price, d - S.day) * (d === S.day ? F.ticket(S) : 1) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d) + R.expect(S, d, v))(seen) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
-    const o = { p: w, xmas: F.isXmas(matchDate(S, d)), derby: V.isDerby(S.teams, h, a), family: d === S.day && F.family(S) }, sm = run ? F.outlook(S, d, seen, o, more, true) : 0, sl = run ? F.outlook(S, d, seen * .85, { ...o, p: w * .5 }, rest, S.shop.auto, .9) : 0; shop += sm; e += sm; l += sl;
+    const w = h === S.me ? p : 1 - p, seen = h === S.me ? crowdFor(S, S.price, a, d - S.day) : 0, gate = h === S.me ? (v => A.take(S, v, S.price, d - S.day) * F.ticket(S, d) + A.snacks(S, v) + A.vips(S) * A.vipPrice(S) - A.fine(S, d) + R.expect(S, d, v))(seen) : 0, ad = A.expect(S, d - S.day), way = h === S.me ? 0 : V.trip(S, mine(S), team(S, h)).bus;
+    const o = { p: w, xmas: F.isXmas(matchDate(S, d)), derby: V.isDerby(S.teams, h, a), family: F.family(S, d) }, sm = run ? F.outlook(S, d, seen, o, more, true) : 0, sl = run ? F.outlook(S, d, seen * .85, { ...o, p: w * .5 }, rest, S.shop.auto, .9) : 0; shop += sm; e += sm; l += sl;
     e += gate + ad - way + (sp?.week || 0) + (sp?.win || 0) * w - cost; l += gate * .85 + ad - way + (sp?.week || 0) + (sp?.win || 0) * w * .5 - cost; exp.push(e); low.push(l);
-  }
+  } }
   const rank = Object.keys(pts).sort((a, b) => pts[b] - pts[a]).indexOf(S.me) + 1, n = S.teams.length, prize = k => prizeFor(S, k), bad = Math.min(n, rank + 2);
   const bonus = k => (sp?.bonus && k <= S.goal ? sp.bonus : 0);
   return { exp, low, place: rank, bad, end: e + prize(rank) + bonus(rank), endLow: l + prize(bad) + bonus(bad), cost, shop };

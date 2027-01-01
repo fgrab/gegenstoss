@@ -16,6 +16,8 @@ function talent(S, r, pos, age, plus = 0) {
   const Y = S.youth, used = new Set([...Y.list, ...Y.cand, ...Z.mine(S).players].map(p => p.last)), ref = Z.lv(S).ref, p = Z.makePlayer(r, `y${S.year}-${S.seed % 9973}-${Y.n++}`, pos, ref - YOUTH.below[age - 12] + clamp(r.norm(), -1.6, 1.6) * 2.4 + plus * .3, age, used);
   p.pot = clamp(ref + YOUTH.pot + center(S) * 1.1 + plus + clamp(r.norm(), -1.8, 2.4) * 5, Z.main(p) + 4, 95); return Object.assign(p, { known: 0, start: Z.main(p), g: 0, goals: 0 });
 }
+// Sichtungstag: n Talente auf verschiedenen Positionen
+export function trial(S, r, n, plus) { const l = []; while (l.length < n) { const pos = r.pick(SLOTS); if (!l.some(p => p.pos === pos)) l.push(talent(S, r, pos, r.int(15, 17), plus)); } return l; }
 export function init(S) {
   if (S.youth) return S; const r = rng(S, 1); S.youth = { n: 1, list: [], cand: [], boost: [], rec: [0, 0, 0], last: null };
   for (const pos of ['TW', ...SLOTS, r.pick(SLOTS), r.pick(SLOTS), r.pick(SLOTS)]) S.youth.list.push(talent(S, r, pos, r.int(15, 18))); for (const p of S.youth.list) p.known = r.int(2, 14); return S;
