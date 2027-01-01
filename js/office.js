@@ -45,7 +45,6 @@ export function office({ S, start, area = 'start', sub = null }) {
   const cur = () => u.sub[u.area] || Object.keys(AREAS[u.area][1])[0];
   // Startsieben: gemerkte Aufstellung, Ausfälle ersetzt der Co-Trainer
   const probe = () => { const m = new Match({ home: { ...me, players: Z.squad(S) }, away: S.teams.find(t => t !== me), user: 'home', seed: 1 }); applyLine(m, 'home', S.line); for (const [s, id] of Object.entries(S.duo || {})) if (P(id) && !P(id).inj && !P(id).ban) m.setDuo('home', s, id); return m; };
-  const seat = p => (Z.squad(S).includes(p) || out(p) ? '' : ' trib');
   const line = () => probe().home.line, starts = (p, l) => Object.values(l).includes(p.id), fresh = p => C.freshNow(S, p), out = p => !!(p.inj || p.ban);
   const state = p => (p.inj ? `${p.injName}, noch ${Z.weeks(p.inj)}` : p.ban ? 'Gesperrt' : ''), val = p => (p.pos === 'TW' ? `${Math.round(p.gk)}` : `${Math.round(p.att)}/${Math.round(p.def)}`), note = p => (p.s.games ? one(p.s.grades / p.s.games) : '–');
   const ord = p => SLOTS.indexOf(p.pos) * 100 - Z.main(p), money = v => `<span class="${v < 0 ? 'warn' : ''}">${eur(v)}</span>`;
