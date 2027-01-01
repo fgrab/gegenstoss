@@ -30,6 +30,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
 | `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Doppelspielrecht, Aufrücken; Stellschrauben in `YOUTH` und `DUAL` |
 | `js/arena.js` | Ausbau der Halle, Werbeflächen, VIP-Bereich, Anfahrt, Auflagen und Unterhalt |
+| `js/reporter.js`, `js/noten.js`, `js/analyse.js` | Spielbericht: Mitschrift und Zeitungsartikel, Noten mit Begründung, Spielverlauf und Wurfbild |
 | `js/captain.js` | Kapitän und Stellvertreter: Wechsel, Stimmung, Nachfolger |
 | `js/einlauf.js`, `js/ablauf.js`, `js/licht.js`, `js/fanfare.js` | Einlauf und Jubel: Bühne, Ablauf der Szenen, Licht und Konfetti, Klang |
 | `js/trikot.js` | Neue Trikots je Saison, Abstimmung, Ausstatter, Sondertrikot |

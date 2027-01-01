@@ -12,8 +12,11 @@ import * as E from '../js/events.js';
 import * as P from '../js/press.js';
 import { KITS } from '../js/crest.js';
 import * as B from '../js/captain.js';
+import { artikel, begin, record } from '../js/reporter.js';
+import { grund, reihe } from '../js/noten.js';
 import * as Y from '../js/youth.js';
 import { makeRng } from '../js/rng.js';
+import { fazit, punkt } from '../js/analyse.js';
 const base = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url))), N = +process.argv[2] || 4, from = +process.argv[3] || 1, seen = {}, did = {}; let weeks = 0, stops = 0;
 const bad = s => /undefined|NaN|null|\[object/.test(s);
 for (let i = 0; i < N; i++) {
@@ -27,7 +30,9 @@ for (let i = 0; i < N; i++) {
       for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
       if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r); if (r.chance(.4)) fans(S, r); if (r.chance(.4)) halle(S, r); trikot(S, r); binde(S, r);
       if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
-      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); const st = B.story(m, m.user); if (st) did.Kapitänsbericht = (did.Kapitänsbericht || 0) + 1; if (bad(st) || !['gross', 'klein'].includes(Z.occasion(S))) throw new Error(st); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); if (P.mic(S, m)) { const q = P.heard(S); seen.mic = (seen.mic || 0) + 1; if (r.chance(.8)) P.speak(S, r.pick([...Object.keys(q.a), ...Object.keys(P.WAYS)])); if (bad(q.q + JSON.stringify(q.a) + JSON.stringify(S.wk.after) + S.news.at(-1).quote)) throw new Error(q.q); } weeks++; } else { const d = S.wd, b = S.brk; C.step(S); if (S.wd === d && S.brk === b) throw new Error('Die Zeit steht'); }
+      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(), R = Object.assign(begin(m, m.user), { ...Z.turnout(S), exp: 0, seed: weeks + 1, calls: [] }); let x = g.next(); while (!x.done) { if (x.value.kind !== 'decision') record(R, x.value, m.log.length); x = g.next(x.value.ai); }
+        const ar = artikel(R), tx = [ar.titel, ...ar.saetze, ar.zusatz, ...fazit(R), ...['home', 'away'].flatMap(k => reihe(m[k]).flatMap(([p]) => grund(p))), ...['KR', 'RM', 'LA'].flatMap(z => (punkt(R, `zo${z}`) || ['', []]).flat())].join(' '); if (/undefined|NaN|null|Infinity/.test(tx)) throw new Error(tx); seen[ar.V.art] = (seen[ar.V.art] || 0) + 1;
+        const st = B.story(m, m.user); if (st) did.Kapitänsbericht = (did.Kapitänsbericht || 0) + 1; if (bad(st) || !['gross', 'klein'].includes(Z.occasion(S))) throw new Error(st); Z.finishDay(S, m, { title: ar.titel, lead: ar.saetze.join(' '), kurz: ar.saetze[0], quote: 'q' }); C.sunday(S); if (P.mic(S, m)) { const q = P.heard(S); seen.mic = (seen.mic || 0) + 1; if (r.chance(.8)) P.speak(S, r.pick([...Object.keys(q.a), ...Object.keys(P.WAYS)])); if (bad(q.q + JSON.stringify(q.a) + JSON.stringify(S.wk.after) + S.news.at(-1).quote)) throw new Error(q.q); } weeks++; } else { const d = S.wd, b = S.brk; C.step(S); if (S.wd === d && S.brk === b) throw new Error('Die Zeit steht'); }
     }
     if (r.chance(.5)) T.renewAll(S); Z.nextSeason(S); check(S); C.begin(S);
   }
