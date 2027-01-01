@@ -9,6 +9,7 @@ import * as A from '../js/arena.js';
 import * as K from '../js/abo.js';
 import * as R from '../js/trikot.js';
 import * as E from '../js/events.js';
+import * as P from '../js/press.js';
 import { KITS } from '../js/crest.js';
 import * as Y from '../js/youth.js';
 import { makeRng } from '../js/rng.js';
@@ -25,7 +26,7 @@ for (let i = 0; i < N; i++) {
       for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
       if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r); if (r.chance(.4)) fans(S, r); if (r.chance(.4)) halle(S, r); trikot(S, r);
       if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
-      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); weeks++; } else { const d = S.wd, b = S.brk; C.step(S); if (S.wd === d && S.brk === b) throw new Error('Die Zeit steht'); }
+      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); if (P.mic(S, m)) { const q = P.heard(S); seen.mic = (seen.mic || 0) + 1; if (r.chance(.8)) P.speak(S, r.pick([...Object.keys(q.a), ...Object.keys(P.WAYS)])); if (bad(q.q + JSON.stringify(q.a) + JSON.stringify(S.wk.after) + S.news.at(-1).quote)) throw new Error(q.q); } weeks++; } else { const d = S.wd, b = S.brk; C.step(S); if (S.wd === d && S.brk === b) throw new Error('Die Zeit steht'); }
     }
     if (r.chance(.5)) T.renewAll(S); Z.nextSeason(S); check(S); C.begin(S);
   }

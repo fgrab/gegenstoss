@@ -11,6 +11,7 @@ import * as A from './arena.js';
 import * as N from './neubau.js';
 import * as K from './abo.js';
 import * as R from './trikot.js';
+import * as Pr from './press.js';
 import { defence } from './advice.js';
 import { km } from './geo.js';
 import { reg, real, inPo, dayName } from './leagues.js';
@@ -68,9 +69,12 @@ const TYPES = {
     done(S, v, p, e) { if (v === 'ja') { S.money -= e.c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -e.c }); F.cheer(S, 4, 'Richtfest der neuen Arena'); } }, echo: (S, v, p, e, d) => v === 'ja' && ['Das Richtfest war ein Erlebnis', F.felt(d)] },
   protest: { fix: 1, day: 1, bis: 3, def: 'nein', make(S) { if (S.over || S.fans >= 30 || S.fan.angry === S.year * 100 + Math.floor(S.day / 5)) return null; S.fan.angry = S.year * 100 + Math.floor(S.day / 5); return { c: Math.round(18 * Z.lv(S).money) * 100 }; }, show: (S, e) => ({ t: 'Der Fanklub verlangt eine Aussprache', x: 'Die Stimmung ist schlecht. Der Vorsitzende will wissen, wie es weitergeht.', o: [['ja', 'Zum Fanabend einladen', `Kostet ${eur(e.c)}`], ['nein', 'Keine Zeit', '„Wir müssen uns auf das Spiel konzentrieren.“']] }),
     done(S, v, p, e) { if (v === 'ja') { S.money -= e.c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -e.c }); F.cheer(S, 5, 'Fanabend'); } else F.cheer(S, -1.5, 'Aussprache abgelehnt'); }, echo: (S, v, p, e, d) => (v === 'ja' ? ['Der Fanabend dauerte bis Mitternacht', `Es wurde laut, aber am Ende gab es Applaus. ${F.felt(d)}`] : ['Der Fanklub ist verärgert', `Die Absage kam nicht gut an. ${F.felt(d)}`]) },
-  presse: { day: 4, def: 'ruhig', make: S => S.results.length > 0 && {}, show: (S) => ({ t: 'Das Hallen-Echo fragt nach deinem Ziel', x: `Was sagst du vor dem Spiel gegen ${Z.team(S, Z.next(S).op).short}?`, o: [['laut', '„Wir gewinnen das.“', 'So steht es morgen in der Zeitung'], ['ruhig', '„Es wird schwer.“', 'So steht es morgen in der Zeitung']] }),
+  anfrage: { fix: 1, press: 1, day: 1, bis: 3, show: (S, e) => press(S, e, 'Das Hallen-Echo hat eine Frage', 'Morgen steht deine Antwort in der Zeitung.') },
+  pk: { fix: 1, press: 1, day: 4, show: (S, e) => press(S, e, 'Pressekonferenz vor dem Spiel', 'Die Mikrofone stehen, die Kameras laufen.') },
+  presse: { fix: 1, day: 4, def: 'ruhig', show: (S) => ({ t: 'Das Hallen-Echo fragt nach deinem Ziel', x: `Was sagst du vor dem Spiel gegen ${Z.team(S, Z.next(S).op).short}?`, o: [['laut', '„Wir gewinnen das.“', 'So steht es morgen in der Zeitung'], ['ruhig', '„Es wird schwer.“', 'So steht es morgen in der Zeitung']] }),
     done(S, v) { if (v === 'laut') { F.cheer(S, 1, 'Deine Ansage in der Zeitung'); S.boast = S.day; } }, echo: (S, v, p, e, d) => (v === 'laut' ? ['„Wir gewinnen das“ steht heute in der Zeitung', `${F.felt(d)} Jetzt müsst ihr liefern.`] : ['Dein Satz in der Zeitung', 'Kaum jemand spricht darüber.']) },
 };
+const press = (S, e, t, x) => { const q = Pr.now(S, e); return q ? { t, x, q, o: [...Object.entries(q.a), ...Object.entries(Pr.WAYS)] } : { t, x: '', said: e.a.map(a => a[1]), way: Pr.WAYS[e.done] }; };
 const rival = (S, venue) => { const n = !S.over && Z.next(S); return n && n.venue === venue && V.isDerby(S.teams, S.me, n.op); };
 const pay = (S, c) => { S.money -= c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -c }); F.cheer(S, .8, 'Hilfe für die Fans'); };
 const fee = S => Math.round(2200 * Z.lv(S).money / 100) * 100;
@@ -81,7 +85,7 @@ export function begin(S) {
   S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); K.tick(S); R.tick(S); S.staff.news = M.tick(S); Y.tick(S); S.wk.gift = E.gift(S); }
   const free = Object.keys(TYPES).filter(k => !TYPES[k].fix); if (S.day) for (const k of [r.pick(free), r.pick(free)]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
   for (const k of ['choreo', 'fanbus', 'protest', 'fund', 'richt']) { const x = TYPES[k].make(S); if (x) ev.push({ k, ...x }); }
-  E.run(S); S.rev++;
+  ev.push(...Pr.plan(S, rng(S, 47))); S.wk.due = Pr.due(S); E.run(S); S.rev++;
 }
 export function ensure(S) { E.init(S); if (S.wk && S.wd !== undefined) return S; begin(S); S.wk.ev = []; if (S.trained) S.wd = 5; return S; }
 
@@ -126,6 +130,7 @@ export function entries(S) {
   { const w = !sun && K.open(S), go = { go: ['halle', 'abo', 'Zu den Dauerkarten'] }; if (w && !w.sold) add('abo', 0, w.k === 'saison' ? 'Der Verkauf der Dauerkarten kann beginnen' : 'Zeit für Rückrundenkarten', `${w.left > 1 ? `Dafür bleiben noch ${w.left} Wochen. Je früher du anfängst, desto mehr verkaufst du.` : 'Das ist die letzte Woche dafür.'} Das Geld kommt sofort in die Kasse.`, { bis: 4, info: 1, ...go }); else if (S.abo.news && !sun) add('abon', 0, S.abo.news.t, S.abo.news.x, go); }
   if (!sun && R.open(S)) { const go = { go: ['verein', 'trikot', 'Zu den Entwürfen'] }, n = R.WEEKS - S.day; if (S.shirt.news) add('trikotw', 0, S.shirt.news.t, S.shirt.news.x, { bis: 4, info: 1, ...go }); else if (!S.shirt.vote) add('trikot', 0, 'Die Entwürfe für das neue Trikot sind da', `${n > 1 ? `Du hast noch ${n} Wochen Zeit.` : 'Das ist die letzte Woche dafür.'} In den ersten Spielen nach der Vorstellung kaufen die Fans die meisten Trikots.`, { bis: 4, info: 1, ...go }); }
   if (S.day === 0 && S.note && !sun) add('note', 0, 'Abschied und Nachwuchs', S.note);
+  if (!sun) (S.wk.due || []).forEach((x, i) => add(`due${i}`, 0, x.t, x.x));
   if (winter(S) && !sun) add('winter', 0, 'Die Winterpause ist vorbei', 'Alle Spieler sind ausgeruht und gesund zurück.');
   const tired = Z.ready(me).filter(p => p.fresh < Z.TIRED).map(p => p.last);
   add('mon', 0, S.day ? (winter(S) ? 'Zurück im Training' : 'Der Tag nach dem Spiel') : 'Die neue Saison beginnt', !S.day ? `Ziel des Vorstands: ${S.goal === 1 ? 'Meister werden' : `Platz ${S.goal} oder besser`}.` : tired.length ? `Müde sind noch ${tired.length > 6 ? `${tired.slice(0, 6).join(', ')} und ${tired.length - 6} weitere` : tired.join(', ')}.` : 'Alle sind frisch.', { s: 'Auswertung', plan: 1, cur: plan.mon, o: [['aus', 'Auslaufen', 'Normale Erholung'], ['frei', 'Trainingsfrei', 'Mehr Erholung, etwas weniger Entwicklung'], ['lauf', 'Laufeinheit', 'Weniger Erholung, mehr Ausdauer']] });
@@ -143,7 +148,7 @@ export function entries(S) {
     add('sp', 5, `${derby ? (home ? 'Derby in eigener Halle' : 'Auswärtsderby') : home ? 'Heimspiel' : 'Auswärts'} gegen ${op.short}`, `${derby ? 'Das Nachbarschaftsduell: Ein Sieg begeistert die Fans, eine Niederlage schmerzt doppelt. ' : ''}${inPo(S) ? `${dayName(S, S.day)}${(S.day - reg(S)) % 2 ? `. Das Hinspiel endete ${(m => `${m.hs}:${m.as} für ${m.hs === m.as ? 'niemanden' : Z.team(S, m.hs > m.as ? m.h : m.a).short}`)(S.results.at(-1).find(x => [x.h, x.a].includes(S.me)))}` : ''}` : S.results.length ? `Platz ${pl(S.me)} gegen Platz ${pl(op.id)}` : 'Der erste Spieltag'}. Halle: ${(home ? me : op).hall}.${home ? ` Erwartet werden ${Z.crowdFor(S).toLocaleString('de-DE')} Zuschauer.` : ` Die Fahrt (${way.km} km) kostet ${eur(way.cost)}${way.loss ? ` und ${way.loss} % Frische` : ''}.`}`, { s: derby ? 'Derby' : 'Spieltag' });
   } else { add('def', 4, 'Gegner', '', { s: 'Gegner' }); add('sp', 5, 'Spieltag', '', { s: 'Spieltag' }); }
   if (!sun) for (const [i, x] of (S.wk.echo || []).entries()) add(`echo${i}`, x.day, x.t, x.x);
-  for (const e of S.wk.ev) { const T = TYPES[e.k], p = e.pid && P(S, e.pid); if (e.pid && !p) continue; const x = T.show(S, e, p); if (!x) continue; out.push({ id: e.k, day: T.day, bis: T.bis ?? T.day, stop: T.stop, def: T.def, ev: e, ...x }); }
+  for (const e of S.wk.ev) { const T = TYPES[e.k], p = e.pid && P(S, e.pid); if (e.pid && !p) continue; const x = T.show(S, e, p); if (!x) continue; out.push({ id: e.k, day: T.day, bis: T.bis ?? T.day, stop: T.stop, def: T.def, press: T.press, ev: e, ...x }); }
   return out.map(e => ({ ...e, pick: e.ev?.done || w[e.id] || (e.id === 'sponsor' ? S.sponsor?.id : null) || (e.plan ? e.cur : null) }));
 }
 export const isOpen = e => !!e.o && !e.pick;
@@ -151,18 +156,21 @@ export const isOpen = e => !!e.o && !e.pick;
 export const items = (S, d = S.wd) => entries(S).filter(e => e.day === d || (d === S.wd && e.day < d && d <= e.bis && (isOpen(e) || e.info))).sort((a, b) => (b.cal?.done ? 1 : 0) - (a.cal?.done ? 1 : 0) || (isOpen(b) ? 1 : 0) - (isOpen(a) ? 1 : 0) || (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.s ? 1 : 0) - (a.s ? 1 : 0));
 export function choose(S, id, v) {
   const e = entries(S).find(x => x.id === id); if (!e?.o?.some(o => o[0] === v) || e.ev?.done) return false;
+  if (e.press) { Pr.answer(S, e.ev, v); S.rev++; return true; }
   if (id === 'sponsor') S.sponsor = S.offers.find(o => o.id === v); else if (id === 'def') (S.tac ||= {}).def = v; else S.wk.pick[id] = v; S.rev++; return true;
 }
 // Muss heute noch entschieden werden, bevor der Tag enden kann?
 export const blocked = S => items(S).find(e => e.stop && isOpen(e));
 export function step(S) { // ein Tag vergeht
   if (S.wd === 6) { const n = winter(S) && !S.over && E.nextStop(S); if (!n) { begin(S); return; } if (!S.brk) rest(S); S.brk = n; E.run(S); S.rev++; return; } if (S.wd === 5 || blocked(S)) return;
-  for (const e of entries(S)) if (e.ev && !e.ev.done && e.day <= S.wd && (e.pick || e.bis <= S.wd)) { const v = e.pick || e.def; e.ev.done = v; const p = e.ev.pid && P(S, e.ev.pid), was = S.fans, T_ = TYPES[e.ev.k]; if (e.ev.pid && !p) continue; T_.done(S, v, p, e.ev); const x = T_.echo?.(S, v, p, e.ev, S.fans - was); if (x) (S.wk.echo ||= []).push({ day: S.wd + 1, t: x[0], x: x[1] }); }
+  const tell = (t, x) => (S.wk.echo ||= []).push({ day: S.wd + 1, t, x }); for (const ev of S.wk.ev) if (Pr.is(ev)) for (const x of Pr.settle(S, ev, S.wd >= (TYPES[ev.k].bis ?? TYPES[ev.k].day))) tell(...x);
+  for (const e of entries(S)) if (e.ev && !e.press && !e.ev.done && e.day <= S.wd && (e.pick || e.bis <= S.wd)) { const v = e.pick || e.def; e.ev.done = v; const p = e.ev.pid && P(S, e.ev.pid), was = S.fans, T_ = TYPES[e.ev.k]; if (e.ev.pid && !p) continue; T_.done(S, v, p, e.ev); const x = T_.echo?.(S, v, p, e.ev, S.fans - was); if (x) (S.wk.echo ||= []).push({ day: S.wd + 1, t: x[0], x: x[1] }); }
+  if (S.blow) { tell(S.blow.t, S.blow.x); delete S.blow; }
   S.wd++; if (S.wd === 4) Z.train(S); if (S.wd === 5) V.arrive(S); E.run(S); S.rev++;
 }
 // Nach dem verbuchten Spiel: Sonntag, mit den Folgen der Versprechen
 export function sunday(S) {
-  const after = [], m = S.results.at(-1).find(x => [x.h, x.a].includes(S.me)), lost = (m.h === S.me ? 1 : -1) * (m.hs - m.as) < 0, d = S.day - 1;
+  const after = [], m = S.results.at(-1).find(x => [x.h, x.a].includes(S.me)), lost = (m.h === S.me ? 1 : -1) * (m.hs - m.as) < 0, d = S.day - 1; if (S.blow) { after.push(S.blow); delete S.blow; } after.push(...Pr.sunday(S, d, lost, !lost && m.hs !== m.as));
   if (S.promise?.day === d) { const p = P(S, S.promise.id); if (p) { const ok = p.lastMin >= 15; p.mood = clamp(p.mood + (ok ? 1 : -3), -5, 5); after.push(ok ? { t: `${p.last} dankt für das Vertrauen`, x: `Er hat ${Math.round(p.lastMin)} Minuten gespielt, wie versprochen.` } : { t: `${p.last} ist enttäuscht`, x: 'Du hattest ihm Einsatzzeit versprochen. Seine Form leidet.' }); } }
   if (S.boast === d && lost) { F.cheer(S, -2.2, 'Leeres Versprechen in der Zeitung'); after.push({ t: 'Deine Ansage fällt dir auf die Füße', x: 'Nach „Wir gewinnen das“ und einer Niederlage sind einige Fans verärgert.' }); }
   if (V.isDerby(S.teams, m.h, m.a) && m.hs !== m.as) after.unshift(lost ? { t: 'Die Derbyniederlage sitzt tief', x: 'In der Stadt gibt es heute nur ein Thema. Die Fans sind verärgert.' } : { t: 'Derbysieger!', x: 'Eure Fans feiern bis in die Nacht. Die Begeisterung im Umfeld wächst deutlich.' });

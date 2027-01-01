@@ -16,6 +16,7 @@ import * as K from './abo.js';
 import * as R from './trikot.js';
 import { matchDate } from './calendar.js';
 import * as G from './leagues.js';
+import * as B from './review.js';
 export { dayName, inPo, reg, real, UP, DOWN, STAFFEL, groups, group, keyOf, tabs, tabName } from './leagues.js';
 const staffed = S => R.init(K.init(A.init(F.init(Y.init(M.init(init(S)))))));
 
@@ -67,7 +68,7 @@ export const seasonal = p => ({ fresh: 100, mood: 0, inj: 0, injName: '', ban: 0
 export function goalOf(S) { const n = S.teams.length, rank = [...S.teams].sort((a, b) => strength(b) - strength(a)).findIndex(t => t.id === S.me) + 1; S.goal = rank === 1 ? 1 : Math.min(n - G.DOWN[S.level || 1], rank); return S.goal; }
 function setup(S) {
   const r = rngAt(S, 1), ids = S.teams.map(t => t.id);
-  delete S.po; S.cal = []; delete S.gift; delete S.brk; S.day = 0; S.trained = false; S.fixtures = schedule(ids, r); S.results = []; S.news = []; S.ledger = []; S.sponsor = null; S.over = false; S.statsFrom = 0; S.fairFrom = 0; for (const t of S.teams) t.fair = freshFair(); S.extra ||= [];
+  delete S.po; S.cal = []; delete S.gift; delete S.brk; delete S.bil; delete S.spur; delete S.blow; S.day = 0; S.trained = false; S.fixtures = schedule(ids, r); S.results = []; S.news = []; S.ledger = []; S.sponsor = null; S.over = false; S.statsFrom = 0; S.fairFrom = 0; for (const t of S.teams) t.fair = freshFair(); S.extra ||= [];
   for (const o of S.others || []) { o.fixtures = schedule(o.teams.map(t => t.id), r); o.results = []; for (const t of o.teams) { delete t.fair; t.players = t.players.map(slim); } }
   for (const t of S.teams) for (const p of t.players) Object.assign(p, seasonal(p));
   const st = strength(mine(S)); goalOf(S);
@@ -162,8 +163,8 @@ function develop(S, t, plan, r) {
     const was = main(p), played = clamp((p.lastMin || 0) / 45, 0, 1), room = clamp((p.pot - was) / 7, 0, 1);
     const speed = p.age <= 20 ? .24 : p.age <= 24 ? .13 : p.age <= 28 ? .06 : 0;
     const fit = plan.focus === 'talente' ? (p.age <= 21 ? 1.9 : .4) : plan.focus === 'erholung' ? .4 : plan.focus === 'kondition' ? .6 : 1;
-    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * (plan.mon === 'frei' ? .85 : 1) * RULES.gain[plan.intens] * (own && S.wk?.lost ? .6 : 1) * kit * (own ? M.teach(S, p, plan.focus) : 1) * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5) * slow;
-    const old = p.age >= 32 ? -(p.age - 31) * .018 * slow : 0;
+    const g = p.inj ? 0 : speed * room * (.45 + .75 * played) * B.WEEKLY * (plan.mon === 'frei' ? .85 : 1) * RULES.gain[plan.intens] * (own && S.wk?.lost ? .6 : 1) * kit * (own ? M.teach(S, p, plan.focus) : 1) * fit * (own && S.extra?.includes(p.id) ? 1.6 : 1) * r.range(.5, 1.5) * slow;
+    const old = p.age >= 32 ? -(p.age - 31) * .018 * B.WEEKLY * slow : 0;
     if (p.pos === 'TW') { p.gk = clamp(p.gk + g * (plan.focus === 'tor' ? 1.9 : 1) + old, 38, 97); if (p.seven) p.seven = clamp(p.seven + g + old, 38, 97); }
     else { p.att = clamp(p.att + g * (plan.focus === 'angriff' ? 1.6 : plan.focus === 'abwehr' ? .6 : 1) + old, 38, 97); p.def = clamp(p.def + g * (plan.focus === 'abwehr' ? 1.9 : plan.focus === 'angriff' ? .6 : 1) + old, 38, 97); }
     if (!p.inj && plan.focus === 'kondition') p.stamina = clamp(p.stamina + .35 * RULES.gain[plan.intens] * (p.stamina < 85 ? 1 : .3), 30, 95);
@@ -176,7 +177,7 @@ function develop(S, t, plan, r) {
 const HURT = [['Muskelverhärtung', 1], ['Prellung', 1], ['Zerrung', 2], ['Bänderdehnung', 2], ['Kapselverletzung', 3], ['Muskelfaserriss', 4], ['Bänderriss', 7]];
 export function injure(S, t, p, r) {
   if (p.inj || (p.pos === 'TW' && t.players.filter(x => x.pos === 'TW' && !x.inj && !x.ban).length < 2) || ready(t).length < 11) return null;
-  const [name, w] = r.weighted(HURT.map((h, i) => [h, 8 - i])); p.injName = name; p.inj = Math.max(1, w - (t.id === S.me ? Math.floor(S.up.physio / 2) : 0)); return p;
+  const [name, w] = r.weighted(HURT.map((h, i) => [h, 8 - i])); p.injName = name; p.inj = Math.max(1, w - (t.id === S.me ? Math.floor(S.up.physio / 2) : 0)); if (w >= 7) B.blow(S, t, p, r); return p;
 }
 export function train(S) { // vor jedem Spieltag genau einmal
   if (S.trained) return S.trainNote; const r = rngAt(S, 2), lines = [];
@@ -233,12 +234,12 @@ export function squad(S) {
   const l = ready(mine(S)); if (l.length <= 16) return l; const set = new Set([...Object.values(S.line || {}), ...Object.values(S.duo || {})]), rank = p => l.filter(x => x.pos === p.pos && main(x) > main(p)).length;
   const v = p => (set.has(p.id) ? 1000 : 0) + (rank(p) < 2 ? 500 : p.pos === 'TW' ? -500 : 0) + main(p); return [...l].sort((a, b) => v(b) - v(a)).slice(0, 16);
 }
-export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge, floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
+export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge + (S.spur?.d === S.day ? S.spur.v : 0), floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
   const soft = m.home.team.id === S.me ? 1 - A.FLOOR.hurt * upLevel(S, 'boden') : 1; if (!G.inPo(S)) for (const [X, O] of [[m.home, m.away], [m.away, m.home]]) { const f = (team(S, X.team.id).fair ||= freshFair()), n = k => X.players.filter(p => p[k]).length; f.g++; f.y += n('yellow'); f.two += X.st.two; f.r += n('red'); f.b += n('blue'); f.s7 += O.st.seven; }
   for (const X of [m.home, m.away]) {
     const t = team(S, X.team.id);
-    for (const p of t.players) { if (p.inj) p.inj--; if (p.ban) p.ban--; p.lastMin = 0; } // Spiel ausgesetzt
+    for (const p of t.players) { if (p.inj) { p.inj--; p.s.miss = (p.s.miss || 0) + 1; } if (p.ban) p.ban--; p.lastMin = 0; } // Spiel ausgesetzt
     for (const q of X.players) {
       const p = t.players.find(x => x.id === q.id), g = grade(q), min = q.sec / 60; p.fresh = Math.round(q.energy); p.lastMin = min; p.lastGrade = g;
       if (min >= 1 || q.shots || q.faced) { const s = p.s; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7], ['yel', q.yellow], ['red', +q.red], ['blue', +!!q.blue]]) s[k] = (s[k] || 0) + v; s.grades += g || 3.5; }
@@ -266,8 +267,8 @@ export function finishDay(S, um, story) {
   for (const [label, sum] of items) { S.money += sum; S.ledger.push({ day: S.day, label, sum }); }
   for (const o of S.others || []) playOther(S, o, S.day, r);
   const seen = { gate, cap: mine(S).cap, shut: closed(S) }, built = [...N.progress(S), ...build(S)], pap = paper(S, before, res, hurt, story, seen, r); // Plätze vor der Fertigstellung merken pap.items = [...built, ...pap.items].slice(0, 6);
-  S.news.push({ ...pap, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
-  if (G.advance(S)) finishSeason(S); else F.after(S);
+  S.news.push({ ...pap, seen, seven: seven.map(({ v, ...x }) => x), star: star.id }); S.day++; S.trained = false; S.trainNote = '';
+  if (G.advance(S)) { finishSeason(S); B.close(S, rngAt(S, 8)); } else F.after(S);
   S.rev++; return S.news.at(-1);
 }
 const best = m => { const [p, X] = [m.home, m.away].flatMap(X => X.players.map(p => [p, X])).sort((a, b) => b[0].goals - a[0].goals)[0]; return { last: p.last, goals: p.goals, team: X.team.short }; };
