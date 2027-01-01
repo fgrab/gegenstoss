@@ -9,7 +9,7 @@ const men = S => Z.mine(S).players, one = (S, id) => men(S).find(p => p.id === i
 export const label = (S, k) => `${2025 + S.year + k}/${String((26 + S.year + k) % 100).padStart(2, '0')}`, when = (S, y) => `im ${T.summer(y - 1)}`;
 // Erledigte und überholte Notizen verschwinden
 export function check(S) {
-  const N = (S.notiz ||= {}); for (const [id, n] of Object.entries(N)) { const p = one(S, id), kid = p && !men(S).includes(p); if (!p || (n.was === 'hoch') !== kid || (n.was === 'hoch' ? n.y <= S.year : n.was === 'bleib' ? p.gone || p.till >= n.y || n.y <= S.year : n.y < S.year || (n.y === S.year && S.day > 1))) delete N[id]; } return N;
+  const N = (S.notiz ||= {}); for (const [id, n] of Object.entries(N)) { const p = one(S, id), kid = p && !men(S).includes(p); if (!p || (n.was === 'hoch') !== kid || (n.was === 'bleib' ? p.gone || p.till >= n.y || n.y <= S.year : n.y < S.year || (n.y === S.year && S.day > 1))) delete N[id]; } return N;
 }
 // Grobe Erwartung, nur für die Reihenfolge. Angezeigt wird immer die Stärke von heute
 const est = (S, p, k, kid) => Z.main(p) + (kid ? Math.max(0, Y.guess(S, p).reduce((a, b) => a + b) / 2 - Z.main(p)) * [0, .4, .65][k] : ({ viel: 2.5, etwas: 1, kaum: p.age + k >= 32 ? -1 : 0 })[Z.room(p)] * k);
@@ -39,14 +39,15 @@ export function advice(S, b, k) { // kurze Sätze des Co-Trainers: [Farbe, Text]
 }
 export const ACTS = { hoch: 'hochziehen', bleib: 'verlängern', weg: 'abgeben' };
 export function can(S, p, was, k) { // Darf man das für diese Saison vormerken?
-  const kid = !men(S).includes(p); return !!k && (was === 'hoch' ? kid && p.age + k <= 19 && p.age + k > Y.DUAL.min : !kid && !p.gone && p.age + k < LAST && (k < 2 || !fort(S, p, S.year + k - 1)) && (was === 'weg' || T.till(S, p) < S.year + k));
+  const kid = !men(S).includes(p); return !!k && (was === 'hoch' ? kid && p.age + k <= 19 && p.age + k >= Y.DUAL.min : !kid && !p.gone && p.age + k < LAST && (k < 2 || !fort(S, p, S.year + k - 1)) && (was === 'weg' || T.till(S, p) < S.year + k));
 }
 export function note(S, id, was, k) { const N = check(S), p = one(S, id); if (!p) return false; if (N[id]?.was === was) delete N[id]; else if (can(S, p, was, k)) N[id] = { was, y: S.year + k }; else return false; S.rev++; return true; }
 // Rechtzeitig vor der Frist: verlängern in der Winterpause und kurz vor Schluss, abgeben im Transferfenster, hochziehen vor dem Saisonende
 export function remind(S) {
-  const N = check(S), R = Z.reg(S), L = (was, y) => Object.entries(N).filter(([, n]) => n.was === was && n.y === y).map(([id]) => one(S, id).last), half = R / 2, out = [], go = ['team', 'plan', 'Zur Planung'], add = (l, t) => { if (l.length) out.push({ t: `Deine Notiz: ${und(l)}`, x: `${t} Das hattest du dir in der Planung vorgemerkt.`, go }); };
+  const N = check(S), R = Z.reg(S), L = (was, y, f = () => true) => Object.entries(N).filter(([id, n]) => n.was === was && n.y === y && f(one(S, id))).map(([id]) => one(S, id).last), half = R / 2, out = [], go = ['team', 'plan', 'Zur Planung'], add = (l, t) => { if (l.length) out.push({ t: `Deine Notiz: ${und(l)}`, x: `${t} Das hattest du dir in der Planung vorgemerkt.`, go }); };
   if (S.over) return out; const y = S.year + 1;
   if (S.day === half || S.day === R - 4) add(L('bleib', y), `Der Vertrag läuft im Sommer aus. ${S.day === half ? 'Ab jetzt dürfen auch andere Vereine verhandeln.' : 'Viel Zeit bleibt nicht mehr.'}`);
   if (S.day === half) add(L('weg', y), 'Das Transferfenster ist offen, du wolltest hier Platz schaffen.'); if (S.day === 0) add(L('weg', S.year), 'Das Transferfenster ist offen, du wolltest hier Platz schaffen.');
-  if (S.day === R - 2) add(L('hoch', y), 'Bis zum Saisonwechsel kannst du Talente in die Mannschaft holen.'); return out;
+  if (S.day === R - 2) add(L('hoch', y, p => p.age >= Y.DUAL.min), 'Bis zum Saisonwechsel kannst du Talente in die Mannschaft holen.');
+  if (S.day === 0) add(L('hoch', S.year), `Ab ${Y.DUAL.min} Jahren geht es, du kannst Talente jetzt in die Mannschaft holen.`); return out;
 }
