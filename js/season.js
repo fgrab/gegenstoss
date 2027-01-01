@@ -17,6 +17,7 @@ import * as R from './trikot.js';
 import { matchDate } from './calendar.js';
 import * as G from './leagues.js';
 import * as B from './review.js';
+import * as Kp from './captain.js';
 export { dayName, inPo, reg, real, UP, DOWN, STAFFEL, groups, group, keyOf, tabs, tabName } from './leagues.js';
 const staffed = S => R.init(K.init(A.init(F.init(Y.init(M.init(init(S)))))));
 
@@ -220,6 +221,8 @@ function build(S) {
   const done = []; for (const w of S.works || []) if (--w.left <= 0) { S.up[w.k] = upLevel(S, w.k) + 1; if (w.k === 'halle') mine(S).cap += 350; if (w.k === 'steh') mine(S).cap += A.STAND; done.push({ t: `Fertig: ${RULES.upgrades[w.k].name}, Stufe ${S.up[w.k]}`, x: RULES.upgrades[w.k].text }); }
   S.works = (S.works || []).filter(w => w.left > 0); return done;
 }
+// Großer Einlauf beim ersten Heimspiel, bei Derbys, in der Aufstiegsrunde und beim letzten Heimspiel der Saison, sonst der kurze
+export function occasion(S) { const home = S.fixtures.map((f, d) => (f.some(x => x[0] === S.me) ? d : -1)).filter(d => d >= 0), n = next(S); return G.inPo(S) || S.day === home[0] || S.day === home.filter(d => d < G.reg(S)).at(-1) || V.isDerby(S.teams, n.home, n.away) ? 'gross' : 'klein'; }
 // So sieht eine Halle aus: Reihen nach Plätzen, Ausstattung nach Liga oder Ausbau
 export const hallOf = (S, t) => ({ ...(t.id === S.me ? A.look(S) : A.other(t.level || S.level || 1)), rows: clamp(Math.round(2 + (t.cap - (t.id === S.me ? A.standing(S) : 0) - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2), closed: t.id === S.me ? closed(S) / t.cap : 0 });
 // Zuschauer und Auslastung für Kulisse und Klang. Auswärts wird aus Tabelle und Stärke geschätzt
@@ -241,7 +244,7 @@ export function squad(S) {
 export function reseat(S, into, out) {
   const cur = squad(S).map(p => p.id), gone = men(S).filter(p => (p.inj || p.ban) && S.kader?.includes(p.id)).map(p => p.id); S.kader = [...cur.filter(id => id !== out), ...gone, into]; for (const k in S.duo) if (S.duo[k] === out) delete S.duo[k]; S.rev++;
 }
-export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge + (S.spur?.d === S.day ? S.spur.v : 0), floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
+export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), band: Kp.order(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.isDerby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, year: S.year, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge + (S.spur?.d === S.day ? S.spur.v : 0), floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : (derby ? 1.15 : 1) - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
   const soft = m.home.team.id === S.me ? 1 - A.FLOOR.hurt * upLevel(S, 'boden') : 1; if (!G.inPo(S)) for (const [X, O] of [[m.home, m.away], [m.away, m.home]]) { const f = (team(S, X.team.id).fair ||= freshFair()), n = k => X.players.filter(p => p[k]).length; f.g++; f.y += n('yellow'); f.two += X.st.two; f.r += n('red'); f.b += n('blue'); f.s7 += O.st.seven; }
   for (const X of [m.home, m.away]) {
@@ -266,7 +269,7 @@ export function finishDay(S, um, story) {
   S.results.push(res);
   const my = res.find(x => [x.h, x.a].includes(S.me)), d = (my.h === S.me ? 1 : -1) * (my.hs - my.as), items = [];
   if (gate) { items.push(['Eintritt', Math.round(A.take(S, gate) * F.ticket(S))]); }
-  const shop = F.matchday(S, n, d, gate, matchDate(S, S.day)); if (shop) items.push(['Fanshop', shop]); { const x = R.matchday(S, gate); if (x) items.push(['Sondertrikot', x]); }
+  Kp.after(S, d); const shop = F.matchday(S, n, d, gate, matchDate(S, S.day)); if (shop) items.push(['Fanshop', shop]); { const x = R.matchday(S, gate); if (x) items.push(['Sondertrikot', x]); }
   items.push(...A.matchday(S, gate));
   if (n.venue === 'away') items.push(['Auswärtsfahrten', -V.ownTrip(S).cost]);
   if (S.sponsor) { items.push(['Sponsor', S.sponsor.week]); if (d > 0 && S.sponsor.win) items.push(['Siegprämie', S.sponsor.win]); }

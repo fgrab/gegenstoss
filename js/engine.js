@@ -32,8 +32,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const cdf = x => 1 / (1 + Math.exp(-1.7 * x));
 const other = s => (s === 'home' ? 'away' : 'home');
 
+// Wie gut jemand eine Mannschaft führt, 0 bis 1: Alter, Nerven, Jahre im Verein
+export const lead = (p, year = 9) => .35 * clamp((p.age - 19) / 11, 0, 1) + .45 * clamp((p.nerve - 45) / 40, 0, 1) + .2 * clamp((year - (p.since ?? year - 3)) / 3, 0, 1);
+
 export class Match {
-  constructor({ home, away, user = 'home', seed = 1, maxDecisions = 3, crowd = 1, edge = 0, floor = 1 }) {
+  constructor({ home, away, user = 'home', seed = 1, maxDecisions = 3, crowd = 1, edge = 0, floor = 1, year = 9 }) {
+    this.year = year;
     this.edge = edge; // Schwierigkeitsgrad: Bonus für den Gegner des Menschen
     this.floor = floor; // ein guter Boden kostet beide Mannschaften weniger Kraft
     this.crowd = crowd; // volle Halle stärkt den Heimvorteil
@@ -49,6 +53,7 @@ export class Match {
       tac: { def: '6-0', focus: 'alle', tempo: 'normal', hard: 'normal', seven: false, sevenMode: 'aus', auto: true },
       st: { poss: 0, shots: 0, turnovers: 0, saves: 0, two: 0, konter: 0, seven: 0, sevenGoals: 0, power: 0, second: 0 } };
     const val = (p, s) => p.att * 2 + p.def + p.gk + this.fit(p, s) * 6 - Math.max(0, TIRED - p.energy) * .7;
+    S.order = [...(team.band || []).map(id => S.by[id]).filter(Boolean), ...players.filter(p => !team.band?.includes(p.id)).sort((a, b) => lead(b, this.year) - lead(a, this.year))];
     for (const s of SLOTS) S.line[s] = players.filter(p => !Object.values(S.line).includes(p.id) && (p.pos === 'TW') === (s === 'TW')).sort((a, b) => val(b, s) - val(a, s))[0].id;
     return S;
   }
@@ -64,6 +69,8 @@ export class Match {
   rate(p, k, slot = p.pos) { return p[k] + p.form + this.fit(p, slot) - this.tired(p); }
   closed(S) { return S.pens.map(x => x.slot); }
   field(S) { const c = this.closed(S); return FIELD.filter(s => !c.includes(s)).map(s => [s, S.by[S.line[s]]]); }
+  // Die Binde trägt der Kapitän, sonst sein Stellvertreter, sonst der Erfahrenste auf dem Feld
+  band(S) { const c = this.closed(S); return S.order.find(p => !p.red && SLOTS.some(s => S.line[s] === p.id && !c.includes(s))); }
   free(S, p) { return !p.red && p.outUntil <= this.t; }
   bench(S) { const on = Object.values(S.line); return S.players.filter(p => !on.includes(p.id)); }
   // Wechselpaare: duo[slot] kommt für die Abwehr, line[slot] spielt den Angriff
@@ -255,7 +262,8 @@ export class Match {
     // Kurz vor der Sirene wird der Ball ausgespielt
     const last = rem <= dur + 12; if (last) dur = Math.max(4, rem - r.range(0, 3));
     let how = null, forced = false;
-    const diff = A.score - D.score;
+    const diff = A.score - D.score, close = this.t > 3000 && Math.abs(diff) <= 3, calm = close ? lead(this.band(A) || { age: 25, nerve: 65 }, this.year) - .6 : 0; // in engen Schlussphasen hilft ein guter Kapitän
+    if (close) { A.close ||= { n: 0, goals: 0 }; A.close.n++; this.cur.close = 1; }
     if (this.half === 2 && rem < 60 && diff <= 1 && diff >= -1 && a === this.user) {
       const f = this.field(A), top = (...s) => f.filter(e => s.includes(e[0])).sort((x, y) => this.rate(y[1], 'att', y[0]) - this.rate(x[1], 'att', x[0]))[0]?.[1].last;
       const o = [['rueck', 'Wurf aus dem Rückraum', top('RL', 'RM', 'RR')], ['kreis', 'Anspiel an den Kreis', top('KR')], ['aussen', 'Über Außen', top('LA', 'RA')]].filter(x => x[2]).map(x => ({ id: x[0], label: x[1], hint: `${x[2]} soll es machen. Gegner deckt ${D.tac.def}.` }));
@@ -279,7 +287,7 @@ export class Match {
 
     // ----- Ballverlust -----
     const dl = this.defenders(D), al = this.field(A), dAvg = this.avg(dl, 'def'), aAvg = this.avg(al, 'att');
-    const toP = isKonter ? .07 : TUNE.turnover + form.to + tempo.to + (dAvg - aAvg) * .0025 - man() * .025 + (A.tac.seven ? .02 : 0) + this.buff(A, 'to') - mom * .015;
+    const toP = isKonter ? .07 : TUNE.turnover + form.to + tempo.to + (dAvg - aAvg) * .0025 - man() * .025 + (A.tac.seven ? .02 : 0) + this.buff(A, 'to') - mom * .015 - calm * .04;
     if (r.chance(clamp(toP * (forced || last ? .5 : 1), .02, .4))) {
       A.st.turnovers++; this.cur.lost = 1; const p = r.pick(al)[1], thief = r.pick(dl)[1]; p.lost++; const steal = r.chance(.6); if (steal) thief.won++;
       yield this.ev('turnover', a, { p, thief: steal ? thief : null, last });
@@ -296,7 +304,7 @@ export class Match {
     const cand = how === 'konter' ? al.map(e => [e, e[0][1] === 'A' ? 3 : 1]) : al.filter(e => avail[how].includes(e[0])).map(e => [e, Math.pow(1.05, this.rate(e[1], 'att', e[0]))]);
     const [slot, p] = r.weighted(cand), k = this.keeper(D);
     const mates = al.filter(e => e[1] !== p), assist = mates.length && r.chance(how === 'rueck' ? .45 : .8) ? r.weighted(mates.map(e => [e, e[0] === 'RM' ? 3 : 1]))[1] : null;
-    let q = TUNE.goal[how] + (this.rate(p, 'att', slot) - 70) * TUNE.attW - (this.rate(k, 'gk') - 70) * TUNE.gkW + mom * .035 + (a === 'home' ? TUNE.home : -TUNE.home) * this.crowd + this.buff(A, 'goal') + tempo.goal;
+    let q = TUNE.goal[how] + (this.rate(p, 'att', slot) - 70) * TUNE.attW - (this.rate(k, 'gk') - 70) * TUNE.gkW + mom * .035 + (a === 'home' ? TUNE.home : -TUNE.home) * this.crowd + this.buff(A, 'goal') + tempo.goal + calm * .06;
     if (how !== 'konter') q += form[how] - form.deny[how] * TUNE.deny * clamp(this.rate(p, 'att', slot) - aAvg, -8, 8) - (dAvg - 70) * TUNE.defW + man() * TUNE.man + hard.goal + (A.tac.focus === how ? (A.said <= 3 ? .035 : Math.max(-.09, (3 - A.said) * .025)) : 0);
     if (press > .12) q += (p.nerve - k.nerve) * .0025;
     if (last && rem < 15) q -= .12;
@@ -315,7 +323,7 @@ export class Match {
   shift(key, v) { this.mom = clamp(this.mom + (key === 'home' ? v : -v), -1, 1); }
   *goal(A, D, info) {
     const before = [this.home.score, this.away.score], sw = this.swing(A.key);
-    A.score++; if (this.cur.side === A.key) { this.cur.goal = 1; this.cur.how = info.how; } else this.cur.empty = 1;
+    A.score++; if (this.cur.side === A.key) { this.cur.goal = 1; if (this.cur.close) A.close.goals++; this.cur.how = info.how; } else this.cur.empty = 1;
     A.run++; D.run = 0; info.p.goals++; if (info.assist) info.assist.ast++; if (info.how === 'sieben') info.p.goals7++; if (info.how === 'konter') A.st.konter++; if (info.man > 0 && !info.seven && info.how !== 'konter') A.st.power++;
     this.shift(A.key, .14);
     yield this.ev('goal', A.key, { before, run: A.run, ...info, swing: sw });

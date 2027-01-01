@@ -2,6 +2,7 @@
 // mood() sagt, was gerade laufen soll; ohne erlaubten Ton wird es gemerkt und nach dem ersten Tippen gestartet.
 import { shot, ground, SCENES } from './noises.js';
 import { call, loop, CALLS, LAYERS, MOODS } from './crowd.js';
+import { mix as fanfare } from './fanfare.js';
 let ac, on = true, want = { m: null, k: [], h: null }, song = null, turn = 0, next = Math.floor(Math.random() * 3), loading = null, scenes = {};
 const bus = {}, baked = {}, WEEK = ['montag', 'auswaerts', 'abend'], LV = { m: 45, k: 50, e: 60, tip: false };
 try { on = localStorage.getItem('hm-ton') !== 'aus'; const o = JSON.parse(localStorage.getItem('hm-klang')) || {}; for (const k of ['m', 'k', 'e']) if (Number.isFinite(o[k])) LV[k] = Math.max(0, Math.min(100, o[k])); LV.tip = o.tip === true; } catch { /* ohne Speicher gelten die Vorgaben */ }
@@ -43,7 +44,7 @@ const rest = () => { quiet(); Object.keys(scenes).forEach(hush); lift(.6); };
 
 // ---------- Halle im Spiel ----------
 // want.h beschreibt die Halle; der Klangteppich läuft durch, geändert wird nur die Lautstärke seiner Schichten
-let bed = null, state = 'ruhig', since = 0, still = false;
+let acted = null, bed = null, state = 'ruhig', since = 0, still = false;
 const full = h => (h.fill >= .97 ? 2 : h.fill >= .55 ? 1 : 0), size = h => Math.max(.5, Math.min(1.15, .62 + Math.log2(Math.max(200, h.gate) / 400) * .16 + h.show * .02)); // Fülle bestimmt die Stimmen, Zuschauerzahl und Technik die Lautstärke
 const key = (n, h) => `h-${n}${full(h)}`, ready = (n, h) => get(key(n, h), () => call(n, full(h)));
 async function carpet(h) {
@@ -82,6 +83,10 @@ export const sound = {
       if (ac.state === 'running') return apply(); ac.resume().then(apply).catch(() => {});
     } catch { ac = null; }
   },
+  // Einlauf und Jubel: vorab mischen, dann zur Szene abspielen. Wird der Klang zu spät fertig, steigt er an der richtigen Stelle ein
+  premix(name, T) { const h = want.h; if (live() && h) get(`s-${name}${full(h)}`, () => fanfare(name, full(h), T)).catch(() => {}); },
+  act(name, T) { this.acted(.1); const h = want.h, me = acted = { t: performance.now() }; if (!live() || !h) return; get(`s-${name}${full(h)}`, () => fanfare(name, full(h), T)).then(b => { const at = (performance.now() - me.t) / 1000; if (acted === me && live() && at < T.ende - .5) me.x = play(b, 'h', { v: size(h), at, fade: at > .1 ? .15 : 0 }); }).catch(() => {}); },
+  acted(t = 1.2) { const x = acted?.x; acted = null; if (x) try { out(x, t); } catch { /* schon zu Ende */ } },
   whistle: safe(n => { for (let i = 0; i < n; i++) { tone(2350, i * .22, .16, .05, 'square'); tone(2420, i * .22, .16, .05, 'square'); } }),
   siren: safe(() => { tone(233, 0, 1.3, .12, 'sawtooth'); tone(311, 0, 1.3, .09, 'sawtooth'); }),
 };

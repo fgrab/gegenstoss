@@ -9,12 +9,14 @@ const lum = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .04045 ? v / 
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 export const readable = (bg, want) => (want && contrast(bg, want) >= 2.6 ? want : contrast(bg, '#ffffff') > contrast(bg, '#10202e') ? '#ffffff' : '#10202e');
 export const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => (v - rgb(b)[i]) * [1, 1.35, .9][i]));
-export const kitOf = t => ({ pat: 'uni', a: t.color, b: t.ink, ...t.kit });
+export const HOSE = '#1b1315'; // Schwarz, wenn nichts anderes gewählt ist
+export const kitOf = t => ({ pat: 'uni', a: t.color, b: t.ink, h: HOSE, ...t.kit });
 // Trikotfarben für ein Spiel: Der Gast weicht aus, wenn sich beide zu ähnlich sehen
 export function matchColors(home, away) {
-  const h = kitOf(home), a = kitOf(away), H = { color: h.a, ink: readable(h.a, h.b), kit: h.pat }; let c = a.a;
+  const h = kitOf(home), a = kitOf(away), H = { color: h.a, ink: readable(h.a, h.b), kit: h.pat, hose: h.h, wap: badge(home) }; let c = a.a;
   if (dist(h.a, c) < 110) c = [a.b, '#ffffff', '#1b1d22', '#ffd84d'].find(x => dist(h.a, x) >= 110) || c;
-  return [H, { color: c, ink: readable(c, c === a.a ? a.b : a.a), kit: c === a.a ? a.pat : 'uni' }];
+  // Die Hose bleibt, außer sie sieht aus wie das Trikot der Heimmannschaft
+  return [H, { color: c, ink: readable(c, c === a.a ? a.b : a.a), kit: c === a.a ? a.pat : 'uni', hose: dist(h.a, a.h) < 110 ? (dist(h.a, HOSE) < 110 ? '#ffffff' : HOSE) : a.h, wap: badge(away) }];
 }
 const PATH = { schild: 'M2 2H32V22Q32 33 17 39Q2 33 2 22Z', kreis: 'M17 5A15.500 15.500 0 1 1 16.990 5Z', raute: 'M17 1L33 20L17 39L1 20Z', banner: 'M3 2H31V38L17 31L3 38Z' };
 const CY = { schild: 18, kreis: 20.5, raute: 20, banner: 16 };
@@ -36,10 +38,20 @@ export function crest(t) {
   const mark = SYM[sym] ? `<g transform="translate(17 ${y})${plain ? ' scale(1.150)' : ' scale(.8)'}" fill="${ink}" stroke="none"><g style="--cut:${a}">${SYM[sym]}</g></g>` : `<text x="17" y="${y + (plain ? 6.5 : 5)}" text-anchor="middle" fill="${ink}" style="font:700 ${plain ? 19 : 14}px 'Barlow Condensed',sans-serif">${esc((t.short || '?')[0].toUpperCase())}</text>`;
   return `<svg class="crest" viewBox="0 0 34 40" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${d}" fill="${a}"/><g fill="${b}">${deco}</g>${disc}${mark}</g><path class="rim" d="${d}" fill="none" stroke="light-dark(#10202e,#eef4f8)" stroke-width="2"/></svg>`;
 }
-export function jersey(t, nr = 7, ad = '') {
+// Kleines Wappen für die Brust: einmal je Aussehen in der Seite abgelegt, die Figuren verweisen nur darauf
+const made = new Map(), inner = t => crest(t).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+export function badge(t) {
+  if (typeof document === 'undefined') return ''; const pic = picOf(t), key = pic || JSON.stringify([t.color, t.ink, t.crest, (t.short || '?')[0]]); let id = made.get(key); if (id) return id;
+  let box = document.getElementById('wappen'); if (!box) { box = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); box.id = 'wappen'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0'; document.body.append(box); }
+  id = `wp${made.size}`; made.set(key, id); const d = PATH[t.crest?.shape] || PATH.schild;
+  box.insertAdjacentHTML('beforeend', `<symbol id="${id}" viewBox="-3 -3 40 46">${pic ? '' : `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>`}${inner(t)}</symbol>`); return id;
+}
+// voll: mit Hose und Wappen, für den Trikot-Bildschirm und den Editor
+export function jersey(t, nr = 7, ad = '', voll = false) {
   const k = kitOf(t), id = `t${++n}`, a = esc(k.a), b = esc(k.b), body = 'M20 6Q30 14 40 6L56 14L50 28L44 25V58H16V25L10 28L4 14Z';
   const deco = { streifen: '<path d="M20 0H24V60H20ZM28 0H32V60H28ZM36 0H40V60H36Z"/>', quer: '<path d="M0 24H60V42H0Z"/>', halb: '<path d="M30 0H60V60H30Z"/>', aermel: '<path d="M0 0H16V60H0ZM44 0H60V60H44Z"/>', schraeg: '<path d="M10 48L46 4H60V10L18 60H10Z"/>', spitze: '<path d="M0 14L30 36L60 14V26L30 48L0 26Z"/>', ringel: '<path d="M0 14H60V20H0ZM0 27H60V33H0ZM0 40H60V46H0ZM0 53H60V59H0Z"/>', karo: '<path d="M16 0H30V19H16ZM30 19H44V38H30ZM16 38H30V60H16ZM44 0H60V19H44ZM0 19H16V38H0Z"/>' }[k.pat] || '';
   const words = ad.split(' '), cut = Math.ceil(words.length / 2), ads = ad.length > 12 && words.length > 1 ? [words.slice(0, cut).join(' '), words.slice(cut).join(' ')] : [ad], size = Math.min(9, 62 / Math.max(...ads.map(x => x.length))); // lange Firmennamen in zwei Zeilen
   const ink = k.pat === 'quer' ? readable(k.b, k.a) : readable(k.a, k.b), halo = k.pat === 'quer' ? b : a;
-  return `<svg class="jersey" viewBox="0 0 60 62" aria-hidden="true"><clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><path d="${body}" fill="${a}"/><g fill="${b}">${deco}</g></g><path d="${body}" fill="none" stroke="light-dark(#10202e,#eef4f8)" stroke-width="1.800" stroke-linejoin="round"/><text x="30" y="${ads.length > 1 ? 35 : 40}" text-anchor="middle" fill="${esc(ink)}" stroke="${halo}" stroke-width="${k.pat === 'uni' || k.pat === 'aermel' ? 0 : 4}" paint-order="stroke" style="font:700 19px 'Barlow Condensed',sans-serif">${esc(nr)}</text>${ad ? ads.map((x, i) => `<text x="30" y="${(ads.length > 1 ? 43.5 : 51) + i * size * .95}" text-anchor="middle" fill="${esc(readable(k.a, k.b))}" stroke="${a}" stroke-width="2" paint-order="stroke" style="font:700 ${size.toFixed(1)}px 'Saira Condensed',sans-serif">${esc(x)}</text>`).join('') : ''}</svg>`;
+  const rim = 'stroke="light-dark(#10202e,#eef4f8)" stroke-width="1.800" stroke-linejoin="round"';
+  return `<svg class="jersey${voll ? ' voll' : ''}" viewBox="0 0 60 ${voll ? 86 : 62}" aria-hidden="true">${voll ? `<path d="M16 55H44L48 83H32.500L30 70L27.500 83H12Z" fill="${esc(k.h)}" ${rim}/>` : ''}<clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})"><path d="${body}" fill="${a}"/><g fill="${b}">${deco}</g></g><path d="${body}" fill="none" ${rim}/>${voll ? `<g transform="translate(34 13) scale(.25)">${inner(t)}</g>` : ''}<text x="30" y="${ads.length > 1 ? 35 : 40}" text-anchor="middle" fill="${esc(ink)}" stroke="${halo}" stroke-width="${k.pat === 'uni' || k.pat === 'aermel' ? 0 : 4}" paint-order="stroke" style="font:700 19px 'Barlow Condensed',sans-serif">${esc(nr)}</text>${ad ? ads.map((x, i) => `<text x="30" y="${(ads.length > 1 ? 43.5 : 51) + i * size * .95}" text-anchor="middle" fill="${esc(readable(k.a, k.b))}" stroke="${a}" stroke-width="2" paint-order="stroke" style="font:700 ${size.toFixed(1)}px 'Saira Condensed',sans-serif">${esc(x)}</text>`).join('') : ''}</svg>`;
 }

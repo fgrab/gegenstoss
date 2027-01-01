@@ -3,7 +3,7 @@
 import { makeRng } from './rng.js';
 import { mine, lv, next, crowdFor } from './season.js';
 import { cheer, isXmas, clear } from './fans.js';
-import { kitOf, dist, KITS } from './crest.js';
+import { kitOf, dist, KITS, HOSE } from './crest.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), eur = v => `${Math.round(v).toLocaleString('de-DE')} €`, r100 = v => Math.round(v / 100) * 100;
 export const WEEKS = 3, STALE = .7; // so gut verkauft sich ein Trikot aus dem Vorjahr
 export const seasonOf = y => `${2025 + y}/${String((26 + y) % 100).padStart(2, '0')}`;
@@ -15,13 +15,14 @@ const hex = v => '#' + v.map(x => Math.round(clamp(x, 0, 255)).toString(16).padS
 const mix = (a, b, f) => { const y = rgb(b); return hex(rgb(a).map((v, i) => v + (y[i] - v) * f)); };
 const BOLD = ['#ff5a2e', '#19b8a6', '#f2d338', '#6a3fb5', '#e5669f', '#1b1d22'], apart = (a, l, d) => l.every(x => dist(a, x) >= d);
 const year = S => makeRng((S.seed + S.year * 7717) >>> 0), pair = (a, b) => (dist(a, b) >= 90 ? b : dist(a, '#ffffff') >= dist(a, '#1b1d22') ? '#ffffff' : '#1b1d22');
-export const swatches = t => [...new Set([t.color, t.ink, mix(t.color, '#101418', .4), mix(t.color, '#ffffff', .45), '#ffffff', ...BOLD].map(x => x.toLowerCase()))];
+export const swatches = (t, k) => [...new Set([...(k === 'h' ? [HOSE] : []), t.color, t.ink, mix(t.color, '#101418', .4), mix(t.color, '#ffffff', .45), '#ffffff', ...(k === 'h' ? BOLD.slice(0, 5) : BOLD)].map(x => x.toLowerCase()))];
 export function drafts(S) {
   const t = mine(S), r = year(S), A = t.color, B = t.ink, now = S.shirt.last || kitOf(t), from = l => { const o = l.filter(p => p !== now.pat); return r.pick(o); };
   const deep = mix(A, '#101418', .4), odd = BOLD.filter(x => apart(x, [A, B, now.a], 110)), wild = odd.length ? r.pick(odd) : '#1b1d22';
-  return { klassisch: { name: 'Klassisch', pat: from(['streifen', 'quer', 'aermel', 'halb', 'uni']), a: A, b: pair(A, B) }, modern: { name: 'Modern', pat: from(['spitze', 'ringel', 'schraeg', 'karo']), a: deep, b: pair(deep, dist(deep, A) >= 90 ? A : B) }, mutig: { name: 'Mutig', pat: from(Object.keys(KITS)), a: wild, b: pair(wild, A) }, eigen: { name: 'Eigener Entwurf', ...(S.shirt.own || { pat: from(['uni', 'schraeg']), a: A, b: pair(A, B) }) } };
+  return { klassisch: { name: 'Klassisch', pat: from(['streifen', 'quer', 'aermel', 'halb', 'uni']), a: A, b: pair(A, B) }, modern: { name: 'Modern', pat: from(['spitze', 'ringel', 'schraeg', 'karo']), a: deep, b: pair(deep, dist(deep, A) >= 90 ? A : B), h: deep }, mutig: { name: 'Mutig', pat: from(Object.keys(KITS)), a: wild, b: pair(wild, A) }, eigen: { name: 'Eigener Entwurf', ...(S.shirt.own || { pat: from(['uni', 'schraeg']), a: A, b: pair(A, B) }) } };
 }
-const kit = d => ({ pat: d.pat, a: d.a, b: d.b }), sig = d => `${d.pat}${d.a}${d.b}`.toLowerCase();
+// Die Hose zählt weder bei der Abstimmung noch beim Geschmack der Fans
+const kit = d => ({ pat: d.pat, a: d.a, b: d.b, h: d.h || HOSE }), sig = d => `${d.pat}${d.a}${d.b}`.toLowerCase();
 export function design(S, k, v) { if (!open(S) || (k === 'pat' ? !Object.hasOwn(KITS, v) : !/^#[0-9a-f]{6}$/i.test(v))) return; S.shirt.own = { ...kit(drafts(S).eigen), [k]: v }; S.rev++; }
 
 // ---------- Geschmack der Fans: Farben und Neuheit sieht man, das Muster zeigt erst die Abstimmung ----------
@@ -62,9 +63,9 @@ export function summer(S) { // S.year ist schon die neue Spielzeit
 // ---------- Sondertrikot: einmal je Saison, für ein Heimspiel ----------
 export const THEMES = {
   retro: { name: 'Retro', pull: 1.1, x: 'Wie früher. Die älteren Fans bekommen feuchte Augen.', kit: S => { const t = mine(S), o = S.shirt.old.at(-1); return o && sig(o) !== sig(kitOf(t)) ? kit(o) : { pat: 'quer', a: t.ink, b: t.color }; } },
-  nacht: { name: 'Nachtschwarz', pull: 1, x: 'Ganz in Schwarz, mit eurer Farbe als Akzent.', kit: S => ({ pat: 'schraeg', a: '#17191f', b: pair('#17191f', mine(S).color) }) },
-  gut: { name: 'Guter Zweck', pull: .9, x: 'Der halbe Verkaufspreis geht an das Kinderkrankenhaus. Die Begeisterung steigt.', kit: () => ({ pat: 'spitze', a: '#e5669f', b: '#ffffff' }) },
-  advent: { name: 'Weihnachten', pull: 1.5, x: 'Grün und Gold, nur in der Adventszeit. Das beliebteste Geschenk.', kit: () => ({ pat: 'ringel', a: '#0f5a36', b: '#f1d27a' }) },
+  nacht: { name: 'Nachtschwarz', pull: 1, x: 'Ganz in Schwarz, mit eurer Farbe als Akzent.', kit: S => ({ pat: 'schraeg', a: '#17191f', b: pair('#17191f', mine(S).color), h: '#17191f' }) },
+  gut: { name: 'Guter Zweck', pull: .9, x: 'Der halbe Verkaufspreis geht an das Kinderkrankenhaus. Die Begeisterung steigt.', kit: () => ({ pat: 'spitze', a: '#e5669f', b: '#ffffff', h: '#ffffff' }) },
+  advent: { name: 'Weihnachten', pull: 1.5, x: 'Grün und Gold, nur in der Adventszeit. Das beliebteste Geschenk.', kit: () => ({ pat: 'ringel', a: '#0f5a36', b: '#f1d27a', h: '#8a1f2b' }) },
 };
 export const PRICE = 79, COST = 36, SIZES = { 1: [50, 100, 250], 2: [50, 100, 150], 3: [25, 50, 100] };
 export const themes = (S, date) => Object.keys(THEMES).filter(k => k !== 'advent' || isXmas(date));

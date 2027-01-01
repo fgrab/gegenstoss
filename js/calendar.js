@@ -1,5 +1,6 @@
 // Die Woche als Takt der Saison: ein Schritt je Tag, mit Meldungen und Entscheidungen. Ohne Oberfläche.
 // S.wd ist der Wochentag (0 Montag bis 6 Sonntag), S.wk die laufende Woche mit Antworten und Ereignissen.
+import * as Kp from './captain.js';
 import * as Z from './season.js';
 import * as T from './transfer.js';
 import * as M from './staff.js';
@@ -82,12 +83,12 @@ const rest = S => { for (const t of S.teams) for (const p of t.players) { p.fres
 // Neue Woche: höchstens zwei besondere Ereignisse
 export function begin(S) {
   const r = rng(S, 41), ev = []; if (S.day && winter(S) && !S.over) { if (!S.brk) rest(S); const weary = E.campTired(S); for (const t of S.teams) for (const p of t.players) p.fresh = 100 - (t.id === S.me ? weary : 0); } delete S.brk;
-  S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); K.tick(S); R.tick(S); S.staff.news = M.tick(S); Y.tick(S); S.wk.gift = E.gift(S); }
+  Kp.check(S); S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); K.tick(S); R.tick(S); S.staff.news = M.tick(S); Y.tick(S); S.wk.gift = E.gift(S); }
   const free = Object.keys(TYPES).filter(k => !TYPES[k].fix); if (S.day) for (const k of [r.pick(free), r.pick(free)]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
   for (const k of ['choreo', 'fanbus', 'protest', 'fund', 'richt']) { const x = TYPES[k].make(S); if (x) ev.push({ k, ...x }); }
   ev.push(...Pr.plan(S, rng(S, 47))); S.wk.due = Pr.due(S); E.run(S); S.rev++;
 }
-export function ensure(S) { E.init(S); if (S.wk && S.wd !== undefined) return S; begin(S); S.wk.ev = []; if (S.trained) S.wd = 5; return S; }
+export function ensure(S) { E.init(S); Kp.check(S); if (S.wk && S.wd !== undefined) return S; begin(S); S.wk.ev = []; if (S.trained) S.wd = 5; return S; }
 
 export const FOCUS_X = { angriff: 'Feldspieler verbessern vor allem den Angriff', abwehr: 'Feldspieler verbessern vor allem die Abwehr', tor: 'Torhüter lernen fast doppelt so schnell', kondition: 'Langsamer müde im Spiel, kostet etwas Frische', talente: 'Bis 21 Jahre fast doppelt so schnell, alle anderen kaum', erholung: 'Viel frischer und kaum Verletzungen, wenig Fortschritt' };
 export const INT_X = { locker: 'Viel Erholung, wenig Fortschritt', normal: 'Ausgewogen', hart: 'Mehr Fortschritt, müder, höheres Verletzungsrisiko' };
@@ -148,6 +149,8 @@ export function entries(S) {
     if (way?.far) add('reise', 2, `Weite Fahrt: ${way.km} km zu ${op.short}`, `Der Bus braucht etwa ${V.duration(way.hours)}. Wann fahrt ihr los?`, { bis: 4, info: 1, top: 1, plan: 1, cur: 'bus', o: [['bus', 'Am Spieltag', `Kostet ${eur(way.bus)}, alle sind ${way.tired.bus} % weniger frisch`], ...(S.money >= way.hotel || way.how === 'hotel' ? [['hotel', 'Freitag, mit Hotel', `Kostet ${eur(way.hotel)}, ${way.tired.hotel ? `nur ${way.tired.hotel} % weniger frisch` : 'alle bleiben frisch'}`]] : [])] });
     add('sp', 5, `${derby ? (home ? 'Derby in eigener Halle' : 'Auswärtsderby') : home ? 'Heimspiel' : 'Auswärts'} gegen ${op.short}`, `${derby ? 'Das Nachbarschaftsduell: Ein Sieg begeistert die Fans, eine Niederlage schmerzt doppelt. ' : ''}${inPo(S) ? `${dayName(S, S.day)}${(S.day - reg(S)) % 2 ? `. Das Hinspiel endete ${(m => `${m.hs}:${m.as} für ${m.hs === m.as ? 'niemanden' : Z.team(S, m.hs > m.as ? m.h : m.a).short}`)(S.results.at(-1).find(x => [x.h, x.a].includes(S.me)))}` : ''}` : S.results.length ? `Platz ${pl(S.me)} gegen Platz ${pl(op.id)}` : 'Der erste Spieltag'}. Halle: ${(home ? me : op).hall}.${home ? ` Erwartet werden ${Z.crowdFor(S).toLocaleString('de-DE')} Zuschauer.` : ` Die Fahrt (${way.km} km) kostet ${eur(way.cost)}${way.loss ? ` und ${way.loss} % Frische` : ''}.`}`, { s: derby ? 'Derby' : 'Spieltag' });
   } else { add('def', 4, 'Gegner', '', { s: 'Gegner' }); add('sp', 5, 'Spieltag', '', { s: 'Spieltag' }); }
+  { const B = S.band, go = { go: ['team', 'werte', 'Zum Kader'] }, c = Kp.captain(S), v = Kp.vice(S); for (const [i, x] of Kp.news(S).entries()) add(`binde${i}`, x.wd, x.t, x.x); // Kapitän
+    if (!sun && B?.must) add('kapitaen', 0, 'Ihr braucht einen neuen Kapitän', `${B.must.name} hat den Verein verlassen. Bis du entscheidest, trägt ${B.must.by} die Binde.`, { bis: 4, info: 1, ...go }); else if (!sun && B?.sug && c && v) add('kapitaen', 0, 'Wer trägt die Kapitänsbinde?', `Dein Co-Trainer schlägt ${c.name} ${c.last} vor, als Stellvertreter ${v.name} ${v.last}. Bis zum nächsten Spiel kannst du es ändern.`, { bis: 4, info: 1, ...go }); }
   if (!sun) for (const [i, x] of (S.wk.echo || []).entries()) add(`echo${i}`, x.day, x.t, x.x);
   for (const e of S.wk.ev) { const T = TYPES[e.k], p = e.pid && P(S, e.pid); if (e.pid && !p) continue; const x = T.show(S, e, p); if (!x) continue; out.push({ id: e.k, day: T.day, bis: T.bis ?? T.day, stop: T.stop, def: T.def, press: T.press, ev: e, ...x }); }
   return out.map(e => ({ ...e, pick: e.ev?.done || w[e.id] || (e.id === 'sponsor' ? S.sponsor?.id : null) || (e.plan ? e.cur : null) }));

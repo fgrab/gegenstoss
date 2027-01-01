@@ -11,6 +11,7 @@ import * as R from '../js/trikot.js';
 import * as E from '../js/events.js';
 import * as P from '../js/press.js';
 import { KITS } from '../js/crest.js';
+import * as B from '../js/captain.js';
 import * as Y from '../js/youth.js';
 import { makeRng } from '../js/rng.js';
 const base = JSON.parse(readFileSync(new URL('../data/teams.json', import.meta.url))), N = +process.argv[2] || 4, from = +process.argv[3] || 1, seen = {}, did = {}; let weeks = 0, stops = 0;
@@ -24,9 +25,9 @@ for (let i = 0; i < N; i++) {
       S = JSON.parse(JSON.stringify(S)); // jeder Tag muss sich speichern lassen
       for (const e of C.items(S)) { if (bad(e.t + e.x + JSON.stringify(e.o || ''))) throw new Error(e.t + e.x); if (e.ev) seen[e.id] = (seen[e.id] || 0) + (e.day === S.wd); if (e.o && (C.isOpen(e) || r.chance(.4))) { if (e.stop) stops++; if (e.stop || r.chance(.7)) C.choose(S, e.id, r.pick(e.o)[0]); } }
       for (const p of Z.mine(S).players) if (!(C.freshNow(S, p) >= 0)) throw new Error('Frische');
-      if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r); if (r.chance(.4)) fans(S, r); if (r.chance(.4)) halle(S, r); trikot(S, r);
+      if (r.chance(.5)) trade(S, r); if (r.chance(.4)) verein(S, r); if (r.chance(.4)) fans(S, r); if (r.chance(.4)) halle(S, r); trikot(S, r); binde(S, r);
       if (S.wd === 1 && r.chance(.3)) for (const k of Object.keys(Z.RULES.upgrades)) if (Z.afford(S, k)?.k === 'ok') Z.invest(S, k);
-      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); if (P.mic(S, m)) { const q = P.heard(S); seen.mic = (seen.mic || 0) + 1; if (r.chance(.8)) P.speak(S, r.pick([...Object.keys(q.a), ...Object.keys(P.WAYS)])); if (bad(q.q + JSON.stringify(q.a) + JSON.stringify(S.wk.after) + S.news.at(-1).quote)) throw new Error(q.q); } weeks++; } else { const d = S.wd, b = S.brk; C.step(S); if (S.wd === d && S.brk === b) throw new Error('Die Zeit steht'); }
+      if (S.wd === 5) { const m = Z.userMatch(S); m[m.user].tac.auto = true; const g = m.play(); let x = g.next(); while (!x.done) x = g.next(x.value.ai); const st = B.story(m, m.user); if (st) did.Kapitänsbericht = (did.Kapitänsbericht || 0) + 1; if (bad(st) || !['gross', 'klein'].includes(Z.occasion(S))) throw new Error(st); Z.finishDay(S, m, { title: 't', lead: 'l', quote: 'q' }); C.sunday(S); if (P.mic(S, m)) { const q = P.heard(S); seen.mic = (seen.mic || 0) + 1; if (r.chance(.8)) P.speak(S, r.pick([...Object.keys(q.a), ...Object.keys(P.WAYS)])); if (bad(q.q + JSON.stringify(q.a) + JSON.stringify(S.wk.after) + S.news.at(-1).quote)) throw new Error(q.q); } weeks++; } else { const d = S.wd, b = S.brk; C.step(S); if (S.wd === d && S.brk === b) throw new Error('Die Zeit steht'); }
     }
     if (r.chance(.5)) T.renewAll(S); Z.nextSeason(S); check(S); C.begin(S);
   }
@@ -46,6 +47,11 @@ function check(S) {
   const me = Z.mine(S), teams = [...S.teams, ...S.others.flatMap(o => o.teams)], ids = teams.flatMap(t => t.players.map(p => p.id)); if (new Set(ids).size !== ids.length) throw new Error('doppelter Spieler');
   for (const t of teams) { if (t !== me && t.players.length !== 16) throw new Error('Kadergröße'); if (new Set(t.players.map(p => p.nr)).size !== t.players.length && t === me) throw new Error('Rückennummer doppelt'); if (t !== me && t.players.some(p => p.pay || p.till)) throw new Error('fremder Vertrag'); for (const pos of ['TW', 'LA', 'RL', 'RM', 'RR', 'RA', 'KR']) if (!t.players.some(p => p.pos === pos)) throw new Error('Position leer'); }
   if (me.players.length < 14 || me.players.length > 20 || me.players.filter(p => p.pos === 'TW').length < 2 || me.players.some(p => !p.till || !(p.pay > 0) || p.till < S.year)) throw new Error(`eigener Kader ${me.players.length}`);
+}
+// Kapitän und Stellvertreter sind immer besetzt, gehören zur Mannschaft und sind zwei verschiedene Spieler
+function binde(S, r) {
+  B.check(S); const c = B.captain(S), v = B.vice(S); if (!c || !v || c === v) throw new Error('Kapitän'); if (S.band.must) did['Nachfolger gesucht'] = (did['Nachfolger gesucht'] || 0) + 1; if (!r.chance(.08)) return;
+  const x = B.name(S, r.pick(Z.mine(S).players).id, r.pick(['c', 'v'])); if (B.captain(S) === B.vice(S) || !B.vice(S) || bad((x?.msg || '') + JSON.stringify(S.band.say))) throw new Error('Kapitänswechsel'); if (x) did.Binde = (did.Binde || 0) + 1;
 }
 // Bank und Tribüne tauschen; der Kader bleibt dabei vollständig, fit und hat einen Torhüter
 function tribuene(S, r, n) {

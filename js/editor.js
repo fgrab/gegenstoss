@@ -20,12 +20,12 @@ function bindPlace(t, changed) {
   $('f-city').onchange = e => set([...O.CITY[e.target.value]]);
   $('land').onclick = e => { const b = $('land').getBoundingClientRect(), g = O.back((e.clientX - b.left) / b.width * O.W, (e.clientY - b.top) / b.height * O.H); if (O.inside(g)) set(g); };
 }
-const picture = t => `<div class="look">${crest(t)}${jersey(t)}<b>${esc(t.name || 'Dein Verein')}</b><span>${esc(t.hall || '')}</span></div>`;
+const picture = t => `<div class="look">${crest(t)}${jersey(t, 7, '', true)}<b>${esc(t.name || 'Dein Verein')}</b><span>${esc(t.hall || '')}</span></div>`;
 function lookForm(t, own) {
   const k = kitOf(t), c = { shape: 'schild', pat: 'uni', sym: '', ...t.crest };
   return `<div class="form">${field('name', 'Vereinsname', t.name, 28)}${field('short', 'Kurzname', t.short, 13)}${field('hall', 'Halle', t.hall, 32)}${own ? '' : field('coach', 'Trainer', t.coach, 28)}${own ? '' : field('style', 'Beschreibung', t.style, 90)}</div>
     <h2>Wappen</h2><div class="fld upl"><input type="file" id="f-pic" accept="${ACCEPT}" hidden><button type="button" id="pic-up">Eigenes Bild hochladen</button><button type="button" id="pic-x" ${picOf(t) ? '' : 'hidden'}>Bild entfernen</button><p class="note">${INFO}</p><p id="picmsg" class="note warn" role="alert"></p></div><div id="bau" ${picOf(t) ? 'hidden' : ''}><p class="note">Oder aus Bausteinen:</p>${choice('shape', 'Form', SHAPES, c.shape)}${choice('pat', 'Muster', PATS, c.pat)}${choice('sym', 'Zeichen', SYMS, c.sym)}</div><h2>Vereinsfarben</h2><div class="form cols2">${color('color', 'Hauptfarbe', t.color)}${color('ink', 'Zweitfarbe', t.ink)}</div>
-    <h2>Trikot</h2><div class="form cols2">${color('kita', 'Trikotfarbe', k.a)}${color('kitb', 'Akzent und Nummer', k.b)}</div>${choice('kit', 'Muster', KITS, k.pat)}`;
+    <h2>Trikot</h2><div class="form cols2">${color('kita', 'Trikotfarbe', k.a)}${color('kitb', 'Akzent und Nummer', k.b)}${color('kith', 'Hose', k.h)}</div>${choice('kit', 'Muster', KITS, k.pat)}`;
 }
 // Bindet die Felder an t und meldet jede Änderung; gezeichnet wird nur das Bild neu, damit der Cursor stehen bleibt
 function bind(root, t, changed) {
@@ -35,7 +35,7 @@ function bind(root, t, changed) {
   $('f-pic').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('picmsg').classList.add('warn'); $('picmsg').textContent = 'Das Bild wird verkleinert …'; try { const x = await shrink(f); if (!$('picmsg')) return; $('picmsg').textContent = x.note; $('picmsg').classList.remove('warn'); swap(x.url); } catch (err) { if ($('picmsg')) $('picmsg').textContent = err.message; } };
   root.addEventListener('input', e => {
     const f = e.target.dataset?.f; if (!f) return; const v = e.target.value;
-    if (f === 'kita') { t.kit.a = v; same[0] = false; } else if (f === 'kitb') { t.kit.b = v; same[1] = false; } else t[f] = v;
+    if (f === 'kita') { t.kit.a = v; same[0] = false; } else if (f === 'kitb') { t.kit.b = v; same[1] = false; } else if (f === 'kith') t.kit.h = v; else t[f] = v;
     if (f === 'color' && same[0]) $('f-kita').value = t.kit.a = v; if (f === 'ink' && same[1]) $('f-kitb').value = t.kit.b = v; show();
   });
   root.addEventListener('click', e => {

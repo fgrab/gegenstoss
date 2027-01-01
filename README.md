@@ -30,6 +30,8 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
 | `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Doppelspielrecht, Aufrücken; Stellschrauben in `YOUTH` und `DUAL` |
 | `js/arena.js` | Ausbau der Halle, Werbeflächen, VIP-Bereich, Anfahrt, Auflagen und Unterhalt |
+| `js/captain.js` | Kapitän und Stellvertreter: Wechsel, Stimmung, Nachfolger |
+| `js/einlauf.js`, `js/ablauf.js`, `js/licht.js`, `js/fanfare.js` | Einlauf und Jubel: Bühne, Ablauf der Szenen, Licht und Konfetti, Klang |
 | `js/trikot.js` | Neue Trikots je Saison, Abstimmung, Ausstatter, Sondertrikot |
 | `js/abo.js` | Dauerkarten und Rückrundenkarten |
 | `js/neubau.js` | Neubau einer Arena, Kredit und Hallenname |
@@ -51,7 +53,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/effects.js` | Wirkung der Taktik und Urteil des Co-Trainers |
 | `js/sound.js`, `js/noises.js` | Tonpult: Musik, Kulisse, Effekte und erzeugte Geräusche |
 | `js/crowd.js` | Publikum im Spiel: Rufe, Klangteppich und Lagen, alles im Browser gerechnet |
-| `js/mixer.js` | Fenster „Ton und Musik“ mit den Reglern |
+| `js/mixer.js` | Fenster „Ton und Szenen“ mit den Reglern |
 | `musik/` | eigene Musikstücke, Noten und Instrumente dazu in `tools/musik.js` |
 | `js/ui.js` | Einstieg und Startbildschirm |
 | `tools/weeks.mjs` | spielt Saisons Tag für Tag mit zufälligen Entscheidungen durch: `node tools/weeks.mjs 4` |
