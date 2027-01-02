@@ -37,6 +37,19 @@ export const SHOW = {
   nieder: { T: { hops: [], ende: 4.2 }, still: 1.9, pub: (t, fern) => (fern ? 'klatsch' : t > 1.8 && t < 3.4 ? 'hoeflich' : 'sitz'), dunkel: () => 0, cam: t => { const q = ease(ramp(t, .5, 3)); return [mixv(600, 540, q), 360, 1 + .1 * q]; },
     figs(t, h, g) { return [...geknickt(t, h), ...ring(t, g, 920, 400)]; } },
 };
+// Einlauf auswärts: Der Gastgeber (gast) steht links, wir rechts vor unseren Fans und winken ihnen, wenn sie mitgereist sind
+const wir = (t, h, t0, gap, bus, winkt) => h.slice(0, 7).flatMap((p, i) => { const m = go(t, t0 + i * gap, 1.5, TOR, [700, 330, .75], reihe(i, 1), i + 3); return !m.on ? [] : [{ p, ...m, ...(m.done ? { up: 0, ...(bus && winkt(t) ? { pose: (t * 2.5 + i * .3) % 1 < .6 ? 'hoch' : 'ruhe', face: 1, back: 1 } : { pose: 'ruhe', face: -1 }) } : {}) }]; });
+const SCHNELL = BEAT * 1.5, AB = 2.7;
+for (const bus of [0, 1]) {
+  const n = bus ? '_bus' : '_aus';
+  SHOW[`einlauf_klein${n}`] = { ...SHOW.einlauf_klein, figs: (t, h, g) => [...wir(t, h, .35, .25, bus, t => t > 3.3), ...SHOW.einlauf_klein.figs(t, g, []).map(f => ({ ...f, gast: 1 }))] };
+  // Wir zuerst und mit Pfiffen, dann geht das Licht aus und der Gastgeber wird vorgestellt
+  SHOW[`einlauf_gross${n}`] = { T: { start: AB, rufe: [0, 1, 2, 3, 4, 5, 6].map(i => AB + i * SCHNELL), licht: AB + 6 * SCHNELL + 1.3, ende: 9.2 }, still: 4.6,
+    pub: t => (t < AB - .3 ? 'sitz' : 'klatsch'), dunkel(t) { return ease(ramp(t, 2.1, 2.8)) * (1 - ease(ramp(t, this.T.licht, this.T.licht + .8))); },
+    cam: t => { const q = ease(ramp(t, 2.1, 3.1)) * (1 - ease(ramp(t, 6, 7.8))); return [mixv(600, 430, q), mixv(360, 318, q), 1 + .26 * q]; },
+    wer(t) { return t < AB || t > this.T.licht ? -1 : Math.min(6, Math.floor((t - AB) / SCHNELL)); },
+    figs(t, h, g) { const hell = t > this.T.licht + .3; return [...wir(t, h, .1, .11, bus, t => t < 2.9 || hell), ...g.slice(0, 7).flatMap((p, i) => { const s = AB + i * SCHNELL, m = go(t, s, 1.3, TOR, [470, 430, .95], reihe(6 - i), i), a = t - s - 1.3; return !m.on ? [] : [{ p, gast: 1, ...m, ...(m.done ? { pose: a < .6 || hell ? (t % .4 < .2 ? 'kl1' : 'kl2') : 'ruhe', up: 0 } : {}) }]; })]; } };
+}
 for (const k of ['remis_gut', 'remis_schlecht']) SHOW[`${k}_aus`] = { ...SHOW[k] }; // auswärts klingt die Halle anders
 const xyz = a => ({ x: a[0], y: a[1], k: a[2] });
 const SPIEL = [[250, 430, .9], [420, 360, .78], [520, 480, 1], [640, 420, .9], [700, 540, 1.1], [470, 590, 1.16], [800, 470, .98], [330, 560, 1.12], [380, 640, 1.25], [860, 610, 1.2]]; // wo sie beim Abpfiff stehen

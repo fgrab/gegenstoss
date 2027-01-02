@@ -18,3 +18,5 @@
 .einl .flirr{opacity:0;animation:flirr 1.1s steps(1) infinite}.einl .f1{animation-delay:-.37s}.einl .f2{animation-delay:-.73s}@keyframes flirr{0%{opacity:.16}33%{opacity:0}}.einl .beams{transition:opacity .4s}.einl .bild .beams{opacity:.12}
 .wink{transform-origin:0 20px;animation:wink 1.4s ease-in-out infinite alternate}@keyframes wink{from{transform:rotate(-16deg)}to{transform:rotate(13deg)}}.einl.spar :is(.wink,.flirr){animation:none}@media(prefers-reduced-motion:reduce){.wink,.einl .flirr{animation:none}}
 .einl .hl[data-gast=ruhig] .gaeste .pub{animation:none}
+/* Pfiffe der Heimfans beim Einlauf auswärts */
+.einl .buh text{fill:#fff;stroke:#1b1315;stroke-width:6;paint-order:stroke;transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:buh 1.3s ease-out both}@keyframes buh{0%{opacity:0;scale:.5}20%{opacity:1;scale:1.08}75%{opacity:1;scale:1}100%{opacity:0;scale:1}}

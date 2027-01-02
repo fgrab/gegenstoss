@@ -26,7 +26,7 @@ function start() {
   const bureau = S => { here = false; migrate(S, teams); office({ S, start }); };
   const begin = (me, seed, o) => { const S = newSeason(teams, me, seed, { ...o, leagues: clubs.current?.leagues || null }); save.use(save.free()); save.put(S); bureau(S); };
   const places = note => { here = false; slots({ base: teams, note, back: start, open: n => bureau(save.open(n)) }); return false; };
-  const single = (h, a, v) => { here = false; const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0; clubColors(T(v === 'home' ? h : a)); playMatch({ m: new Match({ home: T(h), away: T(a), user: v, seed }), user: v, venue: look(T(h)), einlauf: v === 'home' ? 'klein' : null, again: () => single(h, a, v), back: () => single(a, h, v === 'home' ? 'away' : 'home'), next: start }); };
+  const single = (h, a, v) => { here = false; const seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0; clubColors(T(v === 'home' ? h : a)); playMatch({ m: new Match({ home: T(h), away: T(a), user: v, seed }), user: v, venue: look(T(h)), einlauf: 'klein', again: () => single(h, a, v), back: () => single(a, h, v === 'home' ? 'away' : 'home'), next: start }); };
   const row = (k, t) => `<button class="tr" id="${k}-${esc(t.id)}" data-act="${k}" data-v="${esc(t.id)}" aria-pressed="${w[k] === t.id}">${crest(t)}<b>${esc(t.name)}</b><strong>${strength(t)}</strong></button>`;
   function draw(focus) {
     const old = save.current, club = old?.teams.find(t => t.id === old.me), wait = !save.known || !clubs.known, names = clubs.current?.leagues, ln = l => leagueName({ leagues: names }, l), main = mode === 'home' && club ? club : T(w.me); clubColors(main);

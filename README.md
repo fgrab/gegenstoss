@@ -38,7 +38,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/plan.js`, `js/wand.js` | Kaderplanung über drei Saisons mit Notizen und Erinnerungen; die Ansichten Planung und Eigengewächse |
 | `js/choreo.js` | Choreografie der Fans vor dem großen Derby, Fahnen im Spiel, mitgereister Block |
 | `js/captain.js` | Kapitän und Stellvertreter: Wechsel, Stimmung, Nachfolger |
-| `js/einlauf.js`, `js/ablauf.js`, `js/licht.js`, `js/fanfare.js` | Einlauf und Jubel: Bühne, Ablauf der Szenen, Licht und Konfetti, Klang |
+| `js/einlauf.js`, `js/ablauf.js`, `js/licht.js`, `js/fanfare.js` | Einlauf (zu Hause und auswärts) und Jubel: Bühne, Ablauf der Szenen, Licht und Konfetti, Klang |
 | `js/trikot.js` | Neue Trikots je Saison, Abstimmung, Ausstatter, Sondertrikot |
 | `js/abo.js` | Dauerkarten und Rückrundenkarten |
 | `js/neubau.js` | Neubau einer Arena, Kredit und Hallenname |

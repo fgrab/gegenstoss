@@ -225,7 +225,8 @@ function build(S) {
   S.works = (S.works || []).filter(w => w.left > 0); return done;
 }
 // Großer Einlauf beim ersten Heimspiel, gegen Erzrivalen, in der Aufstiegsrunde und beim letzten Heimspiel der Saison, sonst der kurze
-export function occasion(S) { const home = S.fixtures.map((f, d) => (f.some(x => x[0] === S.me) ? d : -1)).filter(d => d >= 0), n = next(S); return G.inPo(S) || S.day === home[0] || S.day === home.filter(d => d < G.reg(S)).at(-1) || V.derby(S.teams, n.home, n.away) === 2 ? 'gross' : 'klein'; }
+// Großer Einlauf: zu Hause auch beim ersten und letzten Heimspiel, auswärts nur beim Erzrivalen und in der Aufstiegsrunde
+export function occasion(S) { const home = S.fixtures.map((f, d) => (f.some(x => x[0] === S.me) ? d : -1)).filter(d => d >= 0), n = next(S); return G.inPo(S) || V.derby(S.teams, n.home, n.away) === 2 || (n.venue === 'home' && (S.day === home[0] || S.day === home.filter(d => d < G.reg(S)).at(-1))) ? 'gross' : 'klein'; }
 // So sieht eine Halle aus: Reihen nach Plätzen, Ausstattung nach Liga oder Ausbau
 export const hallOf = (S, t) => ({ ...(t.id === S.me ? A.look(S) : A.other(t.level || S.level || 1)), rows: clamp(Math.round(2 + (t.cap - (t.id === S.me ? A.standing(S) : 0) - 800) / 350), 2, 7), a: t.id === S.me ? upLevel(S, 'ambiente') : clamp(3 - (t.level || S.level || 1), 0, 2), closed: t.id === S.me ? closed(S) / t.cap : 0 });
 // Zuschauer und Auslastung für Kulisse und Klang. Auswärts wird aus Tabelle und Stärke geschätzt
