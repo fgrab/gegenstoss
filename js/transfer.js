@@ -126,8 +126,9 @@ export function answer(S, n, v) { // ja, mehr oder nein
 
 // ---------- Jeden Montag ----------
 export function tick(S) {
-  init(S); const M = S.tm, w = win(S), r = rng(S, 2), me = Z.mine(S); M.notes = []; M.bids = w ? M.bids.filter(b => me.players.some(p => p.id === b.pid)) : [];
-  if (S.day === half(S)) { M.deals = {}; freeAgents(S, r); } if (!w && !early(S)) M.free = [];
+  init(S); const M = S.tm, w = win(S), r = rng(S, 2 + (S.brk ? S.pz?.n || 0 : 0) * 50), // in den Pausen läuft der Markt jeden Montag weiter
+     me = Z.mine(S); M.notes = []; M.bids = w ? M.bids.filter(b => me.players.some(p => p.id === b.pid)) : [];
+  if (S.day === half(S) && M.frei !== S.year) { M.frei = S.year; M.deals = {}; freeAgents(S, r); } if (!w && !early(S)) M.free = [];
   if (w) {
     for (const p of me.players) {
       if (M.bids.length >= 4 || M.bids.some(b => b.pid === p.id) || p.gone) continue; const hot = Z.main(p) > Z.strength(me) + 3 || (p.age <= 21 && Z.room(p) === 'viel');

@@ -10,6 +10,7 @@ import * as Y from './youth.js';
 import * as V from './travel.js';
 import * as F from './fans.js';
 import * as E from './events.js';
+import * as Ps from './pause.js';
 import * as A from './arena.js';
 import * as N from './neubau.js';
 import * as K from './abo.js';
@@ -82,8 +83,15 @@ const rival = (S, venue) => { const n = !S.over && Z.next(S); return n && n.venu
 const pay = (S, c) => { S.money -= c; S.ledger.push({ day: S.day, label: 'Fanarbeit', sum: -c }); F.cheer(S, .8, 'Hilfe für die Fans'); };
 const fee = S => Math.round(2200 * Z.lv(S).money / 100) * 100;
 const rest = S => { for (const t of S.teams) for (const p of t.players) { p.fresh = 100; p.inj = 0; } };
+// Die neue Saison beginnt mit der Vorbereitung, fünf Wochen vor dem ersten Spiel
+function summer(S) {
+  S.pre = S.year; Kp.check(S); Eg.check(S); S.wd = 6; S.wk = { day: 0, pick: {}, ev: [] }; S.brk = E.vor(S)[0];
+  if (S.laune) { for (const p of Z.mine(S).players) if (p.since !== S.year) p.mood = clamp(S.laune + (p.id === S.laune1 ? 1.5 : 0), -5, 5); delete S.laune; delete S.laune1; }
+  Ps.open(S, 'sommer'); Ps.week(S); S.rev++;
+}
 // Neue Woche: höchstens zwei besondere Ereignisse
 export function begin(S) {
+  if (S.day === 0 && !S.results.length && !S.trained && S.pre !== S.year) return summer(S); if (S.brk) Ps.close(S);
   const r = rng(S, 41), ev = []; if (S.day && winter(S) && !S.over) { if (!S.brk) rest(S); const weary = E.campTired(S); for (const t of S.teams) for (const p of t.players) p.fresh = 100 - (t.id === S.me ? weary : 0); } delete S.brk;
   Kp.check(S); Eg.check(S); S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); K.tick(S); R.tick(S); S.staff.news = M.tick(S); Y.tick(S); S.wk.gift = E.gift(S); }
   const free = Object.keys(TYPES).filter(k => !TYPES[k].fix); if (S.day) for (const k of [r.pick(free), r.pick(free)]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
@@ -100,9 +108,30 @@ function termine(S) {
     if (e.done ? e.t : 1) out.push({ id: 'cal', cal: e, day: e.done && T.tage ? i + T.tage - 1 : i, bis: E.inviting(S, e) ? 6 : i, info: E.inviting(S, e) ? 1 : 0, t: e.done ? e.t : `Geplant: ${T.n}`, x: e.done ? e.x : T.x, ...(e.done ? {} : { go: ['start', 'kalender', 'Zum Kalender'] }) }); }
   return out;
 }
-function pause(S) { // Eingang in der Winterpause
-  const d = S.brk, e = termine(S).find(x => x.cal.done && x.cal.t && d >= x.cal.d && d < x.cal.d + (E.EVENTS[x.cal.id].tage || 1)), g = E.gap(S), n = Math.ceil((g[1] + 1 - d) / 7), next = E.nextStop(S);
-  return [...(e ? [{ ...e, day: 6, bis: 6 }] : []), { id: 'pause', day: 6, bis: 6, t: e ? 'So geht es weiter' : 'Die Halle ist leer', x: `${n > 1 ? `Noch ${n} Wochen` : 'Noch eine Woche'} bis zur Trainingswoche vor der Rückrunde. ${next ? 'Der nächste Termin steht schon im Kalender.' : E.first(S, 'lager') !== null ? 'Zeit für ein Trainingslager, ein Testspiel oder einen Abend mit der Mannschaft. Ohne Termin geht es gleich mit der Rückrunde weiter.' : 'Ohne weiteren Termin geht es gleich mit der Rückrunde weiter.'}`, go: ['start', 'kalender', 'Im Kalender planen'] }];
+const firmen = S => S.offers.map(o => [o.id, o.name, `${eur(o.week)} je Spieltag${o.win ? `, ${eur(o.win)} je Sieg` : ''}${o.bonus ? `, ${eur(o.bonus)} bei Platz ${S.goal} oder besser` : ''}`]);
+// Angebote, Transferfenster und Wechsel der Liga
+function markt(S, add, day, bis) {
+  const M = S.tm, w = T.win(S), me = Z.mine(S);
+    for (const b of M.bids) { const p = me.players.find(x => x.id === b.pid); if (p) add(`bid${b.n}`, day, `${Z.team(S, b.to).short} will ${p.last}`, `Das Angebot: ${eur(b.fee)}. Sein Marktwert liegt bei ${eur(T.value(S, p))}.${F.loved(S, p) ? ' Er ist der Liebling der Fans.' : Eg.isOwn(S, p) ? ' Er kommt aus eurer eigenen Jugend.' : ''}`, { bis, info: S.brk ? 0 : 1, go: ['markt', 'angebote', 'Zum Angebot'] }); }
+    if (w) add('markt', day, w.last ? 'Das Transferfenster schließt am Samstag' : 'Das Transferfenster ist offen', w.last ? 'Danach geht erst wieder etwas in der nächsten Wechselfrist.' : `Bis zum ${w.end}. Spieltag kannst du Spieler holen und verkaufen.`, { bis, info: S.brk ? 0 : 1, go: ['markt', 'suche', 'Zum Transfermarkt'] });
+    M.notes.forEach((x, i) => add(`tm${i}`, day, x.t, x.x, { go: x.warn ? ['team', 'vertrag', 'Zu den Verträgen'] : ['markt', 'wechsel', 'Alle Wechsel'] }));
+}
+function staffel(S, add, day) { // neue Staffeleinteilung
+  const me = Z.mine(S); const own = S.moves.find(x => x.id === S.me), l = S.moves.filter(x => x !== own), far = S.teams.filter(t => t !== me).map(t => [t, km(t.geo, me.geo)]).sort((a, b) => b[1] - a[1])[0];
+    add('staffel', day, own ? `Ihr spielt jetzt in der Staffel ${Z.STAFFEL[own.to]}` : 'Die neuen Staffeln stehen fest', `${own ? `Die Staffel ${Z.STAFFEL[own.from]} liegt hinter euch. Nach allen Auf- und Abstiegen sind die Wege so für alle zusammen am kürzesten. ` : ''}${l.length ? `${own ? 'Außerdem wechseln' : l.length > 1 ? 'Es wechseln' : 'Es wechselt'} ${l.slice(0, 6).map(x => `${Z.team(S, x.id).short} (von ${Z.STAFFEL[x.from]} nach ${Z.STAFFEL[x.to]})`).join(', ')}. ` : own ? '' : 'Kein Verein muss die Staffel wechseln. '}Eure weiteste Fahrt geht zu ${far[0].short}, ${Math.round(far[1])} km Luftlinie.`, { go: ['liga', 'karte', 'Zur Karte'] }); 
+}
+function pause(S) { // Eingang in Vorbereitung und Winterpause
+  const d = S.brk, q = S.pz, so = S.day === 0, e = termine(S).find(x => x.cal.done && x.cal.t && d >= x.cal.d && d < x.cal.d + (E.EVENTS[x.cal.id].tage || 1)), g = E.phase(S), n = Math.ceil((g[1] + 1 - d) / 7), out = [], add = (id, day, t, x, o = {}) => out.push({ id, day, bis: day, t, x, pick: null, ...o }), plan = { go: ['start', 'kalender', 'Im Kalender planen'] };
+  if (e) out.push({ ...e, day: 6, bis: 6, pick: null }); const mo = Ps.monday(S) && q?.n, woche = E.at(S, d) || E.ahead(S).find(x => E.week(x.d) === E.week(d)), ziel = so ? 'zur ersten Trainingswoche der Saison' : 'zur Trainingswoche vor der Rückrunde';
+  if (mo && so && q.n === 1) { add('mon', 6, `${Z.team(S, S.me).short} startet in die Vorbereitung`, `Ziel des Vorstands: ${S.goal === 1 ? 'Meister werden' : `Platz ${S.goal} oder besser`}. Das erste Spiel ist am ${long(matchDate(S, 0))}.`, { top: 1 }); if (S.moves) staffel(S, add, 6); if (S.note) add('note', 6, 'Abschied und Nachwuchs', S.note); }
+  if (mo) for (const [i, x] of Ps.news(S).entries()) add(`pn${i}`, 6, x.t, x.x);
+  if (mo && !q.holy) { const f = Ps.focus(S); add('pz', 6, 'Woran arbeitet ihr in dieser Woche?', 'Wie es lief, erzählt der Co-Trainer am nächsten Montag.', { o: Object.entries(Ps.FOCUS).map(([k, [t, x]]) => [k, t, x]), pick: f }); }
+  add('pause', 6, `${n > 1 ? `Noch ${n} Wochen` : 'Noch eine Woche'} bis ${ziel}`, woche ? (woche.done ? 'Der Termin für diese Woche ist schon vorbei.' : `In dieser Woche steht ${E.EVENTS[woche.id].n} im Kalender, am ${short(new Date(woche.d * 864e5))}`) : `In dieser Woche ist noch Platz für einen Termin. ${so && n < 3 && E.first(S, 'eroeff') !== null ? 'Jetzt wäre ein guter Zeitpunkt für die Saisoneröffnung mit den Fans.' : E.first(S, 'lager') !== null ? 'Wie wäre es mit einem Trainingslager oder einem Testspiel?' : 'Ein Testspiel oder ein Abend mit der Mannschaft ginge noch.'}`, plan);
+  if (so && !S.sponsor) add('sponsor', 6, 'Drei Firmen wollen auf dein Trikot', 'Bis zur ersten Trainingswoche musst du dich entscheiden.', { o: firmen(S), go: ['verein', 'sponsor', 'Am Schreibtisch ansehen'] });
+  if (mo && !q.holy) markt(S, add, 6, 6);
+  if (mo && so && q.n === 1) for (const [i, x] of Pn.remind(S).entries()) add(`notiz${i}`, 6, x.t, x.x, { go: x.go });
+  if (mo && so && q.n > 1) { const go = { go: ['verein', 'trikot', 'Zu den Entwürfen'] }; if (R.open(S)) { if (S.shirt.news) add('trikotw', 6, S.shirt.news.t, S.shirt.news.x, go); else if (!S.shirt.vote) add('trikot', 6, 'Die Entwürfe für das neue Trikot sind da', 'Stellst du es früh vor, tragen es die Fans schon beim ersten Spiel.', go); } const w = q.n > 2 && K.open(S); if (w && !w.sold) add('abo', 6, 'Der Verkauf der Dauerkarten kann beginnen', 'Je früher du anfängst, desto mehr verkaufst du. Das Geld kommt sofort in die Kasse.', { go: ['halle', 'abo', 'Zu den Dauerkarten'] }); }
+  return out;
 }
 // Alle Einträge der Woche. s: Kurzform für die Wochenleiste, plan: gehört zum Training
 export function entries(S) {
@@ -111,13 +140,11 @@ export function entries(S) {
   if (sun) { const N = S.news.at(-1), m = S.results.at(-1).find(x => [x.h, x.a].includes(S.me)), sum = S.ledger.filter(x => x.day === N.day).reduce((a, x) => a + x.sum, 0); add('er', 6, N.title, `${Z.team(S, m.h).short} gegen ${Z.team(S, m.a).short} ${m.hs}:${m.as}. ${N.kurz || N.lead}`, { s: 'Ergebnisse', go: ['start', 'zeitung', 'Zur Zeitung'] }); for (const [i, x] of (S.wk.after || []).entries()) add(`n${i}`, 6, x.t, x.x, { ...(x.go ? { go: x.go } : {}), ...(x.mom ? { mom: x.mom } : {}) }); add('kasse', 6, `Kasse: ${sum >= 0 ? '+' : ''}${eur(sum)} an diesem Spieltag`, `Der Kontostand liegt bei ${eur(S.money)}.`, { go: ['verein', 'geld', 'Zu den Finanzen'] }); }
   else add('er', 6, 'Die Liga spielt', 'Am Sonntag erscheint die Zeitung mit allen Ergebnissen.', { s: 'Ergebnisse' });
   out.push(...termine(S)); if (S.wk.gift && !sun) add('gift', 0, S.wk.gift.t, S.wk.gift.x);
-  if (sun && winter(S) && E.gap(S)) add('pause', 6, 'Die Winterpause beginnt', `Die Rückrunde startet am ${long(matchDate(S, S.day))}. Bis dahin ist Zeit für ein Trainingslager oder ein Testspiel.`, { top: 1, go: ['start', 'kalender', 'Im Kalender planen'] });
-  if (S.day === 0 && !S.sponsor && !sun) add('sponsor', 0, 'Wähle deinen Hauptsponsor', 'Drei Firmen wollen auf dein Trikot.', { stop: 1, o: S.offers.map(o => [o.id, o.name, `${eur(o.week)} je Spieltag${o.win ? `, ${eur(o.win)} je Sieg` : ''}${o.bonus ? `, ${eur(o.bonus)} bei Platz ${S.goal} oder besser` : ''}`]), go: ['verein', 'sponsor', 'Am Schreibtisch ansehen'] });
+  if (sun && winter(S) && E.gap(S)) add('pause', 6, 'Die Winterpause beginnt', `Die Rückrunde startet am ${long(matchDate(S, S.day))}. Bis dahin ist Zeit für ein Trainingslager oder ein Testspiel. Angehalten wird an jedem Montag.`, { top: 1, go: ['start', 'kalender', 'Im Kalender planen'] });
+  if (S.day === 0 && !S.sponsor && !sun) add('sponsor', 0, 'Wähle deinen Hauptsponsor', 'Drei Firmen wollen auf dein Trikot.', { stop: 1, o: firmen(S), go: ['verein', 'sponsor', 'Am Schreibtisch ansehen'] });
   if (!sun) {
-    const w = T.win(S), M = S.tm, ex = T.expiring(S), names = l => `${l.slice(0, 5).map(p => p.last).join(', ')}${l.length > 5 ? ` und ${l.length - 5} weitere` : ''}`;
-    for (const b of M.bids) { const p = me.players.find(x => x.id === b.pid); if (p) add(`bid${b.n}`, 0, `${Z.team(S, b.to).short} will ${p.last}`, `Das Angebot: ${eur(b.fee)}. Sein Marktwert liegt bei ${eur(T.value(S, p))}.${F.loved(S, p) ? ' Er ist der Liebling der Fans.' : Eg.isOwn(S, p) ? ' Er kommt aus eurer eigenen Jugend.' : ''}`, { bis: 4, info: 1, go: ['markt', 'angebote', 'Zum Angebot'] }); }
-    if (w) add('markt', 0, w.last ? 'Das Transferfenster schließt am Samstag' : 'Das Transferfenster ist offen', w.last ? 'Danach geht erst wieder etwas in der nächsten Wechselfrist.' : `Bis zum ${w.end}. Spieltag kannst du Spieler holen und verkaufen.`, { bis: 4, info: 1, go: ['markt', 'suche', 'Zum Transfermarkt'] });
-    M.notes.forEach((x, i) => add(`tm${i}`, 0, x.t, x.x, { go: x.warn ? ['team', 'vertrag', 'Zu den Verträgen'] : ['markt', 'wechsel', 'Alle Wechsel'] }));
+    const ex = T.expiring(S), names = l => `${l.slice(0, 5).map(p => p.last).join(', ')}${l.length > 5 ? ` und ${l.length - 5} weitere` : ''}`;
+    markt(S, add, 0, 4);
     if (ex.length && [reg(S) / 2, reg(S) - 5, reg(S) - 1].includes(S.day)) add('vertrag', 0, ex.length > 1 ? `${ex.length} Verträge laufen im Sommer aus` : 'Ein Vertrag läuft im Sommer aus', `${names(ex)}. Andere Vereine dürfen schon mit ihnen reden.`, { go: ['team', 'vertrag', 'Zu den Verträgen'] });
   }
   if (!sun) {
@@ -126,14 +153,14 @@ export function entries(S) {
     if (S.staff.news) add('jobs', 0, 'Neue Bewerbungen liegen vor', 'Für jeden Posten im Verein gibt es neue Kandidaten.', { go: ['verein', 'stab', 'Zu den Mitarbeitern'] });
     if (old.length && S.day === reg(S) - 3) add('alt', 0, old.length > 1 ? `${old.length} Talente sind bald zu alt für die A-Jugend` : `${old[0].last} ist bald zu alt für die A-Jugend`, `${old.map(p => `${p.last} (${p.pos})`).join(', ')}. Hol sie bis zum Saisonwechsel in die Mannschaft, sonst verlassen sie den Verein.`, { go: ['team', 'jugend', 'Zur Jugend'] });
   }
-  if (S.day === 0 && S.moves && !sun) { const own = S.moves.find(x => x.id === S.me), l = S.moves.filter(x => x !== own), far = S.teams.filter(t => t !== me).map(t => [t, km(t.geo, me.geo)]).sort((a, b) => b[1] - a[1])[0]; // neue Staffeleinteilung
-    add('staffel', 0, own ? `Ihr spielt jetzt in der Staffel ${Z.STAFFEL[own.to]}` : 'Die neuen Staffeln stehen fest', `${own ? `Die Staffel ${Z.STAFFEL[own.from]} liegt hinter euch. Nach allen Auf- und Abstiegen sind die Wege so für alle zusammen am kürzesten. ` : ''}${l.length ? `${own ? 'Außerdem wechseln' : l.length > 1 ? 'Es wechseln' : 'Es wechselt'} ${l.slice(0, 6).map(x => `${Z.team(S, x.id).short} (von ${Z.STAFFEL[x.from]} nach ${Z.STAFFEL[x.to]})`).join(', ')}. ` : own ? '' : 'Kein Verein muss die Staffel wechseln. '}Eure weiteste Fahrt geht zu ${far[0].short}, ${Math.round(far[1])} km Luftlinie.`, { go: ['liga', 'karte', 'Zur Karte'] }); }
+  if (!sun && S.day === 0 && S.pz?.end) add('fit', 0, S.pz.end.t, `Der Co-Trainer: ${S.pz.end.x}`);
+  if (S.day === 0 && S.moves && !sun && !S.pre) staffel(S, add, 0);
   if (S.day % 6 === 0 && !sun && F.empty(S)) add('shop', 0, 'Der Fanshop ist leer', `${S.day ? '' : 'Vor den ersten Heimspielen kaufen die Fans die meisten Trikots. '}Bestelle Ware oder lass das Lager automatisch füllen.`, { go: ['verein', 'shop', 'Zum Fanshop'] });
   const nf = A.fresh(S), tafel = nf.filter(o => o.k === 'tafel').length, where = !tafel ? 'auf deinen Banden' : tafel === nf.length ? 'auf der Anzeigetafel' : 'auf Banden und Anzeigetafel'; if (nf.length && !sun) add('werbung', 0, nf.length > 1 ? `${nf.length} Firmen wollen ${where} werben` : `Eine Firma will ${where} werben`, `${nf.map(o => `${o.firm}: ${o.k === 'tafel' ? 'Anzeigetafel' : 'Bande'}, ${eur(o.fee)} je Spieltag für ${o.len} Spieltage`).join('. ')}. Die Angebote gelten höchstens drei Wochen.`, { bis: 4, info: 1, go: ['halle', 'werbung', 'Zu den Angeboten'] });
   if ((S.day === 0 || winter(S)) && !sun) { const o = A.open(S), f = A.fee(S.level); if (o.length) add('auflagen', 0, S.day ? 'Ab jetzt kosten offene Auflagen Strafe' : 'Die Liga stellt Auflagen für die Halle', `Es fehlt noch: ${o.map(x => x.t).join(', ')}. ${S.day ? 'Die Liga verlangt' : 'Wer das bis zur Winterpause nicht wenigstens im Bau hat, zahlt danach'} je Punkt ${eur(f)} bei jedem Heimspiel.`, { go: ['halle', 'bau', 'Zum Ausbau'] }); }
   { const w = !sun && K.open(S), go = { go: ['halle', 'abo', 'Zu den Dauerkarten'] }; if (w && !w.sold) add('abo', 0, w.k === 'saison' ? 'Der Verkauf der Dauerkarten kann beginnen' : 'Zeit für Rückrundenkarten', `${w.left > 1 ? `Dafür bleiben noch ${w.left} Wochen. Je früher du anfängst, desto mehr verkaufst du.` : 'Das ist die letzte Woche dafür.'} Das Geld kommt sofort in die Kasse.`, { bis: 4, info: 1, ...go }); else if (S.abo.news && !sun) add('abon', 0, S.abo.news.t, S.abo.news.x, go); }
   if (!sun && R.open(S)) { const go = { go: ['verein', 'trikot', 'Zu den Entwürfen'] }, n = R.WEEKS - S.day; if (S.shirt.news) add('trikotw', 0, S.shirt.news.t, S.shirt.news.x, { bis: 4, info: 1, ...go }); else if (!S.shirt.vote) add('trikot', 0, 'Die Entwürfe für das neue Trikot sind da', `${n > 1 ? `Du hast noch ${n} Wochen Zeit.` : 'Das ist die letzte Woche dafür.'} In den ersten Spielen nach der Vorstellung kaufen die Fans die meisten Trikots.`, { bis: 4, info: 1, ...go }); }
-  if (S.day === 0 && S.note && !sun) add('note', 0, 'Abschied und Nachwuchs', S.note);
+  if (S.day === 0 && S.note && !sun && !S.pre) add('note', 0, 'Abschied und Nachwuchs', S.note);
   if (!sun) (S.wk.due || []).forEach((x, i) => add(`due${i}`, 0, x.t, x.x));
   if (winter(S) && !sun) add('winter', 0, 'Die Winterpause ist vorbei', 'Alle Spieler sind ausgeruht und gesund zurück.');
   const tired = Z.ready(me).filter(p => p.fresh < Z.TIRED).map(p => p.last);
@@ -159,20 +186,20 @@ export function entries(S) {
 }
 export const isOpen = e => !!e.o && !e.pick;
 // Was an Tag d im Eingang liegt; Offenes mit Frist und das Transferfenster wandern mit
-export const items = (S, d = S.wd) => entries(S).filter(e => e.day === d || (d === S.wd && e.day < d && d <= e.bis && (isOpen(e) || e.info))).sort((a, b) => (b.cal?.done ? 1 : 0) - (a.cal?.done ? 1 : 0) || (isOpen(b) ? 1 : 0) - (isOpen(a) ? 1 : 0) || (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.s ? 1 : 0) - (a.s ? 1 : 0));
+export const items = (S, d = S.wd) => entries(S).filter(e => e.day === d || (d === S.wd && e.day < d && d <= e.bis && (isOpen(e) || e.info))).sort((a, b) => (b.cal?.done ? 1 : 0) - (a.cal?.done ? 1 : 0) || (S.brk ? 0 : (isOpen(b) ? 1 : 0) - (isOpen(a) ? 1 : 0)) || (b.top ? 1 : 0) - (a.top ? 1 : 0) || (b.s ? 1 : 0) - (a.s ? 1 : 0));
 export function choose(S, id, v) {
   const e = entries(S).find(x => x.id === id); if (!e?.o?.some(o => o[0] === v) || e.ev?.done) return false;
   if (e.press) { Pr.answer(S, e.ev, v); S.rev++; return true; }
-  if (id === 'sponsor') S.sponsor = S.offers.find(o => o.id === v); else if (id === 'def') (S.tac ||= {}).def = v; else S.wk.pick[id] = v; S.rev++; return true;
+  if (id === 'pz') Ps.pick(S, v); else if (id === 'sponsor') S.sponsor = S.offers.find(o => o.id === v); else if (id === 'def') (S.tac ||= {}).def = v; else S.wk.pick[id] = v; S.rev++; return true;
 }
 // Muss heute noch entschieden werden, bevor der Tag enden kann?
 export const blocked = S => items(S).find(e => e.stop && isOpen(e));
 export function step(S) { // ein Tag vergeht
-  if (S.wd === 6) { const n = winter(S) && !S.over && E.nextStop(S); if (!n) { begin(S); return; } if (!S.brk) rest(S); S.brk = n; E.run(S); S.rev++; return; } if (S.wd === 5 || blocked(S)) return;
+  if (S.wd === 6) { const n = E.nextStop(S), neu = !S.brk; if (!n) { begin(S); return; } const back = Z.mine(S).players.filter(p => p.inj).map(p => p.last); if (neu) rest(S); S.brk = n; if (neu) Ps.open(S, 'winter', back); if (Ps.monday(S)) Ps.week(S); Ps.event(S, E.run(S)); S.rev++; return; } if (S.wd === 5 || blocked(S)) return;
   const tell = (t, x) => (S.wk.echo ||= []).push({ day: S.wd + 1, t, x }); for (const ev of S.wk.ev) if (Pr.is(ev)) for (const x of Pr.settle(S, ev, S.wd >= (TYPES[ev.k].bis ?? TYPES[ev.k].day))) tell(...x);
   for (const e of entries(S)) if (e.ev && !e.press && !e.ev.done && e.day <= S.wd && (e.pick || e.bis <= S.wd)) { const v = e.pick || e.def; e.ev.done = v; const p = e.ev.pid && P(S, e.ev.pid), was = S.fans, T_ = TYPES[e.ev.k]; if (e.ev.pid && !p) continue; T_.done(S, v, p, e.ev); const x = T_.echo?.(S, v, p, e.ev, S.fans - was); if (x) (S.wk.echo ||= []).push({ day: S.wd + 1, t: x[0], x: x[1] }); }
   if (S.blow) { tell(S.blow.t, S.blow.x); delete S.blow; }
-  S.wd++; if (S.wd === 4) Z.train(S); if (S.wd === 5) V.arrive(S); E.run(S); S.rev++;
+  S.wd++; if (S.wd === 4) { Z.train(S); Ps.legs(S); } if (S.wd === 5) V.arrive(S); E.run(S); S.rev++;
 }
 // Nach dem verbuchten Spiel: Sonntag, mit den Folgen der Versprechen
 export function sunday(S) {

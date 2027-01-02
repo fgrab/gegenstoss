@@ -36,9 +36,9 @@ export function hint(S, d) { // was man ohne Abstimmung weiß
   if (novel(S, d) <= -.5) o.push('Das ist das Trikot vom letzten Jahr.'); else if (novel(S, d)) o.push('Es sieht dem alten Trikot sehr ähnlich.'); if (plain(d)) o.push('Nummer und Muster sind kaum zu erkennen.'); return o.join(' ');
 }
 export const canVote = S => open(S) && !S.shirt.vote && S.day < WEEKS - 1;
-export function vote(S) { if (!canVote(S)) return null; S.shirt.own = kit(drafts(S).eigen); S.shirt.vote = { day: S.day, res: null }; S.rev++; return { msg: 'Die Abstimmung läuft. Am Montag steht das Ergebnis fest.' }; }
+export function vote(S) { if (!canVote(S)) return null; S.shirt.own = kit(drafts(S).eigen); S.shirt.vote = { day: S.day, ...(S.brk ? { w: S.brk } : {}), res: null }; S.rev++; return { msg: 'Die Abstimmung läuft. Am Montag steht das Ergebnis fest.' }; }
 export function tick(S) { // montags: Ergebnis der Abstimmung
-  init(S); delete S.shirt.news; const v = S.shirt.vote; if (!v || v.res || !open(S) || S.day <= v.day) return; const D = drafts(S), w = Object.entries(D).map(([k, d]) => [k, Math.exp(score(S, d) * 1.8), sig(d)]), sum = w.reduce((a, x) => a + x[1], 0);
+  init(S); delete S.shirt.news; const v = S.shirt.vote; if (!v || v.res || !open(S) || (S.day <= v.day && (v.w || 0) === (S.brk || 0))) return; const D = drafts(S), w = Object.entries(D).map(([k, d]) => [k, Math.exp(score(S, d) * 1.8), sig(d)]), sum = w.reduce((a, x) => a + x[1], 0);
   v.res = Object.fromEntries(w.map(([k, x, s]) => [k, { pct: Math.round(x / sum * 100), s }])); const top = Object.entries(v.res).sort((a, b) => b[1].pct - a[1].pct)[0]; v.top = top[1].s;
   S.shirt.news = { t: 'Die Fans haben über das neue Trikot abgestimmt', x: `Vorn liegt „${D[top[0]].name}“ mit ${top[1].pct}\u00a0% der Stimmen. Jetzt musst du es noch vorstellen.` };
 }

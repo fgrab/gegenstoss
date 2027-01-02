@@ -17,7 +17,8 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/calendar.js` | Die Woche: Datum, Tageseingang, Entscheidungen, Ereignisse in `TYPES` |
 | `js/press.js` | Presse: Anfragen, Pressekonferenz, Frage nach dem Spiel, Archiv der Aussagen; Häufigkeit in `PRESS` |
 | `js/review.js`, `js/podium.js` | Saisonbilanz: Auf- und Abwertung nach dem letzten Spieltag, Bühne dazu |
-| `js/events.js` | Termine im Kalender: Regeln in `EVENTS`, Verlauf und Wirkung in `RUN`, Winterpause |
+| `js/events.js` | Termine im Kalender: Regeln in `EVENTS`, Verlauf und Wirkung in `RUN`, Abschlussfeier, Halte in den Pausen |
+| `js/pause.js` | Vorbereitung und Winterpause: Montage, Wochenschwerpunkt, Fitness |
 | `js/planner.js` | Monatsblatt, Planung eines Tages, Rückmeldung nach einem Termin |
 | `js/scenes.js` | gezeichnete Szenen und Zeichen zu den Terminen |
 | `js/office.js` | alles zwischen zwei Spielen, Menü in `AREAS` |
