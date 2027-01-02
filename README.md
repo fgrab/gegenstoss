@@ -28,7 +28,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/hall.js` | gezeichnete Halle, Spielfeld und Figuren |
 | `js/board.js`, `js/stations.js`, `js/rooms.js`, `js/desk.js`, `js/trade.js` | Szenen zum Antippen: Taktiktafel, Trainingshalle, Trainingsräume, Verträge, Trainerteam, Verhandlungstisch, Talentvergleich, Werbeflächen, Fanshop, Kassenbuch; Stil in `css/szenen.css` |
 | `js/stage.js` | Bühne, die sich dem Bildschirm anpasst, und kleine Helfer |
-| `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel |
+| `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel (Auswärtstrikot, Ausweichen, Torwart) |
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
 | `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Doppelspielrecht, Aufrücken sofort oder mit Vertrag ab Sommer; Stellschrauben in `YOUTH` und `DUAL` |
@@ -39,7 +39,8 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/choreo.js` | Choreografie der Fans vor dem großen Derby, Fahnen im Spiel, mitgereister Block |
 | `js/captain.js` | Kapitän und Stellvertreter: Wechsel, Stimmung, Nachfolger |
 | `js/einlauf.js`, `js/ablauf.js`, `js/licht.js`, `js/fanfare.js` | Einlauf (zu Hause und auswärts) und Jubel: Bühne, Ablauf der Szenen, Licht und Konfetti, Klang |
-| `js/trikot.js` | Neue Trikots je Saison, Abstimmung, Ausstatter, Sondertrikot |
+| `js/trikot.js`, `js/umkleide.js` | Heim-, Auswärts- und Torwarttrikot je Saison, Abstimmung, Ausstatter, Sondertrikot; der Trikotbildschirm |
+| `js/karte.js`, `js/elf.js` | Kästchen der Spieler in Spiel und Aufstellung; Vorschläge des Co-Trainers für Startsieben und Bank, Stammplatz nach Verletzung, Hinweise vor dem Anwurf |
 | `js/abo.js` | Dauerkarten und Rückrundenkarten |
 | `js/neubau.js` | Neubau einer Arena, Kredit und Hallenname |
 | `js/site.js` | Bild der Arena von außen |

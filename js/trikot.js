@@ -1,9 +1,9 @@
 // Neue Trikots je Saison: Entwürfe, Abstimmung der Fans, Ausstatter und ein Sondertrikot. Ohne Oberfläche.
-// S.shirt: set (schon einmal gewählt), from (Spieltag der Vorstellung, null = altes Trikot weitergetragen), done, hit (Beliebtheit), sup, pull, cost, own (eigener Entwurf), vote, old, sp (Sondertrikot)
+// S.shirt: zwei (Spielzeit, für die Auswärts- und Torwarttrikot festliegen), wahl (noch nicht festgelegt), set (schon einmal gewählt), from (Spieltag der Vorstellung, null = altes Trikot weitergetragen), done, hit (Beliebtheit), sup, pull, cost, own (eigener Entwurf), vote, old, sp (Sondertrikot)
 import { makeRng } from './rng.js';
 import { mine, lv, next, crowdFor } from './season.js';
 import { cheer, isXmas, clear } from './fans.js';
-import { kitOf, dist, KITS, HOSE } from './crest.js';
+import { kitOf, awayOf, dist, TW, GELB, KITS, HOSE } from './crest.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), eur = v => `${Math.round(v).toLocaleString('de-DE')} €`, r100 = v => Math.round(v / 100) * 100;
 export const WEEKS = 3, STALE = .7; // so gut verkauft sich ein Trikot aus dem Vorjahr
 export const seasonOf = y => `${2025 + y}/${String((26 + y) % 100).padStart(2, '0')}`;
@@ -15,7 +15,7 @@ const hex = v => '#' + v.map(x => Math.round(clamp(x, 0, 255)).toString(16).padS
 const mix = (a, b, f) => { const y = rgb(b); return hex(rgb(a).map((v, i) => v + (y[i] - v) * f)); };
 const BOLD = ['#ff5a2e', '#19b8a6', '#f2d338', '#6a3fb5', '#e5669f', '#1b1d22'], apart = (a, l, d) => l.every(x => dist(a, x) >= d);
 const year = S => makeRng((S.seed + S.year * 7717) >>> 0), pair = (a, b) => (dist(a, b) >= 90 ? b : dist(a, '#ffffff') >= dist(a, '#1b1d22') ? '#ffffff' : '#1b1d22');
-export const swatches = (t, k) => [...new Set([...(k === 'h' ? [HOSE] : []), t.color, t.ink, mix(t.color, '#101418', .4), mix(t.color, '#ffffff', .45), '#ffffff', ...(k === 'h' ? BOLD.slice(0, 5) : BOLD)].map(x => x.toLowerCase()))];
+export const swatches = t => [...new Set([t.color, t.ink, mix(t.color, '#101418', .4), '#ffffff', '#1b1d22', ...BOLD, '#2b6fd1', '#8fd14f', '#b9c0c8', mix(t.color, '#ffffff', .45)].map(x => x.toLowerCase()))].slice(0, 12);
 export function drafts(S) {
   const t = mine(S), r = year(S), A = t.color, B = t.ink, now = S.shirt.last || kitOf(t), from = l => { const o = l.filter(p => p !== now.pat); return r.pick(o); };
   const deep = mix(A, '#101418', .4), odd = BOLD.filter(x => apart(x, [A, B, now.a], 110)), wild = odd.length ? r.pick(odd) : '#1b1d22';
@@ -23,7 +23,25 @@ export function drafts(S) {
 }
 // Die Hose zählt weder bei der Abstimmung noch beim Geschmack der Fans
 const kit = d => ({ pat: d.pat, a: d.a, b: d.b, h: d.h || HOSE }), sig = d => `${d.pat}${d.a}${d.b}`.toLowerCase();
-export function design(S, k, v) { if (!open(S) || (k === 'pat' ? !Object.hasOwn(KITS, v) : !/^#[0-9a-f]{6}$/i.test(v))) return; S.shirt.own = { ...kit(drafts(S).eigen), [k]: v }; S.rev++; }
+// Auswärts: getauschte Farben, hell, dunkel oder selbst entworfen
+export function away(S) {
+  const t = mine(S), A = t.color, B = t.ink, r = makeRng((S.seed + S.year * 9173) >>> 0), p = l => r.pick(l), hell = dist(B, '#ffffff') < 60 ? mix(A, '#ffffff', .72) : '#ffffff', D = drafts(S)[choice(S).k];
+  return { tausch: { name: 'Getauscht', pat: D.pat, a: B, b: pair(B, A), h: B }, hell: { name: 'Hell', pat: p(['spitze', 'quer', 'aermel', 'schraeg']), a: hell, b: pair(hell, A), h: hell }, dunkel: { name: 'Dunkel', pat: p(['aermel', 'ringel', 'spitze', 'quer']), a: '#1b1d22', b: pair('#1b1d22', dist(A, '#1b1d22') >= 90 ? A : B), h: '#1b1d22' }, eigen: { name: 'Eigener', ...(S.shirt.own2 || { pat: 'streifen', a: '#ffffff', b: pair('#ffffff', A), h: HOSE }) } };
+}
+// Was gerade ausgesucht ist, bevor es festliegt: Heim, Auswärts, Torwart, Ausstatter
+export const choice = S => (S.shirt.wahl ||= { k: 'klassisch', a: 'hell', tw: mine(S).tw || GELB, sup: 'kern' });
+const OK = { k: ['klassisch', 'modern', 'mutig', 'eigen'], a: ['tausch', 'hell', 'dunkel', 'eigen'], tw: TW.map(x => x[0]), sup: ['zwirn', 'kern', 'blitz'] };
+export const pick = (S, f, v) => { if (!OK[f].includes(v) || !(f === 'a' || f === 'tw' ? canFix(S) : open(S))) return; choice(S)[f] = v; S.rev++; };
+// Auswärts- und Torwarttrikot liegen für eine Saison fest, auch wenn das Heimtrikot bleibt
+export const canFix = S => !S.over && S.shirt.zwei !== S.year;
+export function fix(S) { if (!canFix(S)) return null; const c = choice(S), t = mine(S); t.kit2 = kit(away(S)[c.a]); t.tw = c.tw; S.shirt.zwei = S.year; S.rev++; return { msg: 'Auswärts- und Torwarttrikot sind festgelegt.' }; }
+// Der Verein, wie er nach der Wahl aussähe
+export const preview = S => { const t = mine(S); return { ...t, kit: open(S) ? kit(drafts(S)[choice(S).k]) : t.kit, kit2: canFix(S) ? kit(away(S)[choice(S).a]) : awayOf(t), tw: canFix(S) ? choice(S).tw : t.tw || GELB }; };
+// w: h (Heim) oder a (Auswärts), k: pat, a, b oder h
+export function design(S, w, k, v) {
+  if (!(w === 'a' ? canFix(S) : open(S) && !(S.shirt.vote && !S.shirt.vote.res)) || !['pat', 'a', 'b', 'h'].includes(k) || (k === 'pat' ? !Object.hasOwn(KITS, v) : !/^#[0-9a-f]{6}$/i.test(v))) return;
+  const f = w === 'a' ? 'own2' : 'own'; S.shirt[f] = { ...kit((w === 'a' ? away(S) : drafts(S)).eigen), [k]: v }; S.rev++;
+}
 
 // ---------- Geschmack der Fans: Farben und Neuheit sieht man, das Muster zeigt erst die Abstimmung ----------
 const colour = (S, d) => { const t = mine(S), n = Math.min(dist(d.a, t.color), dist(d.a, t.ink)); return n < 40 ? .3 : n < 130 ? .12 : makeRng((S.seed + S.year * 331 + rgb(d.a).reduce((a, v) => a * 5 + v, 0)) >>> 0).range(-.75, .45); };
@@ -52,12 +70,12 @@ const file = S => { const t = mine(S), s = S.shirt; s.old = [{ y: S.year - 1, ..
 export function present(S, k, sup) {
   const d = drafts(S)[k], s = S.shirt; if (!open(S) || !d || !SUPS[sup] || s.vote && !s.vote.res) return null;
   const t = mine(S), v = s.vote?.res ? (s.vote.top === sig(d) ? .15 : -.25) : 0, f = clamp(score(S, d) + v, -1, 1), n = clear(S); // alte Ware in den Ausverkauf
-  if (S.year === 1 && !s.set) file(S); t.kit = kit(d); Object.assign(s, { set: true, done: true, from: S.day, hit: Math.round((1 + f * .5) * 100) / 100, sup, cost: SUPS[sup].cost, pull: SUPS[sup].pull, last: kit(d) }); const c = fee(S, sup); if (c) { S.money += c; S.ledger.push({ day: S.day, label: 'Ausstatter', sum: c }); }
-  cheer(S, f * 4, 'Das neue Trikot'); clear(S, true); S.rev++; return { msg: `${verdict(s.hit)}.${v < 0 ? ' Viele ärgern sich, dass ihr Favorit nicht gewonnen hat.' : ''}${c ? ` ${SUPS[sup].name} zahlt ${eur(c)}.` : ''}${n ? ` Alte Trikots gingen für ${eur(n)} in den Ausverkauf.` : ''} Bestelle jetzt Ware im Fanshop.` };
+  fix(S); if (S.year === 1 && !s.set) file(S); t.kit = kit(d); Object.assign(s, { set: true, done: true, from: S.day, hit: Math.round((1 + f * .5) * 100) / 100, sup, cost: SUPS[sup].cost, pull: SUPS[sup].pull, last: kit(d) }); const c = fee(S, sup); if (c) { S.money += c; S.ledger.push({ day: S.day, label: 'Ausstatter', sum: c }); }
+  cheer(S, f * 4, 'Das neue Heimtrikot'); clear(S, true); S.rev++; return { msg: `${verdict(s.hit)}.${v < 0 ? ' Viele ärgern sich, dass ihr Favorit nicht gewonnen hat.' : ''}${c ? ` ${SUPS[sup].name} zahlt ${eur(c)}.` : ''}${n ? ` Alte Trikots gingen für ${eur(n)} in den Ausverkauf.` : ''} Bestelle jetzt Ware im Fanshop.` };
 }
 export function keep(S) { if (!open(S)) return null; S.shirt.done = true; if (S.year > 1) { S.shirt.from = null; S.shirt.hit = STALE; } S.rev++; return { msg: 'Ihr spielt weiter im bisherigen Trikot.' }; }
 export function summer(S) { // S.year ist schon die neue Spielzeit
-  init(S); const s = S.shirt; s.last = kit(kitOf(mine(S))); file(S); Object.assign(s, { done: false, from: null, hit: STALE, vote: null, sp: null }); delete s.own; delete s.news; delete s.say;
+  init(S); const s = S.shirt; s.last = kit(kitOf(mine(S))); file(S); Object.assign(s, { done: false, from: null, hit: STALE, vote: null, sp: null }); delete s.own; delete s.own2; delete s.wahl; delete s.news; delete s.say;
 }
 
 // ---------- Sondertrikot: einmal je Saison, für ein Heimspiel ----------

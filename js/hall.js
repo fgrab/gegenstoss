@@ -1,5 +1,5 @@
 // Die Halle: ein Ort, der sich mit dem Wochentag ändert. Alles in einem Bild von 1200 x 720.
-import { kitOf, dist } from './crest.js';
+import { kitOf, dist, readable } from './crest.js';
 import { FIELD } from './engine.js';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const SKIN = ['#f3c9a5', '#e6b28a', '#c98f65', '#9c6743', '#70452c'], HAIR = ['#2b1d14', '#6b4423', '#c08a3e', '#1a1a1c', '#8a4a26'], h = p => [...p.id].reduce((n, c) => (n * 7 + c.charCodeAt(0)) % 9973, 5) % 5, INK = '#1b1315';
@@ -8,9 +8,9 @@ export const WIDE = cam(292, 400, 1290, .5);
 // Kapitänsbinde am Oberarm; auf gelben Ärmeln weiß, damit man sie sieht
 const band = (d, sleeve) => { const [x0, y0, x1, y1] = d.match(/-?[\d.]+/g).map(Number), at = f => `${(x0 + (x1 - x0) * f).toFixed(1)} ${(y0 + (y1 - y0) * f).toFixed(1)}`; return `<path d="M${at(.5)}L${at(1)}" stroke="${INK}" stroke-width="12"/><path d="M${at(.6)}L${at(.92)}" stroke="${dist(sleeve, '#ffd93b') < 60 ? '#ffffff' : '#ffd93b'}" stroke-width="8.500"/>`; };
 // Figur mit Kontur, Füße bei 0. pose: ruhe, halt, lauf, wurf, abwehr, tor, dazu die Posen für Einlauf und Jubel. ball: mit Ball in der Wurfhand
-// L: color, ink, kit, hose, wap (Wappen als Symbol), kapt (wer die Binde trägt). back: von hinten, tief: Kopf gesenkt, flach: ohne Schatten
+// L: color, ink, kit, hose, tw (Farbe des Torwarts), wap (Wappen als Symbol), kapt (wer die Binde trägt). back: von hinten, tief: Kopf gesenkt, flach: ohne Schatten
 export function man(p, L, { cur, pose = 'ruhe', face = 1, energy, name, sub, back, tief, flach, ball = pose === 'wurf' } = {}) {
-  const s = SKIN[h(p)], hr = HAIR[(h(p) + p.age) % 5], tw = p.pos === 'TW', c = tw ? '#f2c61f' : L.color, ink = tw ? INK : L.ink, st = `stroke="${INK}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"`;
+  const s = SKIN[h(p)], hr = HAIR[(h(p) + p.age) % 5], tw = p.pos === 'TW', c = tw ? esc(L.tw || '#f2c61f') : L.color, ink = tw ? readable(c, INK) : L.ink, st = `stroke="${INK}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"`;
   const limb = (d, col, w) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, shoe = (x, y, r = 0) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-6 -5H3Q10 -4 10 1H-6Z" fill="#fff" ${st}/>`;
   const leg = { ruhe: ['M-7 -40L-8 -5', 'M7 -40L8 -5', -8, 0, 8, 0], halt: ['M-7 -40L-9 -5', 'M7 -40L10 -5', -9, 0, 10, 0], lauf: ['M-6 -40L-15 -22L-22 -8', 'M6 -40L12 -22L10 -5', -23, -3, 10, 0], wurf: ['M-6 -40L-13 -24L-24 -16', 'M6 -40L13 -26L9 -12', -26, -10, 9, -7], abwehr: ['M-8 -40L-15 -22L-13 -5', 'M8 -40L15 -22L13 -5', -14, 0, 13, 0], tor: ['M-9 -40L-21 -23L-17 -5', 'M9 -40L21 -23L17 -5', -18, 0, 17, 0],
     lauf2: ['M-5 -40L-1 -23L-9 -12', 'M5 -40L4 -22L2 -5', -10, -7, 2, 0], lauf3: ['M6 -40L-10 -23L-20 -10', 'M-6 -40L11 -25L10 -5', -21, -5, 10, 0], luft: ['M-7 -40L-14 -25L-15 -10', 'M7 -40L14 -25L15 -10', -16, -5, 16, -5] }[{ kl1: 'ruhe', kl2: 'ruhe', arm: 'ruhe', armluft: 'luft', hoch: 'ruhe', hochluft: 'luft', hand: 'ruhe', jubel: 'halt' }[pose] || pose];

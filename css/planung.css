@@ -104,5 +104,5 @@
 @media(prefers-reduced-motion:reduce){.tuch{animation:none}}
 .eig .pfad .da+.nah:before{background:linear-gradient(90deg,#1f7a4d 50%,#ddd6c6 50%)}
 .eig .nix{align-items:center;justify-content:center;text-align:center}.eig .nix>div{max-width:460px;display:grid;gap:12px;justify-items:center}.eig .nix .knopf{margin:0}
-.eig .chips{display:flex;flex-wrap:wrap;gap:6px}td .spross,.liebling .spross{width:17px;height:17px;vertical-align:-3px}.pl .spross{position:absolute;right:-4px;top:-6px;width:17px;height:17px}.akte .kopf .spross{width:20px;height:20px}.akte .kopf .egz{font-size:16px;gap:6px}
+.eig .chips{display:flex;flex-wrap:wrap;gap:6px}td .spross,.liebling .spross{width:17px;height:17px;vertical-align:-3px}.pl .spross{position:absolute;right:-9px;top:-8px;width:17px;height:17px}.akte .kopf .spross{width:20px;height:20px}.akte .kopf .egz{font-size:16px;gap:6px}
 .raumk [aria-label=Rolle]{flex-wrap:nowrap;gap:4px}.raumk [aria-label=Rolle] button{padding:0 5px;font-size:15px;flex:1 1 auto}

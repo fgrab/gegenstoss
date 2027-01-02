@@ -1,10 +1,10 @@
 // Die Bühne: eine Fläche von mindestens 1120 x 700, die sich jedem Tablet und Computer anpasst. Dazu kleine Helfer für alle Ansichten.
-import { crest, kitOf, readable, badge } from './crest.js';
+import { crest, kitOf, lookFor, readable } from './crest.js';
 export const app = document.getElementById('app'), id = x => document.getElementById(x);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export const eur = v => `${Math.round(v).toLocaleString('de-DE')} €`.replace('-', '−'), num = v => Math.round(v).toLocaleString('de-DE'), one = v => v.toFixed(1).replace('.', ',').replace('-', '−');
 export const clock = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-export const lookOf = t => { const k = kitOf(t); return { color: k.a, ink: readable(k.a, k.b), kit: k.pat, hose: k.h, wap: badge(t) }; };
+export const lookOf = t => lookFor(t, kitOf(t));
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let sized = () => {};
 export const onSize = f => { sized = f || (() => {}); };

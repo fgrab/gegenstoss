@@ -11,12 +11,20 @@ export const readable = (bg, want) => (want && contrast(bg, want) >= 2.6 ? want 
 export const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => (v - rgb(b)[i]) * [1, 1.35, .9][i]));
 export const HOSE = '#1b1315'; // Schwarz, wenn nichts anderes gewählt ist
 export const kitOf = t => ({ pat: 'uni', a: t.color, b: t.ink, h: HOSE, ...t.kit });
-// Trikotfarben für ein Spiel: Der Gast weicht aus, wenn sich beide zu ähnlich sehen
+export const NAH = 110, GELB = '#f2c61f'; // ab diesem Abstand sind zwei Trikots gut auseinanderzuhalten
+export const TW = [[GELB, 'Gelb'], ['#ff7a2f', 'Orange'], ['#9be24a', 'Neongrün'], ['#1f9e6b', 'Grün'], ['#35c3e8', 'Hellblau'], ['#2455b8', 'Blau'], ['#7b4bc4', 'Violett'], ['#f06aa8', 'Pink'], ['#d63a3a', 'Rot'], ['#b9c0c8', 'Silber'], ['#22252b', 'Schwarz'], ['#ffffff', 'Weiß']];
+// Auswärtstrikot: das eigene, sonst eins, das sich vom Heimtrikot abhebt
+export const awayOf = t => { if (t.kit2) return { h: HOSE, ...t.kit2 }; const k = kitOf(t), a = [k.b, '#ffffff', '#1b1d22'].find(c => dist(c, k.a) >= NAH) || '#ffffff'; return { pat: k.pat, a, b: k.a, h: dist(a, HOSE) < NAH ? a : HOSE }; };
+// Was ein Gast in dieser Halle trägt: Auswärtstrikot, sonst Heimtrikot, sonst eine Ersatzfarbe
+export function wears(home, t) {
+  const g = kitOf(home).a, ok = k => dist(k.a, g) >= NAH, a = awayOf(t), h = kitOf(t); if (ok(a)) return [a, 'aus']; if (ok(h)) return [h, 'heim'];
+  return [{ pat: 'uni', a: ['#ffffff', '#1b1d22', '#ffd84d'].find(c => dist(c, g) >= NAH) || a.a, b: h.a, h: HOSE }, 'not'];
+}
+export const free = (c, l) => l.every(x => dist(c, x) >= 90), keeper = (c, l) => (free(c, l) ? c : TW.map(x => x[0]).find(x => free(x, l)) || c);
+export const lookFor = (t, k, l = [k.a]) => ({ color: k.a, ink: readable(k.a, k.b), kit: k.pat, hose: k.h, wap: badge(t), tw: keeper(t.tw || GELB, l) });
+// Trikots für ein Spiel. Der Torwart hebt sich von beiden Mannschaften ab, und die Hose sieht nie aus wie das Trikot der Heimmannschaft
 export function matchColors(home, away) {
-  const h = kitOf(home), a = kitOf(away), H = { color: h.a, ink: readable(h.a, h.b), kit: h.pat, hose: h.h, wap: badge(home) }; let c = a.a;
-  if (dist(h.a, c) < 110) c = [a.b, '#ffffff', '#1b1d22', '#ffd84d'].find(x => dist(h.a, x) >= 110) || c;
-  // Die Hose bleibt, außer sie sieht aus wie das Trikot der Heimmannschaft
-  return [H, { color: c, ink: readable(c, c === a.a ? a.b : a.a), kit: c === a.a ? a.pat : 'uni', hose: dist(h.a, a.h) < 110 ? (dist(h.a, HOSE) < 110 ? '#ffffff' : HOSE) : a.h, wap: badge(away) }];
+  const h = kitOf(home), [k] = wears(home, away), l = [h.a, k.a]; return [lookFor(home, h, l), lookFor(away, { ...k, h: dist(k.h, h.a) >= NAH ? k.h : dist(h.a, HOSE) < NAH ? '#ffffff' : HOSE }, l)];
 }
 const PATH = { schild: 'M2 2H32V22Q32 33 17 39Q2 33 2 22Z', kreis: 'M17 5A15.500 15.500 0 1 1 16.990 5Z', raute: 'M17 1L33 20L17 39L1 20Z', banner: 'M3 2H31V38L17 31L3 38Z' };
 const CY = { schild: 18, kreis: 20.5, raute: 20, banner: 16 };

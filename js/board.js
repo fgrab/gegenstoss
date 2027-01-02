@@ -1,5 +1,6 @@
 // Die Taktiktafel: links die eigene Abwehr, rechts der eigene Angriff. Feld 400 x 200, zeigt nur und rechnet nichts.
 import { man } from './hall.js';
+import { readable } from './crest.js';
 import { esc, calm } from './stage.js';
 const SL = ['LA', 'RL', 'RM', 'KR', 'RR', 'RA'];
 const ATT = { LA: [372, 14], RL: [288, 42], RM: [274, 100], RR: [288, 158], RA: [372, 184], KR: [314, 120] };
@@ -20,7 +21,7 @@ export function board({ me, op, H, o, tac, sel, ex }) {
     ${ys.map(y => `<path class="pf ${tac.tempo}" d="M${258 - len} ${y}H258"/><path d="M252 ${y - 6}L260 ${y}L252 ${y + 6}" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
     <g transform="translate(200 196) scale(.42)">${man(RP, REF, { pose: tac.hard === 'fair' ? 'ruhe' : 'wurf', ball: false })}${card}</g>
     ${o ? SL.map(s => { const [, y] = ATT[s], hot = top.includes(O(s)); return mag(`o${s}`, O(s), s === 'KR' ? [87, 100] : [['LA', 'RA'].includes(s) ? 16 : s === 'RM' ? 152 : 138, 200 - y], op, { ...black, rot: hot, name: hot ? 1 : 0 }); }).join('') + [[366, 38], [345, 60], [333, 84], [333, 112], [345, 142], [366, 162]].map((q, i) => mag(`v${i}`, O(SL[i]), q, op, { ...black, name: 0 })).join('') : ''}
-    ${mag('tw', A('TW'), [8, 100], me, { c: '#f2c61f', i: '#1b1315', name: 0, op: sv === 'immer' ? .35 : 1, dash: sv === 'immer' })}${sv === 'immer' ? '<text class="zl" x="24" y="124"><tspan class="off">Tor leer</tspan><tspan x="24" dy="9">bei Ballverlust</tspan></text>' : ''}
+    ${mag('tw', A('TW'), [8, 100], me, { c: me.tw || '#f2c61f', i: readable(me.tw || '#f2c61f', '#1b1315'), name: 0, op: sv === 'immer' ? .35 : 1, dash: sv === 'immer' })}${sv === 'immer' ? '<text class="zl" x="24" y="124"><tspan class="off">Tor leer</tspan><tspan x="24" dy="9">bei Ballverlust</tspan></text>' : ''}
     ${SL.map((s, i) => mag(`d${s}`, H.by[H.duo[s]] || A(s), D[i], me, { s, duo: H.duo[s] })).join('')}${SL.map(s => mag(`a${s}`, A(s), ATT[s], me, { s, duo: H.duo[s] })).join('')}
     ${sv === 'aus' || !ex ? '' : mag('sieben', ex, [312, 78], me, { op: sv === 'immer' ? 1 : .65, dash: sv !== 'immer', name: sv === 'immer' ? 1 : 0 }) + (sv === 'unterzahl' ? '<text class="zl" x="312" y="96">nur Unterzahl</text>' : '')}</svg>`;
 }

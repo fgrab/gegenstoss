@@ -10,7 +10,7 @@ import * as K from '../js/abo.js';
 import * as R from '../js/trikot.js';
 import * as E from '../js/events.js';
 import * as P from '../js/press.js';
-import { KITS } from '../js/crest.js';
+import { KITS, TW } from '../js/crest.js';
 import * as B from '../js/captain.js';
 import { artikel, begin, record } from '../js/reporter.js';
 import { grund, reihe } from '../js/noten.js';
@@ -97,7 +97,7 @@ function termine(S, r) {
 }
 // Trikots: Entwürfe, Abstimmung, Sondertrikot
 function trikot(S, r) {
-  const n = k => { did[k] = (did[k] || 0) + 1; }, ok = (x, k) => { if (x) { if (bad(x.msg)) throw new Error(x.msg); n(k); } }, s = S.shirt; if (R.open(S)) { if (r.chance(.2)) R.design(S, 'pat', r.pick(Object.keys(KITS))); if (r.chance(.2)) R.design(S, r.pick(['a', 'b']), r.pick(R.swatches(Z.mine(S)))); for (const d of Object.values(R.drafts(S))) if (!KITS[d.pat] || bad(R.hint(S, d)) || !/^#[0-9a-f]{6}$/i.test(d.a + '') || !/^#[0-9a-f]{6}$/i.test(d.b + '')) throw new Error('Entwurf'); if (r.chance(.1)) ok(R.vote(S), 'Abstimmung'); if (r.chance(.1)) ok(R.present(S, r.pick(Object.keys(R.drafts(S))), r.pick(Object.keys(R.SUPS))), 'Trikot'); }
+  const n = k => { did[k] = (did[k] || 0) + 1; }, ok = (x, k) => { if (x) { if (bad(x.msg)) throw new Error(x.msg); n(k); } }, s = S.shirt; if (r.chance(.1)) R.pick(S, 'a', r.pick(['tausch', 'hell', 'dunkel', 'eigen'])); if (r.chance(.1)) R.pick(S, 'tw', r.pick(TW)[0]); if (!R.open(S) && r.chance(.05)) ok(R.fix(S), 'Auswärtstrikot'); if (R.open(S)) { if (r.chance(.2)) R.design(S, r.pick(['h', 'a']), 'pat', r.pick(Object.keys(KITS))); if (r.chance(.2)) R.design(S, r.pick(['h', 'a']), r.pick(['a', 'b', 'h']), r.pick(R.swatches(Z.mine(S)))); for (const d of Object.values(R.drafts(S))) if (!KITS[d.pat] || bad(R.hint(S, d)) || !/^#[0-9a-f]{6}$/i.test(d.a + '') || !/^#[0-9a-f]{6}$/i.test(d.b + '')) throw new Error('Entwurf'); if (r.chance(.1)) ok(R.vote(S), 'Abstimmung'); if (r.chance(.1)) ok(R.present(S, r.pick(Object.keys(R.drafts(S))), r.pick(Object.keys(R.SUPS))), 'Trikot'); }
   else if (r.chance(.05)) ok(R.special(S, r.pick(R.themes(S, C.dateOf(S))), r.pick(R.SIZES[S.level]), C.dateOf(S)), 'Sondertrikot'); if (!(s.hit >= .5 && s.hit <= 1.5) || s.old.length > 6 || s.sp && s.sp.sold > s.sp.n) throw new Error('Trikot');
 }
 // Halle: Werbeverträge und Imbiss
