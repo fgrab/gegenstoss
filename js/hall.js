@@ -25,9 +25,9 @@ const ATT = { LA: [372, 14], RL: [288, 42], RM: [274, 100], RR: [288, 158], RA: 
 const DEF = { '6-0': [[366, 38], [345, 60], [333, 86], [333, 116], [345, 142], [366, 164]], '5-1': [[366, 38], [342, 64], [333, 100], [296, 98], [342, 138], [366, 164]], '3-2-1': [[362, 44], [312, 62], [333, 100], [286, 100], [312, 138], [362, 156]] };
 const arc = (cx, cy, r, a, b) => Array.from({ length: 13 }, (_, i) => { const w = (a + (b - a) * i / 12) * Math.PI / 180; return [cx + r * Math.cos(w), cy + r * Math.sin(w)]; });
 // proj bildet Feldkoordinaten (400 x 200) auf den Schirm ab: flach oder in Perspektive
-function field(proj) {
+function field(proj, rand = -12) { // rand: wie weit der Boden hinter die obere Seitenlinie reicht
   const P = (pts, close) => 'M' + pts.map(([x, y]) => proj(x, y).slice(0, 2).map(v => v.toFixed(1)).join(' ')).join('L') + (close ? 'Z' : ''), both = f => f(p => p) + f(p => p.map(([x, y]) => [400 - x, 200 - y]));
-  return `<path class="floor" d="${P([[-16, -12], [416, -12], [416, 212], [-16, 212]], 1)}"/><path class="play" d="${P([[0, 0], [400, 0], [400, 200], [0, 200]], 1)}"/>${both(m => `<path class="zone" d="${P(m([...arc(400, 85, 60, 270, 180), ...arc(400, 115, 60, 180, 90)]), 1)}"/><path class="dash" d="${P(m([[385, 0], ...arc(400, 85, 90, 251, 180), ...arc(400, 115, 90, 180, 109), [385, 200]]))}"/><path class="mark" d="${P(m([[330, 95], [330, 105]]))}"/>`)}<path class="mark" d="${P([[200, 0], [200, 200]])}"/>`;
+  return `<path class="floor" d="${P([[-16, rand], [416, rand], [416, 212], [-16, 212]], 1)}"/><path class="play" d="${P([[0, 0], [400, 0], [400, 200], [0, 200]], 1)}"/>${both(m => `<path class="zone" d="${P(m([...arc(400, 85, 60, 270, 180), ...arc(400, 115, 60, 180, 90)]), 1)}"/><path class="dash" d="${P(m([[385, 0], ...arc(400, 85, 90, 251, 180), ...arc(400, 115, 90, 180, 109), [385, 200]]))}"/><path class="mark" d="${P(m([[330, 95], [330, 105]]))}"/>`)}<path class="mark" d="${P([[200, 0], [200, 200]])}"/>`;
 }
 // Tor mit Netz in Perspektive
 function goal(proj, side) {
@@ -111,7 +111,7 @@ export const toRight = side => (side === 'home') !== swapped;
 const flip = ([x, y], s) => (toRight(s) ? [x, y] : [400 - x, 200 - y]), NS = 'http://www.w3.org/2000/svg';
 export function resetCourt() { made = {}; swapped = false; hold = loose = seven = null; }
 export function setHalf(h) { swapped = h === 2; }
-export function mountCourt(el, ratio, boden = 1) { made = {}; const proj = gameCam(ratio); view = { el, proj }; el.innerHTML = `${field(proj)}${gloss(boden, proj)}${goals(proj)}<g class="toks"></g><g class="ball"><ellipse class="bs" cx="2" cy="2" rx="7" ry="3"/><g><circle r="6.500"/><path d="M-6 -1Q0 3 6 -1M-1 -6Q2 0 -1 6"/></g></g>`; }
+export function mountCourt(el, ratio, boden = 1) { made = {}; const proj = gameCam(ratio); view = { el, proj }; el.innerHTML = `${field(proj, -7.3)}${gloss(boden, proj)}${goals(proj)}<g class="toks"></g><g class="ball"><ellipse class="bs" cx="2" cy="2" rx="7" ry="3"/><g><circle r="6.500"/><path d="M-6 -1Q0 3 6 -1M-1 -6Q2 0 -1 6"/></g></g>`; }
 // Beim Siebenmeter stehen alle außer Schütze und Torwart hinter der gestrichelten Linie
 const HAND = { wurf: [-31, -108], lauf: [36, -86], halt: [36, -86], ruhe: [21, -38], tor: [38, -104], abwehr: [25, -114] };
 const RING = [...Array(12)].map((_, i) => { const w = -1 + i / 11 * 2, a = Math.abs(w) * 55 * Math.PI / 180, r = i % 2 ? 105 : 113; return [400 - r * Math.cos(a), 100 + Math.sign(w) * (15 * Math.min(1, Math.abs(w) * 4) + (r - 7) * Math.sin(a) * .84)]; });

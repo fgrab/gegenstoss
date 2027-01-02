@@ -24,10 +24,14 @@ const MIX = {
   aufstieg: (c, m, k, T) => { jubel(c, m, .25, k, 3, 1.2); marsch(c, m, T.hops[0], T.ende - .8, true); for (const t of T.hops.filter((_, i) => i % 2 === 0)) hey(c, m, t, k, .8); jubel(c, m, T.ende - 3, k, 2, .8); horn(c, m, .6, 1.3, .7); },
   aus: (c, m, k, T) => { choir(c, m, { n: Math.round(N[k] * .6), vow: 'u', up: 1.03, down: .74, at: .3, hold: 1.1, late: .35, vol: V[k] * .5 }); choir(c, m, { n: 12, vow: 'a', from: 'e', up: 1.4, down: .95, at: .3, hold: 1.5, vol: .6, side: .7, pitch: 1.2 }); claps(c, m, { n: 8, at: .6, dur: T.ende - .5, vol: .5, side: .7 }); for (const t of T.hops) { hey(c, m, t, 0, .9, .7); drum(c, m, [[t, 1]], .35); } },
   remis: (c, m, k, T) => { choir(c, m, { n: Math.round(N[k] * .6), vow: 'o', up: 1.08, down: .8, at: .2, hold: .9, late: .4, vol: V[k] * .5 }); claps(c, m, { n: [8, 18, 28][k], at: .8, dur: T.ende - .6, vol: V[k] * .8 }); },
+  remis_gut: (c, m, k, T) => { jubel(c, m, .3, k, 1.4, .8); claps(c, m, { n: [10, 22, 34][k], at: 1.5, dur: T.ende - 1.2, vol: V[k] }); T.hops.forEach(t => hey(c, m, t, k, .7)); },
+  remis_gut_aus: (c, m, k, T) => MIX.aus(c, m, k, T),
+  remis_schlecht: (c, m, k, T) => { choir(c, m, { n: N[k], vow: 'o', up: 1.08, down: .68, at: .25, hold: 1.2, late: .4, vol: V[k] * .7 }); claps(c, m, { n: [8, 16, 24][k], at: 1.5, dur: T.ende - 1.4, vol: V[k] * .7 }); },
+  remis_schlecht_aus: (c, m, k, T) => { jubel(c, m, .3, k, 1.3, .7); claps(c, m, { n: [8, 18, 28][k], at: 1.2, dur: T.ende - 1, vol: V[k] * .8 }); },
   nieder: (c, m, k, T) => { choir(c, m, { n: N[k], vow: 'o', up: 1.08, down: .64, at: .3, hold: 1.4, late: .4, vol: V[k] * .8 }); claps(c, m, { n: 6, at: 1.8, dur: 2, vol: .3, slow: true }); choir(c, m, { n: 6, vow: 'a', up: 1.3, down: 1, at: .5, hold: 1, vol: .28, side: .8, pitch: 1.2 }); },
 };
 // name: Ablauf, k: 0 halb leer, 1 gut besucht, 2 ausverkauft, T: Zeiten der Szene in Sekunden
 export async function mix(name, k, T) {
   const len = T.ende + 2, c = new OfflineAudioContext(2, SR * len, SR); MIX[name](c, room(c), k, T); const b = await c.startRendering(); let mx = 0; for (let i = 0; i < 2; i++) for (const v of b.getChannelData(i)) mx = Math.max(mx, Math.abs(v));
-  const g = [.55, .72, .88][k] * (name === 'nieder' || name === 'remis' ? .6 : 1) / (mx || 1), f = SR * 1.5; for (let i = 0; i < 2; i++) { const d = b.getChannelData(i); for (let j = 0; j < d.length; j++) d[j] *= g * Math.min(1, (d.length - j) / f); } return b;
+  const g = [.55, .72, .88][k] * (['nieder', 'remis', 'remis_schlecht'].includes(name) ? .6 : 1) / (mx || 1), f = SR * 1.5; for (let i = 0; i < 2; i++) { const d = b.getChannelData(i); for (let j = 0; j < d.length; j++) d[j] *= g * Math.min(1, (d.length - j) / f); } return b;
 }

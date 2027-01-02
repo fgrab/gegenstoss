@@ -18,14 +18,15 @@ const strahl = c => { const n = c.slice(1).match(/../g).map(x => parseInt(x, 16)
 // Startsieben, der Kapitän als Letzter, dahinter die Bank ohne den zweiten Torhüter
 const reihe = T => { const k = T.look.kapt, l = Object.values(T.line).map(id => T.by[id]).filter(Boolean), cap = l.find(p => p.id === k); return [...l.filter(p => p !== cap), ...(cap ? [cap] : []), ...T.players.filter(p => !l.includes(p) && p.pos !== 'TW' && !p.red)]; };
 
-// kind: Ablauf aus ablauf.js; m: Spiel, user: eigene Seite, venue: Hallendaten, fest: Spruch auf dem Banner. Fertig, sobald die Szene endet oder angetippt wird
-export function play(kind, { m, user, venue: v = {}, fest = '', eigen = {} }) {
+// kind: Ablauf aus ablauf.js; m: Spiel, user: eigene Seite, venue: Hallendaten, fest: Spruch auf dem Banner, geg: wie der Gegner ein Unentschieden sieht. Fertig, sobald die Szene endet oder angetippt wird
+export function play(kind, { m, user, venue: v = {}, fest = '', eigen = {}, geg = 'normal' }) {
   const S = SHOW[kind], W = m[user], D = m[user === 'home' ? 'away' : 'home'], fern = user === 'away', o = m.home.team, LW = W.look, LD = D.look, H = reihe(W), G = reihe(D), ein = kind.startsWith('einlauf'), gross = kind === 'einlauf_gross', L = Math.min(2, v.licht || 0), a = Math.min(2, v.a || 0), anz = v.anz ?? -1, flammen = L > 1, farbe = strahl(LW.color);
   const we = W.team, bus = fern && v.support, motiv = gross && v.choreo; // Choreografie vor dem Derby, mitgereister Block auswärts
   const e = document.createElement('div'); e.className = 'einl'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', ein ? 'Die Mannschaften laufen ein. Tippen überspringt.' : 'Szene nach dem Abpfiff. Tippen überspringt.');
   e.innerHTML = `<div class="schau"><div class="cam${gross ? ' duster' : ''}"><div class="hl"></div><svg viewBox="0 0 1200 720"><g class="kids"></g><g class="fg"></g><g class="bn"></g></svg><canvas width="1200" height="720"></canvas><canvas class="hell" width="1200" height="720"></canvas><svg viewBox="0 0 1200 720"><g class="tf"></g></svg></div></div><div class="schild" hidden></div><p class="tippen">Tippen zum Überspringen</p>`;
   const q = s => e.querySelector(s), cam = q('.cam'), hl = q('.hl'), fg = q('.fg'), [cx, hx] = [...e.querySelectorAll('canvas')].map(c => c.getContext('2d')), figs = new Map(); let order = '', pub = '', wer = -2, breit = 1200;
   hl.innerHTML = hall({ day: 5, ...v, owner: o, show: true, gast: fern ? [bus ? 780 : 840, 1110, LW.color, LW.ink] : null, deko: bus ? reste(we, 230, v.rows || 2, [800, 890, 985, 1070], .7) : v.choreo && !ein && !fern ? reste(we, 230, v.rows || 2, [40, 150, 262, 480, 620, 760, 880, 985, 1100], .7) : '', score: ein ? [0, 0, m.away.team.short] : [m.home.score, m.away.score, m.away.team.short] });
+  if (S.ruhig) hl.dataset.gast = 'ruhig';
   if (bus) hl.firstElementChild.insertAdjacentHTML('beforeend', band(we, 780, 1136, 230, 'Auswärts zu Hause'));
   // Gang statt Kabinentür, mit Lücke in der Bande
   hl.firstElementChild.insertAdjacentHTML('beforeend', `<g transform="translate(415 266)"><path d="M-52 0V-104H52V0Z" fill="${['#8a5a36', 'var(--fan)', '#1d2430'][a]}" stroke="#1b1315" stroke-width="3"/><path d="M-38 0V-84H38V0Z" fill="#0d0a10" stroke="#1b1315" stroke-width="3"/><text y="-89" font-size="13" text-anchor="middle" fill="${a === 1 ? 'var(--fink)' : '#fff'}">${a ? esc(o.short.toUpperCase()) : 'KABINE'}</text>${a > 1 ? '<path d="M-46 -2V-84M46 -2V-84" fill="none" stroke="var(--fan)" stroke-width="4"/>' : ''}</g>${flammen && gross ? FEUER.map(([x, y]) => `<path d="M${x - 17} ${y + 6}L${x - 12} ${y - 12}H${x + 12}L${x + 17} ${y + 6}Z" fill="#2b2f38" stroke="#1b1315" stroke-width="3"/><path d="M${x - 9} ${y - 12}H${x + 9}" stroke="#ffb52e" stroke-width="4"/>`).join('') : ''}`);
@@ -45,10 +46,10 @@ export function play(kind, { m, user, venue: v = {}, fest = '', eigen = {} }) {
   };
   const paint = z0 => {
     const t = Math.max(0, z0 - vor), fruh = z0 < vor; bild?.paint?.(hl, z0);
-    const l = S.figs(t, H, G, fern); for (const n of figs.values()) n.seen = false; l.forEach(fig); for (const n of figs.values()) n.style.display = n.seen ? '' : 'none';
+    const l = S.figs(t, H, G, fern, geg); for (const n of figs.values()) n.seen = false; l.forEach(fig); for (const n of figs.values()) n.style.display = n.seen ? '' : 'none';
     const z = [...figs.entries()].sort((x, y) => x[1].y - y[1].y), now = z.map(x => x[0]).join(); if (now !== order) { order = now; fg.append(...z.map(x => x[1])); }
-    const p = fruh ? (z0 < .5 ? 'sitz' : 'hoch') : S.pub(t, fern); if (p !== pub) hl.dataset.pub = pub = p;
-    const [x0, y0, k] = fruh ? blick(z0, breit) : S.cam(t, fern), hb = (fruh ? breit : 1200) / 2 / k, x = cl(x0, hb, 1200 - hb), y = cl(y0, 360 / k, 720 - 360 / k); cam.style.transform = `translate(${(600 - x * k) / 12}%, ${(360 - y * k) / 7.2}%) scale(${k})`;
+    const p = fruh ? (z0 < .5 ? 'sitz' : 'hoch') : S.pub(t, fern, geg); if (p !== pub) hl.dataset.pub = pub = p;
+    const [x0, y0, k] = fruh ? blick(z0, breit) : S.cam(t, fern, geg), hb = (fruh ? breit : 1200) / 2 / k, x = cl(x0, hb, 1200 - hb), y = cl(y0, 360 / k, 720 - 360 / k); cam.style.transform = `translate(${(600 - x * k) / 12}%, ${(360 - y * k) / 7.2}%) scale(${k})`;
     const d = S.dunkel(t), w = S.wer?.(t) ?? -1, spots = [];
     if (d > 0 && ein) { const own = l.filter(f => !f.gast); own.slice(-2).forEach((f, i, q) => spots.push([f.x, f.y, f.k, i === q.length - 1 ? 1 : cl(1 - (t - (S.T.rufe[w] ?? 0)) / .5)])); if (!own.length) spots.push([415, 268, .8, 1]); } else if (d > 0) for (const s of [[460, 500, 2.1], [740, 500, 2.1], [430, 700, 1.7], [770, 700, 1.7], [600, 690, 1.8]]) spots.push([...s, .8]);
     licht(cx, hx, { t, dunkel: d, stufe: L, anz, spots, farbe, nebel: gross && L > 0 });

@@ -13,6 +13,7 @@ import { schmuck } from './choreo.js';
 import { story } from './captain.js';
 import { artikel, begin, record } from './reporter.js';
 import { reihe, held, schwach, grund } from './noten.js';
+import { beide } from './remis.js';
 import { kurve, wurfbild, punkt, fazit, eingriffe } from './analyse.js';
 import { hall, man, gameCam, resetCourt, mountCourt, drawCourt, give, holder, release, setHalf } from './hall.js';
 import { app, id as $, esc, clock, colors, side, tabs, dl, wert, level, num, over, shut, ratio, onSize, refocus } from './stage.js';
@@ -225,19 +226,21 @@ async function loop(g) {
   if (G === g) report(g);
 }
 
+// Unentschieden: Ist der Punkt gewonnen oder verloren? Einmal berechnet, für Szene, Zeitung und Presse
+const punktwert = g => (g.punkt ||= beide(g.R, g.exp.n));
 // Welche Szene zum Ergebnis passt. Ein Sieg durch ein Tor in der letzten Minute zählt wie ein Derbysieg
 function ending(g) {
-  const us = g.user === 'home' ? 1 : -1, d = (g.m.home.score - g.m.away.score) * us, turn = g.flow.findLastIndex(f => f[1] * us <= 0) + 1; if (d < 0) return 'nieder'; if (!d) return 'remis'; if (us < 0) return 'aus';
+  const us = g.user === 'home' ? 1 : -1, d = (g.m.home.score - g.m.away.score) * us, turn = g.flow.findLastIndex(f => f[1] * us <= 0) + 1; if (d < 0) return 'nieder'; if (!d) { const a = punktwert(g).wir.art; return a === 'normal' ? 'remis' : `remis_${a}${us < 0 ? '_aus' : ''}`; } if (us < 0) return 'aus';
   return g.m.derby === 2 || g.flow[turn]?.[0] >= 3540 ? 'derby' : 'sieg';
 }
 // ---------- Spielbericht ----------
 async function report(g) {
-  const m = g.m, H = m.home, A = m.away, S = m[g.user], O = m[g.user === 'home' ? 'away' : 'home'], o = g.o, v = o.venue || {}, R = Object.assign(g.R, { gate: v.gate, fill: v.fill, exp: g.exp.n, seed: g.seed, calls: g.calls }), a = artikel(R), n = { ...headline(m), lead: [...a.saetze, a.zusatz].filter(Boolean).join(' '), kurz: a.saetze[0] }; if (m.derby !== 2) n.title = a.titel;
+  const m = g.m, H = m.home, A = m.away, S = m[g.user], O = m[g.user === 'home' ? 'away' : 'home'], o = g.o, v = o.venue || {}, R = Object.assign(g.R, { gate: v.gate, fill: v.fill, exp: g.exp.n, seed: g.seed, calls: g.calls, ...(H.score === A.score ? { remis: punktwert(g).wir } : {}) }), a = artikel(R), n = { ...headline(m), lead: [...a.saetze, a.zusatz].filter(Boolean).join(' '), kurz: a.saetze[0] }; if (m.derby !== 2 || R.remis) n.title = a.titel; if (R.remis) { m.punkt = { art: R.remis.art, why: R.remis.why }; n.quote = { gut: 'Dieser Punkt fühlt sich an wie zwei.', schlecht: 'Fragen Sie mich heute lieber nicht nach dem Punkt.' }[R.remis.art] || n.quote; }
   // Notenschnitt vor diesem Spiel, erst ab drei Einsätzen aussagekräftig
   const avg = Object.fromEntries([...H.players, ...A.players].filter(p => p.s?.games > 2).map(p => [p.id, p.s.grades / p.s.games])), u = { team: 'wir', p: null, sel: null }; o.done?.(m, n); // erst verbuchen und sichern, dann zeigen
   G = null; document.onkeydown = null; onSize(null); app.onclick = null; let view = 'bericht';
   // Ein Aufstieg oder eine Meisterschaft wird immer gefeiert, alles andere nur, wer das Spiel verfolgt hat
-  const fest = o.fest?.(); if (E.scenes.on && (fest || (!g.skip && !o.quick))) { if (g.skip) crowdSound(g); await E.play(fest ? 'aufstieg' : ending(g), { m, user: g.user, venue: o.venue, fest }); } sound.hall(null, 2.5);
+  const fest = o.fest?.(); if (E.scenes.on && (fest || (!g.skip && !o.quick))) { if (g.skip) crowdSound(g); await E.play(fest ? 'aufstieg' : ending(g), { m, user: g.user, venue: o.venue, fest, geg: H.score === A.score ? punktwert(g).die.art : undefined }); } sound.hall(null, 2.5);
   const pct = v => Math.round(v * 100), total = X => X.players.reduce((s, p) => s + p.faced, 0) || 1;
   for (const c of g.calls) c.text ||= spoke(m.log, g.user, c, true); const kapt = story(m, g.user), why = reason(m, g.user), goals = X => [`${X.score}/${X.st.shots}`, X.score / (X.st.shots || 1)], s7 = X => [X.st.seven ? `${X.st.sevenGoals}/${X.st.seven}` : '–', X.st.seven ? X.st.sevenGoals / X.st.seven : 0], off = (X, Y) => X.st.shots - X.score - Y.st.saves;
   // Name, Heim, Gast, besser ist: 1 mehr, -1 weniger, 0 egal. [Text, Wert], wenn beides verschieden ist

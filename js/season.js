@@ -68,13 +68,15 @@ export function schedule(ids, r, first1) { // first1: ein schon gespielter erste
   return [...first, ...first.map(g => g.map(([h, a]) => [a, h]))];
 }
 export const freshStats = () => ({ games: 0, goals: 0, shots: 0, saves: 0, faced: 0, min: 0, two: 0, grades: 0, ast: 0, won: 0, g7: 0, k7: 0, best: 0, yel: 0, red: 0, blue: 0 });
-export const seasonal = p => ({ fresh: 100, mood: 0, inj: 0, injName: '', ban: 0, start: main(p), s: freshStats() });
+export const seasonal = p => ({ fresh: 100, mood: 0, inj: 0, injName: '', ban: 0, start: main(p), von: undefined, s: freshStats() });
+// Angriff, Abwehr und Torwart zum Saisonstart, nur für die eigene Mannschaft
+export const mark = p => { p.von = [p.att, p.def, p.gk].map(v => Math.round((v || 0) * 10) / 10); return p; };
 export function goalOf(S) { const n = S.teams.length, rank = [...S.teams].sort((a, b) => strength(b) - strength(a)).findIndex(t => t.id === S.me) + 1; S.goal = rank === 1 ? 1 : Math.min(n - G.DOWN[S.level || 1], rank); return S.goal; }
 function setup(S) {
   const r = rngAt(S, 1), ids = S.teams.map(t => t.id);
   delete S.po; S.cal = []; delete S.gift; delete S.brk; delete S.bil; delete S.spur; delete S.blow; S.day = 0; S.trained = false; S.fixtures = schedule(ids, r); S.results = []; S.news = []; S.ledger = []; S.sponsor = null; S.over = false; S.statsFrom = 0; S.fairFrom = 0; for (const t of S.teams) t.fair = freshFair(); S.extra ||= [];
   for (const o of S.others || []) { o.fixtures = schedule(o.teams.map(t => t.id), r); o.results = []; for (const t of o.teams) { delete t.fair; t.players = t.players.map(slim); } }
-  for (const t of S.teams) for (const p of t.players) Object.assign(p, seasonal(p));
+  for (const t of S.teams) for (const p of t.players) { Object.assign(p, seasonal(p)); if (t.id === S.me) mark(p); }
   const st = strength(mine(S)); goalOf(S);
   const k = clamp(.94 + (st - lv(S).ref) * .035, .7, 1.25) * lv(S).money * diff(S).money * (1 + .04 * (S.up.vip || 0)), e = v => Math.round(v * k / 500) * 500;
   S.offers = [

@@ -27,15 +27,28 @@ export const SHOW = {
     figs(t, h, g) { return kreis(t, h, 1.5, BEAT, -34); } },
   aus: { T: { hops: [1.8, 2.5, 3.2, 3.9], ende: 5 }, still: 2, pub: () => 'sitz', dunkel: () => 0, cam: t => { const q = ease(ramp(t, .4, 1.8)); return [mixv(600, 870, q), mixv(360, 285, q), 1 + .42 * q]; },
     figs(t, h, g) { return [...kette(t, h, [900, 352, .7], this.T.hops), ...trauer(t, g, 0)]; } },
-  // Unentschieden: kein Jubel, aber beide Seiten bedanken sich
-  remis: { T: { hops: [], ende: 4 }, still: 2.4, pub: (t, fern) => (fern ? 'hoeflich' : t < .6 ? 'sitz' : 'klatsch'), dunkel: () => 0, cam: (t, fern) => { const q = ease(ramp(t, .5, 2)); return fern ? [mixv(600, 870, q), mixv(360, 285, q), 1 + .42 * q] : [600, mixv(360, 330, q), 1 + .12 * q]; },
-    figs(t, h, g, fern) { return [...kette(t, h, fern ? [900, 352, .7] : [600, 372, .86], []).map(f => (f.pose === 'hand' ? { ...f, pose: t % .4 < .2 ? 'kl1' : 'kl2' } : f)), ...trauer(t, g, !fern).map(f => ({ ...f, tief: 0 }))]; } },
+  // Unentschieden: normal, gewonnener Punkt oder verlorener Punkt. geg sagt, wie es der Gegner sieht: gut, normal oder schlecht
+  remis: { T: { hops: [], ende: 4.6 }, still: 2.4, pub: (t, fern, geg) => (fern ? (geg === 'gut' ? 'klatsch' : 'hoeflich') : t < .6 ? 'sitz' : 'klatsch'), dunkel: () => 0, cam: (t, fern, geg) => { const q = ease(ramp(t, .5, 2)); return fern && geg !== 'normal' ? [mixv(600, 870, q), mixv(360, 285, q), 1 + .42 * q] : [600, mixv(360, geg === 'normal' ? 400 : 330, q), 1 + .12 * q]; },
+    figs(t, h, g, fern, geg) { return geg === 'normal' ? abklatschen(t, h, g) : [...kette(t, h, fern ? HIN : VORN, []).map(f => (f.pose === 'hand' ? { ...f, pose: t % .4 < .2 ? 'kl1' : 'kl2' } : f)), ...gegner(t, g, geg, fern)]; } },
+  remis_gut: { T: { hops: [2, 2.9, 3.8], ende: 5 }, still: 2.3, pub(t, fern, geg) { return fern ? (geg === 'gut' ? 'klatsch' : 'sitz') : t < .4 ? 'steh' : this.T.hops.some(x => t >= x && t < x + .55) ? 'hoch' : 'klatsch'; }, dunkel: () => 0, cam: (t, fern) => { const q = ease(ramp(t, .5, 2)); return fern ? [mixv(600, 870, q), mixv(360, 285, q), 1 + .42 * q] : [600, mixv(360, 320, q), 1 + .18 * q]; },
+    figs(t, h, g, fern, geg) { return [...kette(t, h, fern ? HIN : VORN, this.T.hops), ...gegner(t, g, geg, fern)]; } },
+  remis_schlecht: { T: { hops: [], ende: 4.6 }, still: 2.2, ruhig: true, pub: (t, fern, geg) => (fern ? (geg === 'gut' ? (t % 1.4 < .55 ? 'hoch' : 'klatsch') : 'hoeflich') : t < 1.5 ? 'sitz' : 'hoeflich'), dunkel: () => 0, cam: t => { const q = ease(ramp(t, .5, 3)); return [mixv(600, 560, q), 360, 1 + .1 * q]; },
+    figs(t, h, g, fern, geg) { return [...geknickt(t, h), ...gegner(t, g, geg, 0)]; } },
   nieder: { T: { hops: [], ende: 4.2 }, still: 1.9, pub: (t, fern) => (fern ? 'klatsch' : t > 1.8 && t < 3.4 ? 'hoeflich' : 'sitz'), dunkel: () => 0, cam: t => { const q = ease(ramp(t, .5, 3)); return [mixv(600, 540, q), 360, 1 + .1 * q]; },
-    figs(t, h, g) { const out = h.slice(0, 7).map((p, i) => { const a = SPIEL[i], s = 1.3 + i * .22, q = cl((t - s) / 6), [x, y, k] = way(a, [480, 400, .8], TOR, q); return { p, x, y, k, face: x > 415 ? -1 : 1, tief: 1, pose: t < s ? 'ruhe' : ['lauf2', 'ruhe'][Math.floor(t * 3 + i) % 2], back: t > s && i % 2 }; });
-      g.slice(0, 6).forEach((p, i) => { const w = i / 6 * 6.283 + t * .4, j = Math.abs(Math.sin(Math.max(0, t - .9) * Math.PI / .5)) * 10 * ramp(t, .8, 1); out.push({ p, gast: 1, x: 920 + Math.cos(w) * 78, y: 400 + Math.sin(w) * 22, k: .78, face: 1, back: Math.sin(w) > .1, pose: j > 4 ? 'armluft' : 'arm', up: -j }); }); return out; } },
+    figs(t, h, g) { return [...geknickt(t, h), ...ring(t, g, 920, 400)]; } },
 };
+for (const k of ['remis_gut', 'remis_schlecht']) SHOW[`${k}_aus`] = { ...SHOW[k] }; // auswärts klingt die Halle anders
 const xyz = a => ({ x: a[0], y: a[1], k: a[2] });
 const SPIEL = [[250, 430, .9], [420, 360, .78], [520, 480, 1], [640, 420, .9], [700, 540, 1.1], [470, 590, 1.16], [800, 470, .98], [330, 560, 1.12], [380, 640, 1.25], [860, 610, 1.2]]; // wo sie beim Abpfiff stehen
+const VORN = [600, 372, .86], HIN = [900, 352, .7]; // vor der eigenen Tribüne, vor den mitgereisten Fans
+// Mit hängenden Köpfen Richtung Kabine
+const geknickt = (t, h) => h.slice(0, 7).map((p, i) => { const a = SPIEL[i], s = 1.3 + i * .22, q = cl((t - s) / 6), [x, y, k] = way(a, [480, 400, .8], TOR, q); return { p, x, y, k, face: x > 415 ? -1 : 1, tief: 1, pose: t < s ? 'ruhe' : ['lauf2', 'ruhe'][Math.floor(t * 3 + i) % 2], back: t > s && i % 2 }; });
+// Kleiner Kreis, in dem der Gegner hüpft
+const ring = (t, g, cx, cy) => g.slice(0, 6).map((p, i) => { const w = i / 6 * 6.283 + t * .4, j = Math.abs(Math.sin(Math.max(0, t - .9) * Math.PI / .5)) * 10 * ramp(t, .8, 1); return { p, gast: 1, x: cx + Math.cos(w) * 78, y: cy + Math.sin(w) * 22, k: .78, face: 1, back: Math.sin(w) > .1, pose: j > 4 ? 'armluft' : 'arm', up: -j }; });
+// links: Wir feiern gerade rechts bei unseren Fans
+const gegner = (t, g, geg, links) => (geg === 'gut' ? ring(t, g, links ? 300 : 960, 455) : trauer(t, g, !links).map(f => (geg === 'normal' ? { ...f, tief: 0 } : f)));
+// Beide Mannschaften gehen in zwei Reihen aneinander vorbei und klatschen sich ab
+function abklatschen(t, h, g) { const out = [], w = Math.max(0, t - 1.3) * 118; for (const [l, gast] of [[g, 1], [h, 0]]) l.slice(0, 7).forEach((p, i) => { const r = gast ? -1 : 1, b = [600 - r * (60 + i * 62), gast ? 452 : 478, gast ? .95 : 1], a = SPIEL[i], a0 = gast ? [1200 - a[0], a[1], a[2]] : a, q = cl(t / 1.3), [x, y, k] = way(a0, [(a0[0] + b[0]) / 2, (a0[1] + b[1]) / 2, 1], b, ease(q)), nah = q >= 1 && Math.abs(x + r * w - 600) < 260; out.push({ p, gast, x: x + r * w, y, k, face: q < 1 ? (b[0] < a0[0] ? -1 : 1) : r, pose: nah && (t * 3.8 + i) % 1 < .5 ? 'halt' : run(t * .6, i), up: bob(t * .6, i) * .6 }); }); return out; }
 // Hand in Hand vor der Tribüne, mit dem Rücken zu uns
 function kette(t, l, [cx, cy, k], hops) { return l.slice(0, 10).map((p, i) => { const q = cl((t - .25 - i * .03) / 1.1), b = [cx + (i - 4.5) * 62 * k, cy, k]; if (q < 1) { const [x, y, kk] = way(SPIEL[i], [(SPIEL[i][0] + b[0]) / 2, (SPIEL[i][1] + cy) / 2, (SPIEL[i][2] + k) / 2], b, ease(q)); return { p, x, y, k: kk, face: b[0] < SPIEL[i][0] ? -1 : 1, pose: t < .25 ? 'jubel' : run(t, i), up: bob(t, i) }; } const s = hops.find(x => t >= x && t < x + .55), a = s === undefined ? 0 : Math.sin((t - s) / .55 * Math.PI); return { p, x: b[0], y: b[1], k, face: 1, back: 1, pose: s === undefined ? 'hand' : a > .45 ? 'hochluft' : 'hoch', up: -a * 20 }; }); }
 // Arm in Arm im Kreis, alle springen im Takt

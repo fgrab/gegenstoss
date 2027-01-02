@@ -94,14 +94,14 @@ function fillGap(S, t, p, r) { // der abgebende Verein holt Ersatz, damit sein K
   const n = Z.makePlayer(r, `${t.id}-e${S.year}-${S.tm.n++}`, p.pos, Z.main(p) - r.range(0, 4), r.int(20, 29), new Set(t.players.map(x => x.last))); if (inLeague(S, t)) Object.assign(n, Z.seasonal(n)); t.players[t.players.indexOf(p)] = n; number(t, n);
 }
 const clearOwn = p => { for (const k of ['till', 'pay', 'role', 'gone', 'list', 'since']) delete p[k]; };
-export function join(S, p, deal) { const me = Z.mine(S); me.players.push(p); Object.assign(p, Z.seasonal(p), deal, { since: S.year }); number(me, p, dual(S)); S.rev++; return p; } // rückt aus der Jugend auf
+export function join(S, p, deal) { const me = Z.mine(S); me.players.push(p); Z.mark(Object.assign(p, Z.seasonal(p), deal, { since: S.year })); number(me, p, dual(S)); S.rev++; return p; } // rückt aus der Jugend auf
 function sign(S, d, pay) {
   const { p, t } = find(S, d.id), me = Z.mine(S); delete S.tm.deals[d.id];
   if (d.kind === 'renew') { Object.assign(p, { till: d.end, pay, role: d.role, list: false }); p.mood = clamp(p.mood + 1, -5, 5); return { ok: true, end: true, msg: `${p.last} verlängert bis ${summer(d.end)}.` }; }
   if (d.kind === 'pre') { S.tm.coming.push({ id: p.id, pay, till: d.end, role: d.role }); return { ok: true, end: true, msg: `${p.last} kommt im ${summer(S.year)} ablösefrei.` }; }
   if (S.money < d.fee) { S.tm.deals[d.id] = d; return { msg: d.msg = 'Die Ablöse kannst du gerade nicht mehr bezahlen.' }; }
   if (t) fillGap(S, t, p, rng(S, 700 + S.tm.n)); else S.tm.free = S.tm.free.filter(x => x !== p);
-  me.players.push(p); Object.assign(p, Z.seasonal(p), { till: d.end, pay, role: d.role, since: S.year }); number(me, p, dual(S)); if (d.fee) { S.money -= d.fee; S.ledger.push({ day: S.day, label: 'Neuzugänge', sum: -d.fee }); }
+  me.players.push(p); Z.mark(Object.assign(p, Z.seasonal(p), { till: d.end, pay, role: d.role, since: S.year })); number(me, p, dual(S)); if (d.fee) { S.money -= d.fee; S.ledger.push({ day: S.day, label: 'Neuzugänge', sum: -d.fee }); }
   log(S, p, t, me, d.fee); return { ok: true, end: true, msg: `${p.name} ${p.last} unterschreibt bis ${summer(d.end)}.` };
 }
 

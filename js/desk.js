@@ -47,8 +47,11 @@ export function table({ me, color, who, p, kit, say = '', left = 0, signed }) {
 
 // ---------- Talent neben dem Stammspieler ----------
 // cand = noch nicht im Verein, deshalb ohne Vereinstrikot
-export function duel({ p, s, look, cand }) {
-  return svg(`<rect width="440" height="140" fill="#2b87c2"/><path d="M0 108H440V140H0Z" fill="#1e6fa6"/><path d="M220 0V140" stroke="#fff" stroke-width="3"/><path d="M70 134V124H170V134Z" fill="#ffd93b" ${ST}/><path d="M270 134V114H370V134Z" fill="#fff" ${ST}/>${fig(cand ? { ...p, nr: '' } : p, 120, 124, .8, { pose: p.pos === 'TW' ? 'tor' : 'halt', ball: p.pos !== 'TW' }, cand ? NEUTRAL : look)}${s ? fig(s, 320, 114, .84, { face: -1, pose: s.pos === 'TW' ? 'tor' : 'ruhe' }, look) : `<g transform="translate(320 114) scale(.84)">${sil}</g>`}`, '0 0 440 140', 'x-bild');
+// alt = rechts steht derselbe Spieler zum Saisonstart, blasser
+export function duel({ p, s, look, cand, alt }) {
+  return svg(`<rect width="440" height="140" fill="#2b87c2"/><path d="M0 108H440V140H0Z" fill="#1e6fa6"/><path d="M220 0V140" stroke="#fff" stroke-width="3"/><path d="M70 134V124H170V134Z" fill="#ffd93b" ${ST}/><path d="M270 134V114H370V134Z" fill="#fff" ${ST}/>${fig(cand ? { ...p, nr: '' } : p, 120, 124, .8, { pose: p.pos === 'TW' ? 'tor' : 'halt', ball: p.pos !== 'TW' }, cand ? NEUTRAL : look)}${s ? `<g${alt ? ' opacity=".55"' : ''}>${fig(s, 320, 114, .84, { face: -1, pose: s.pos === 'TW' ? 'tor' : 'ruhe' }, look)}</g>` : `<g transform="translate(320 114) scale(.84)">${sil}</g>`}`, '0 0 440 140', 'x-bild');
 }
 // Balken nach beiden Seiten, in der Mitte der Name. span = [von, bis] als heller Ausblick beim Talent
 export const versus = (n, a, b, span) => { const w = v => Math.max(0, Math.min(100, (v - 30) / .7)).toFixed(0); return `<div class="x-vs"><b>${span ? `${span[0]}–${span[1]}` : Math.round(a)}</b><span class="l">${span ? `<em style="width:${w(span[1])}%"></em><em style="width:${w(span[0])}%"></em>` : ''}<i style="width:${w(a)}%"></i></span><small>${n}</small><span class="r"><i style="width:${w(b ?? 0)}%"></i></span><b>${b === undefined ? '–' : Math.round(b)}</b></div>`; };
+// Wert in Worten mit drei Stufen, ohne Zahl
+export const stufen = (n, wort, k) => `<div class="x-vs x-st"><b></b><span class="l">${[3, 2, 1].map(i => `<u class="${i <= k ? 'an' : ''}"></u>`).join('')}</span><small>${n}</small><strong>${wort}</strong></div>`;

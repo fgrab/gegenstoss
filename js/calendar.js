@@ -11,6 +11,7 @@ import * as V from './travel.js';
 import * as F from './fans.js';
 import * as E from './events.js';
 import * as Ps from './pause.js';
+import * as Ez from './einzel.js';
 import * as A from './arena.js';
 import * as N from './neubau.js';
 import * as K from './abo.js';
@@ -93,7 +94,7 @@ function summer(S) {
 export function begin(S) {
   if (S.day === 0 && !S.results.length && !S.trained && S.pre !== S.year) return summer(S); if (S.brk) Ps.close(S);
   const r = rng(S, 41), ev = []; if (S.day && winter(S) && !S.over) { if (!S.brk) rest(S); const weary = E.campTired(S); for (const t of S.teams) for (const p of t.players) p.fresh = 100 - (t.id === S.me ? weary : 0); } delete S.brk;
-  Kp.check(S); Eg.check(S); S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); K.tick(S); R.tick(S); S.staff.news = M.tick(S); Y.tick(S); S.wk.gift = E.gift(S); }
+  Kp.check(S); Eg.check(S); S.wd = 0; S.wk = { day: S.day, pick: {}, ev }; if (!S.over) { T.tick(S); A.tick(S); K.tick(S); R.tick(S); S.staff.news = M.tick(S); Y.tick(S); Ez.tick(S); S.wk.gift = E.gift(S); }
   const free = Object.keys(TYPES).filter(k => !TYPES[k].fix); if (S.day) for (const k of [r.pick(free), r.pick(free)]) { if (ev.some(e => e.k === k) || !r.chance(.62)) continue; const x = TYPES[k].make(S, r); if (x) ev.push({ k, ...x }); }
   for (const k of ['choreo', 'fanbus', 'protest', 'fund', 'richt']) { const x = TYPES[k].make(S); if (x) ev.push({ k, ...x }); }
   ev.push(...Pr.plan(S, rng(S, 47))); S.wk.due = Pr.due(S); E.run(S); S.rev++;
@@ -141,6 +142,7 @@ export function entries(S) {
   else add('er', 6, 'Die Liga spielt', 'Am Sonntag erscheint die Zeitung mit allen Ergebnissen.', { s: 'Ergebnisse' });
   out.push(...termine(S)); if (S.wk.gift && !sun) add('gift', 0, S.wk.gift.t, S.wk.gift.x);
   if (sun && winter(S) && E.gap(S)) add('pause', 6, 'Die Winterpause beginnt', `Die Rückrunde startet am ${long(matchDate(S, S.day))}. Bis dahin ist Zeit für ein Trainingslager oder ein Testspiel. Angehalten wird an jedem Montag.`, { top: 1, go: ['start', 'kalender', 'Im Kalender planen'] });
+  if (S.ez?.say && !sun) add('einzel', 0, S.ez.say.t, S.ez.say.x, { go: ['team', 'entw', 'Zur Entwicklung'] });
   if (S.day === 0 && !S.sponsor && !sun) add('sponsor', 0, 'Wähle deinen Hauptsponsor', 'Drei Firmen wollen auf dein Trikot.', { stop: 1, o: firmen(S), go: ['verein', 'sponsor', 'Am Schreibtisch ansehen'] });
   if (!sun) {
     const ex = T.expiring(S), names = l => `${l.slice(0, 5).map(p => p.last).join(', ')}${l.length > 5 ? ` und ${l.length - 5} weitere` : ''}`;
