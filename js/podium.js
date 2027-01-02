@@ -2,6 +2,7 @@
 import * as Z from './season.js';
 import { highs } from './review.js';
 import { man } from './hall.js';
+import { schnitt } from './engine.js';
 import { esc, dl, one } from './stage.js';
 const INK = '#1b1315', dir = x => (x.b > x.a ? 'auf' : x.b < x.a ? 'ab' : '');
 const spot = (x, w, h = 30) => `<path d="M${x - 34} -80L${x - w} 512H${x + w}L${x + 34} -80Z" fill="#fff3c4" opacity=".16"/><ellipse cx="${x}" cy="512" rx="${w}" ry="${h}" fill="#fff3c4" opacity=".24"/>`;
@@ -20,5 +21,5 @@ export function panels(S, i) {
   const list = `<section class="heute glas bilanz"><h2>Saisonbilanz</h2><ol>${B.rows.map((x, k) => { const p = P(x.id); return p ? `<li><button id="bi-${k}" data-act="bil" data-v="${k}" ${k >= B.n ? 'disabled' : ''} aria-pressed="${k === i}"><i>${p.pos}</i><b>${esc(p.last)}</b>${k < B.n ? num(x) : ''}</button></li>` : ''; }).join('')}</ol></section>`;
   if (fin) { const h = highs(B), row = x => `<li><b>${esc(P(x.id)?.last || '')}</b>${num(x)}</li>`; return `${list}<section class="lage glas fazit"><h1>Das war die Saison</h1>${h.up.length ? `<h3>Aufsteiger</h3><ul>${h.up.map(row).join('')}</ul>` : ''}${B.kid ? `<h3>Bestes Jugendtalent</h3><ul><li><b>${esc(B.kid.last)}, ${B.kid.age}</b>${num({ a: B.kid.s, b: B.kid.b })}</li></ul>` : ''}${h.down.length ? `<h3>Sorgenkinder</h3><ul>${h.down.map(row).join('')}</ul>` : ''}${B.extra?.length ? `<p>Das Jugendzentrum zahlt sich aus: ${esc(B.extra.join(' und '))} ${B.extra.length > 1 ? 'können' : 'kann'} es weiter bringen als gedacht.</p>` : ''}</section>`; }
   const x = B.rows[i], p = P(x.id); if (!p) return list; const s = p.s, tw = p.pos === 'TW';
-  return `${list}<section class="lage glas fazit" aria-live="polite"><p class="dat">${p.pos}, ${p.age} Jahre</p><h1>${esc(p.name)} ${esc(p.last)}</h1>${dl([['Spiele', s.games], ['Minuten je Spiel', Math.round(s.min / (S.results.length || 1))], tw ? ['Paraden', s.saves] : ['Tore', s.goals], ...(tw ? [] : [['Vorlagen', s.ast || 0]]), ['Note', s.games ? one(s.grades / s.games) : 'keine'], ...(s.miss ? [['Verletzt gefehlt', s.miss === 1 ? '1 Spiel' : `${s.miss} Spiele`]] : []), ['Zu Saisonbeginn', x.s]])}<div class="urteil">${num(x, 1)}<p>${esc(x.why)}</p></div></section>`;
+  return `${list}<section class="lage glas fazit" aria-live="polite"><p class="dat">${p.pos}, ${p.age} Jahre</p><h1>${esc(p.name)} ${esc(p.last)}</h1>${dl([['Spiele', s.games], ['Minuten je Spiel', Math.round(s.min / (S.results.length || 1))], tw ? ['Paraden', s.saves] : ['Tore', s.goals], ...(tw ? [] : [['Vorlagen', s.ast || 0]]), ['Note', schnitt(s) ? one(schnitt(s)) : 'keine'], ...(s.miss ? [['Verletzt gefehlt', s.miss === 1 ? '1 Spiel' : `${s.miss} Spiele`]] : []), ['Zu Saisonbeginn', x.s]])}<div class="urteil">${num(x, 1)}<p>${esc(x.why)}</p></div></section>`;
 }

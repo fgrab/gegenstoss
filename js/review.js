@@ -1,5 +1,6 @@
 // Saisonbilanz ohne Oberfläche: Nach dem letzten Spieltag macht jeder Spieler der Liga einen Schritt nach vorn oder zurück.
 import * as Z from './season.js';
+import { schnitt } from './engine.js';
 
 
 export const WEEKLY = .67; // so viel der Entwicklung kommt schon unter der Woche, der Rest mit der Bilanz
@@ -14,9 +15,9 @@ function why(r, x) {
   return L.sort((a, b) => b[0] - a[0])[0][1];
 }
 export function close(S, r) {
-  const n = Math.max(1, S.results.length), N = S.teams.length, tab = Z.table(S), str = [...S.teams].sort((a, b) => Z.strength(b) - Z.strength(a)).map(t => t.id), X = S.teams.flatMap(t => t.players.map(p => ({ t, p }))), on = X.filter(x => x.p.s.games >= n * .3), G = on.map(x => x.p.s.grades / x.p.s.games), m = mean(G), sd = Math.sqrt(mean(G.map(g => (g - m) ** 2))) || 1;
+  const n = Math.max(1, S.results.length), N = S.teams.length, tab = Z.table(S), str = [...S.teams].sort((a, b) => Z.strength(b) - Z.strength(a)).map(t => t.id), X = S.teams.flatMap(t => t.players.map(p => ({ t, p }))), on = X.filter(x => x.p.s.games >= n * .3 && schnitt(x.p.s)), G = on.map(x => schnitt(x.p.s)), m = mean(G), sd = Math.sqrt(mean(G.map(g => (g - m) ** 2))) || 1;
   for (const x of X) {
-    const { p, t } = x; x.a = Z.main(p); x.share = Math.min(1, p.s.min / n / 45); x.z = p.s.games ? clamp((m - p.s.grades / p.s.games) / sd, -2, 2) * Math.min(1, x.share / .5) : 0; x.grow = clamp(x.a - p.start, -3, 9) * (1 - WEEKLY) / WEEKLY; x.hurt = p.s.miss >= 5 ? Math.min(2.4, .7 + (p.s.miss - 5) * .15) : 0;
+    const { p, t } = x; x.a = Z.main(p); x.share = Math.min(1, p.s.min / n / 45); x.z = schnitt(p.s) ? clamp((m - schnitt(p.s)) / sd, -2, 2) * Math.min(1, x.share / .5) : 0; x.grow = clamp(x.a - p.start, -3, 9) * (1 - WEEKLY) / WEEKLY; x.hurt = p.s.miss >= 5 ? Math.min(2.4, .7 + (p.s.miss - 5) * .15) : 0;
     x.luck = clamp(r.norm(), -2.2, 2.2) * .65; x.run = clamp((str.indexOf(t.id) - tab.findIndex(y => y.id === t.id)) / N * 2, -1, 1) * .55; x.sw = x.z * .95 + x.run + x.luck - x.hurt - (p.age >= 32 ? .25 : 0) - (p.age <= 24 && x.share < .2 ? .4 : 0);
   }
   const off = mean(X.map(x => x.sw)); // im Schnitt bleibt die Liga, wie sie ist

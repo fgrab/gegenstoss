@@ -382,4 +382,8 @@ export const rawGrade = p => {
   const g = p.pos === 'TW' ? 5.4 - (p.faced ? p.saves / p.faced : .2) * 8.5 : 3.7 - p.goals * .3 - p.ast * .1 + (p.shots - p.goals) * .2 - p.won * .25 + p.lost * .22 + (p.red ? 1 : p.two * .15);
   return g;
 };
-export function grade(p) { return p.sec < 300 && !p.goals && !p.faced ? null : Math.max(1, Math.min(6, Math.round(rawGrade(p) * 2) / 2)); }
+// Wer kaum gespielt hat, bekommt keine Note: Torhüter ab 8 Würfen, Feldspieler ab 10 Minuten, drei Toren oder Roter Karte
+const rated = p => (p.pos === 'TW' ? p.faced >= 8 || p.red : p.sec >= 600 || p.goals >= 3 || p.red);
+// Notenschnitt der Saison, 0 ohne Note. Ältere Spielstände zählen ihre Einsätze
+export const schnitt = s => { const n = s.graded ?? s.games; return n ? s.grades / n : 0; };
+export function grade(p) { return !rated(p) ? null : Math.max(1, Math.min(6, Math.round(rawGrade(p) * 2) / 2)); }

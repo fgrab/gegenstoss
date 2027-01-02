@@ -1,0 +1,15 @@
+/* Kästchen der Spieler: zwei Zeilen und die Kraft als Linie am unteren Rand */
+.feld .pl,.bank .pl,.oben .pl{grid-template-columns:1.65em 1fr auto;gap:0 4px;min-height:40px;padding:0 8px 6px;line-height:1.08}.pl .v{font-size:16px;white-space:nowrap}.pl .en{position:absolute;left:5px;right:5px;bottom:1px;height:4px}
+.feld h2,.bank h2{margin-bottom:6px!important}.v-auf .feld .pl,.v-auf .bank .pl{margin-bottom:3px}
+.zei{display:inline-block;width:13px;height:13px;flex:none;vertical-align:-2px;margin-right:3px}
+.z2{grid-column:1/-1;display:grid;grid-template-columns:2.9em auto 1fr;gap:5px;align-items:center;font-size:14px;line-height:15px;height:15px;white-space:nowrap}.z2 .leer{opacity:.45;padding-left:4px}.z2 .q3{text-align:right;overflow:hidden;text-overflow:ellipsis;color:#fffc}.pl.cur .q3{color:inherit}.z2 .weg2{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis}
+.q2{display:flex;gap:2px;align-items:center}.q2 em{font-style:normal;font-size:12px;line-height:13px;padding:0 3px;border-radius:3px;background:#e2402b;color:#fff;font-weight:700}.q2 .blau{background:#2b6fd1}.q2 b{font-size:14px;color:#ff9a86;margin-left:2px;overflow:visible}.q2 .pau{color:#ffd27a}.pl.cur .q2 b{color:#b3301c}
+.pl.raus{background:#e2402b2e}.pl.raus>b,.pl.raus .v{opacity:.7}.pl.raus.cur{background:#fff}
+.pl .kap{left:-9px;top:-8px;width:17px;min-width:17px;height:17px}.pl .kap.jgd{background:#ffd27a}.pl .kap+.jgd{left:7px}
+/* Vorschläge des Co-Trainers */
+.rein{display:flex;width:calc(100% - 12px);margin:-2px 6px 0;height:30px;border-radius:0 0 8px 8px;background:#1d7a45;color:#fff;font:700 16px "Saira Condensed",sans-serif}.rein button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;white-space:nowrap}.rein .zei{width:15px;height:15px}.rein .nein{flex:0 0 38px;border-left:1px solid #fff5;font:700 21px/1 Saira,Arial,sans-serif}
+.vorsch{display:grid;gap:4px;margin-top:6px}.vorsch button{min-height:36px;border-radius:7px;background:#ddd6c6;color:var(--dark);font:700 16px "Saira Condensed",sans-serif;text-align:center;white-space:nowrap}.vorsch button:disabled{background:#ffffff1f;color:#fff;opacity:.75}
+.tipp button{min-height:36px;margin-left:8px;padding:0 14px;border-radius:7px;background:#ddd6c6;color:var(--dark);font-weight:700;text-shadow:none}
+/* Tribüne */
+.oben .pl .v{font-size:15px}.v-auf .oben .pl,.v-spiel .oben .pl{flex:0 1 185px;min-width:140px;margin:0;grid-template-columns:1.65em 1fr auto;padding-inline:8px}
+.v-spiel .oben{left:20%;right:20%;top:128px;bottom:auto;width:auto;display:flex;gap:6px;align-items:center;padding:9px 8px 6px 12px;border-radius:8px;overflow:auto hidden;scrollbar-width:thin}.v-spiel .oben h2{margin:0 4px 0 0;flex:none}

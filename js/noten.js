@@ -2,7 +2,15 @@
 import { grade, rawGrade } from './engine.js';
 const n1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 export const reihe = S => S.players.map(p => [p, grade(p)]).filter(x => x[1]).sort((a, b) => a[1] - b[1] || rawGrade(a[0]) - rawGrade(b[0]));
-export const held = S => reihe(S)[0]?.[0];
+// Mit Kurzeinsatz, ohne Note
+export const ohne = S => S.players.filter(p => !grade(p) && (p.sec >= 30 || p.shots || p.faced)).sort((a, b) => b.sec - a.sec);
+// Zum besten Spieler gehört ein richtiger Einsatz
+export const held = S => { const L = reihe(S); return (L.find(([p]) => (p.pos === 'TW' ? p.faced >= 15 : p.sec >= 1200)) || L[0])?.[0]; };
+// Ein Satz für alle ohne Note
+export function kurz(p) {
+  const m = Math.max(1, Math.round(p.sec / 60)), zeit = m === 1 ? 'eine Minute' : `${m} Minuten`, tat = p.pos === 'TW' ? (!p.faced ? 'bekam keinen Wurf aufs Tor' : p.saves ? `hielt ${p.saves === p.faced ? n1(p.saves, 'Wurf', 'Würfe') : `${p.saves} von ${p.faced} Würfen`}` : `konnte ${p.faced === 1 ? 'den einen Wurf' : `keinen der ${p.faced} Würfe`} halten`) : p.goals ? `traf ${p.goals === 1 ? 'einmal' : 'zweimal'}` : p.ast ? `bereitete ${p.ast === 1 ? 'ein Tor' : `${p.ast} Tore`} vor` : p.two ? 'kassierte eine Zeitstrafe' : p.shots ? 'kam zum Abschluss, traf aber nicht' : 'fiel nicht weiter auf';
+  return [p.faced7 && p.faced === p.faced7 ? (p.faced7 === 1 ? `Kam für einen Siebenmeter und ${p.saves7 ? 'hielt ihn' : 'konnte ihn nicht halten'}.` : `Kam für ${p.faced7} Siebenmeter und hielt ${p.saves7 || 'keinen'}${p.saves7 ? ' davon' : ''}.`) : `Stand ${zeit} auf dem Feld und ${tat}.`, 'Für eine Note war das zu wenig.'];
+}
 export const schwach = S => { const [p, v] = reihe(S).filter(([p]) => p.sec > 900).at(-1) || []; return v >= 4 || p?.red ? p : null; };
 // Höchstens drei kurze Gründe, die wichtigsten zuerst
 export function grund(p) {

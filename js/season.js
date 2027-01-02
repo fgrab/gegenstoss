@@ -1,7 +1,7 @@
 // Saisonlogik ohne Oberfläche: Spielplan, Tabelle, Training, Form, Verletzungen, Finanzen, Zeitung.
 // Der Spielstand S ist reines JSON und lässt sich so speichern, wie er ist.
 import * as Eg from './eigen.js';
-import { Match, SLOTS, TIRED, grade, rawGrade } from './engine.js';
+import { Match, SLOTS, TIRED, grade, rawGrade, schnitt } from './engine.js';
 export { TIRED };
 import { near } from './geo.js';
 import { makeRng } from './rng.js';
@@ -67,7 +67,7 @@ export function schedule(ids, r, first1) { // first1: ein schon gespielter erste
   }
   return [...first, ...first.map(g => g.map(([h, a]) => [a, h]))];
 }
-export const freshStats = () => ({ games: 0, goals: 0, shots: 0, saves: 0, faced: 0, min: 0, two: 0, grades: 0, ast: 0, won: 0, g7: 0, k7: 0, best: 0, yel: 0, red: 0, blue: 0 });
+export const freshStats = () => ({ games: 0, goals: 0, shots: 0, saves: 0, faced: 0, min: 0, two: 0, grades: 0, graded: 0, ast: 0, won: 0, g7: 0, k7: 0, best: 0, yel: 0, red: 0, blue: 0 });
 export const seasonal = p => ({ fresh: 100, mood: 0, inj: 0, injName: '', ban: 0, start: main(p), von: undefined, s: freshStats() });
 // Angriff, Abwehr und Torwart zum Saisonstart, nur für die eigene Mannschaft
 export const mark = p => { p.von = [p.att, p.def, p.gk].map(v => Math.round((v || 0) * 10) / 10); return p; };
@@ -248,6 +248,8 @@ export function squad(S) {
 export function reseat(S, into, out) {
   const cur = squad(S).map(p => p.id), gone = men(S).filter(p => (p.inj || p.ban) && S.kader?.includes(p.id)).map(p => p.id); S.kader = [...cur.filter(id => id !== out), ...gone, into]; for (const k in S.duo) if (S.duo[k] === out) delete S.duo[k]; S.rev++;
 }
+// Wer zum nächsten Spiel nicht im Kader steht, mit der Müdigkeit der Anreise
+export const stands = S => { const q = squad(S), l = men(S).filter(p => !q.includes(p)); return V.arrived(S) ? l : V.tire(l, V.ownTrip(S)?.loss); };
 export function userMatch(S) { const n = next(S), side = id => (id === S.me ? { ...mine(S), kit: R.worn(S), band: Kp.order(S), players: V.arrived(S) ? squad(S) : V.tire(squad(S), V.ownTrip(S)?.loss) } : id === n.away ? guest(S, n.home, id) : team(S, id)), derby = V.derby(S.teams, n.home, n.away), m = new Match({ home: side(n.home), away: side(n.away), user: n.venue, year: S.year, seed: rngAt(S, 99).int(1, 1e9), edge: diff(S).edge + (S.spur?.d === S.day ? S.spur.v : 0), floor: n.venue === 'home' ? 1 - A.FLOOR.drain * upLevel(S, 'boden') : 1, crowd: n.venue === 'home' ? .45 + .7 * crowdFor(S) / mine(S).cap + A.loud(S, crowdFor(S)) + .3 * V.support(S) : [1, 1.07, 1.15][derby] - .4 * V.support(S) }); m.derby = derby; return m; }
 function book(S, m, r, hurt) {
   const soft = m.home.team.id === S.me ? 1 - A.FLOOR.hurt * upLevel(S, 'boden') : 1; if (!G.inPo(S)) for (const [X, O] of [[m.home, m.away], [m.away, m.home]]) { const f = (team(S, X.team.id).fair ||= freshFair()), n = k => X.players.filter(p => p[k]).length; f.g++; f.y += n('yellow'); f.two += X.st.two; f.r += n('red'); f.b += n('blue'); f.s7 += O.st.seven; }
@@ -256,7 +258,7 @@ function book(S, m, r, hurt) {
     for (const p of t.id === S.me ? [...t.players, ...(S.youth?.list || []).filter(p => p.s)] : t.players) { if (p.inj) { p.inj--; p.s.miss = (p.s.miss || 0) + 1; } if (p.ban) p.ban--; p.lastMin = 0; } // Spiel ausgesetzt
     for (const q of X.players) {
       const p = roster(S, t).find(x => x.id === q.id), g = grade(q), min = q.sec / 60; p.fresh = Math.round(q.energy); p.lastMin = min; p.lastGrade = g;
-      if (min >= 1 || q.shots || q.faced) { const s = p.s; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7], ['yel', q.yellow], ['red', +q.red], ['blue', +!!q.blue]]) s[k] = (s[k] || 0) + v; s.grades += g || 3.5; }
+      if (min >= 1 || q.shots || q.faced) { const s = p.s; s.graded ??= s.games; s.games++; s.goals += q.goals; s.shots += q.shots; s.saves += q.saves; s.faced += q.faced; s.min += min; s.two += q.two; for (const [k, v] of [['ast', q.ast], ['won', q.won], ['g7', q.goals7], ['k7', q.saves7], ['yel', q.yellow], ['red', +q.red], ['blue', +!!q.blue]]) s[k] = (s[k] || 0) + v; if (g) { s.graded++; s.grades += g; } }
       p.mood = clamp(p.mood * .75 + (g ? (3.4 - g) * .8 : 0) + r.norm() * .5, -5, 5);
       if (q.blue) { p.ban = 1; hurt.push({ t, p, ban: true }); }
       const phys = soft * (t.id === S.me ? (1 - S.up.physio * .15) * M.risk(S) : 1);
@@ -303,7 +305,7 @@ const one = x => x.toFixed(1).replace('.', ',');
 export const RANKS = {
   tore: ['Tore', p => p.s.goals], ast: ['Vorlagen', p => p.s.ast || 0], punkte: ['Tore und Vorlagen', p => p.s.goals + (p.s.ast || 0)], g7: ['Siebenmetertore', p => p.s.g7 || 0], won: ['Ballgewinne', p => p.s.won || 0],
   par: ['Paraden', p => p.s.saves], quote: ['Paradenquote', (p, S) => (p.s.faced >= S.results.length * 12 ? p.s.saves / p.s.faced * 100 : 0), v => `${one(v)} %`], k7: ['Gehaltene Siebenmeter', p => p.s.k7 || 0],
-  note: ['Beste Note', (p, S) => (p.s.games >= S.results.length * .6 && p.s.games ? 7 - p.s.grades / p.s.games : 0), v => one(7 - v)], best: ['Sieben des Spieltags', p => p.s.best || 0], two: ['Zeitstrafen', p => p.s.two],
+  note: ['Beste Note', (p, S) => (p.s.games >= S.results.length * .6 && schnitt(p.s) ? 7 - schnitt(p.s) : 0), v => one(7 - v)], best: ['Sieben des Spieltags', p => p.s.best || 0], two: ['Zeitstrafen', p => p.s.two],
 };
 export const SINCE = ['ast', 'punkte', 'g7', 'won', 'k7', 'best']; // erst später eingeführt, alte Spielstände zählen ab dann
 export function ranking(S, k) { const [, f, show = v => v] = RANKS[k]; return S.teams.flatMap(t => roster(S, t).map(p => ({ p, t, v: f(p, S) }))).filter(x => x.v > 0).sort((a, b) => b.v - a.v).map(x => ({ ...x, text: show(x.v) })); }

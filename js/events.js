@@ -9,6 +9,7 @@ import { PREP } from './pause.js';
 import { guessed } from './season.js';
 import { reg } from './leagues.js';
 import { makeRng } from './rng.js';
+import { schnitt } from './engine.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r100 = v => Math.round(v / 100) * 100;
 export const dn = x => Math.round(+x / 864e5), date = n => new Date(n * 864e5), wd = n => (date(n).getUTCDay() + 6) % 7;
@@ -128,7 +129,7 @@ const RUN = {
     const x = p ? ` ${p.last}, ${p.since === S.year ? 'noch neu in der Mannschaft' : 'der zuletzt wenig gespielt hat'}, ${r.pick(['gewann das Wettessen mit den gebrannten Mandeln und war der Mittelpunkt des Abends.', 'hat alle an der Losbude stehen lassen und einen riesigen Bären gewonnen.', 'kannte jede Strophe und sang am lautesten.'])}` : '';
     return e.v ? ['Ein Glühwein zu viel', `Es wurde später als geplant.${x}${S.brk ? ' Gut, dass gerade kein Spiel ansteht.' : ' Am Morgen danach sahen einige blass aus.'}`] : ['Lichter, Mandeln und rote Nasen', `Die ganze Mannschaft zog von Bude zu Bude.${x}`]; },
   abschluss(S, e, r) {
-    const h = S.history.at(-1), me = Z.mine(S), was = S.fans, l = Z.men(S).filter(p => p.s?.games >= S.results.length * .3), star = l.length && l.map(p => [p, 7 - p.s.grades / p.s.games + Math.min(1, p.s.goals / 150) + (F.loved(S, p) ? .4 : 0) + r.range(0, .3)]).sort((a, b) => b[1] - a[1])[0][0], weg = me.players.filter(p => p.gone || p.age >= 35).slice(0, 4).map(p => p.last);
+    const h = S.history.at(-1), me = Z.mine(S), was = S.fans, l = Z.men(S).filter(p => p.s?.games >= S.results.length * .3 && schnitt(p.s)), star = l.length && l.map(p => [p, 7 - schnitt(p.s) + Math.min(1, p.s.goals / 150) + (F.loved(S, p) ? .4 : 0) + r.range(0, .3)]).sort((a, b) => b[1] - a[1])[0][0], weg = me.players.filter(p => p.gone || p.age >= 35).slice(0, 4).map(p => p.last);
     e.v = h.moved === 'up' || h.place === 1 ? 0 : h.moved === 'down' || h.moved === 'stay' ? 2 : 1; S.laune = [2.2, h.place <= h.goal ? 1.4 : 1, .8][e.v]; if (star) { h.star = star.last; S.laune1 = star.id; } please(S, [3, 1.5, 2][e.v], 'Saisonabschlussfeier');
     const x = `${star ? ` Die Fans haben ${star.last} zum Spieler der Saison gewählt.` : ''}${weg.length ? ` Mit langem Applaus verabschiedet: ${weg.join(', ')}.` : ''} ${F.felt(S.fans - was)}`;
     return [[h.moved === 'up' ? 'Der Aufstieg wird gefeiert' : 'Die Meisterfeier dauert bis zum Morgen', `In der Halle war kein Platz mehr frei, und irgendwann tanzte sogar der Hausmeister.${x}`], ['Ein langer Abend zum Abschied', `Ihr habt die Saison noch einmal durchgesprochen, die schönsten Tore inklusive.${x}`], ['Gedrückte Stimmung, aber alle sind da', `Am Anfang war es still. Dann stand ein Fan auf und sang, und nach und nach sangen alle mit.${x}`]][e.v]; },
