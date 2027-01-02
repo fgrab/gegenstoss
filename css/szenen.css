@@ -102,3 +102,4 @@
 .x-st .l{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:none!important;border-radius:0!important}.x-st u{background:#cfc8b8;border-radius:6px;text-decoration:none}.x-st u.an{background:var(--club)}.x-st strong{grid-column:4/-1;text-align:left}
 .ezf{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:0 10px;border-radius:8px;background:var(--navy);color:#fff;font-size:16px}.ezf b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ezf.leer{background:none;border:2px dashed #fff8;color:var(--soft)}
 .liste td button .einz{margin-left:0}
+.einz.ab{background:#1d7a45}.x-zwei .knopf:is(:nth-child(3),:nth-child(5)):last-child{grid-column:1/-1}

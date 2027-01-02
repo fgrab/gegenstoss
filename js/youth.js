@@ -75,13 +75,19 @@ export function toggleDual(S, id) {
 export const full = S => Z.mine(S).players.length >= T.DEAL.max;
 export const pay = p => Math.max(100, Math.round(Z.base(p) * .9 / 10) * 10);
 const strip = p => { for (const k of ['known', 'g', 'goals']) delete p[k]; return p; };
+// Warum er gerade nicht sofort hoch kann. Mit Vertrag ab Sommer ist sein Platz in der nächsten Saison schon sicher
+export const noNow = (S, p) => (full(S) ? 'voll' : p.age < DUAL.min ? 'jung' : !p.zu && T.seats(S) < 1 ? 'next' : '');
+// Vertrag ab Sommer, ab der Winterpause: Er bleibt bis zum Saisonwechsel in der A-Jugend und rückt dann auf. zu = { till, pay }
+export const noLater = (S, p) => (p.zu ? 'hat' : !T.early(S) ? 'früh' : p.age + 1 < DUAL.min ? 'jung' : S.wk?.pick?.locken === 'nein' && S.wk.ev?.some(e => e.k === 'locken' && e.pid === p.id) ? 'weg' : T.seats(S) < 1 ? 'next' : '');
+export function later(S, id) { const p = get(S, id); if (!p || noLater(S, p)) return null; p.zu = { till: S.year + 3, pay: pay(p) }; S.rev++; return p; }
+export function rise(S, id, since) { const p = drop(S, id), zu = p.zu; delete p.zu; T.join(S, strip(p), { ...zu, role: 'talent' }); p.since = since; return p; }
 export function promote(S, id) {
-  if (full(S) || !(get(S, id)?.age >= DUAL.min)) return null; const p = drop(S, id), c = pay(p), { fresh, mood, inj, injName, ban, s, lastMin } = p, had = s && { fresh, mood, inj, injName, ban, s, lastMin }; // Einsätze mit Doppelspielrecht zählen weiter
-  return Object.assign(T.join(S, strip(p), { till: S.year + (S.over ? 3 : 2), pay: c, role: 'talent' }), had);
+  const q = get(S, id); if (!q || noNow(S, q)) return null; const p = drop(S, id), zu = p.zu, c = zu?.pay || pay(p); delete p.zu; const { fresh, mood, inj, injName, ban, s, lastMin } = p, had = s && { fresh, mood, inj, injName, ban, s, lastMin }; // Einsätze mit Doppelspielrecht zählen weiter
+  return Object.assign(T.join(S, strip(p), { till: zu?.till || S.year + (S.over ? 3 : 2), pay: c, role: 'talent' }), had);
 }
 // Beim Saisonwechsel füllt der Beste aus der Jugend eine Lücke, sofern er alt und gut genug ist
-export function fill(S, pos, least) { const p = S.youth?.list.filter(x => x.pos === pos && x.age >= 17 && Z.main(x) >= least).sort((a, b) => Z.main(b) - Z.main(a))[0]; if (!p) return null; drop(S, p.id); p.age++; return strip(p); }
-export const leaving = S => S.youth.list.filter(p => p.age >= 18); // im Sommer zu alt für die A-Jugend
+export function fill(S, pos, least) { const p = S.youth?.list.filter(x => x.pos === pos && !x.zu && x.age >= 17 && Z.main(x) >= least).sort((a, b) => Z.main(b) - Z.main(a))[0]; if (!p) return null; drop(S, p.id); p.age++; return strip(p); }
+export const leaving = S => S.youth.list.filter(p => p.age >= 18 && !p.zu); // im Sommer zu alt für die A-Jugend
 export function turn(S) { // nach dem Älterwerden der Mannschaft: Abschiede und neue Jahrgänge
   init(S); const Y = S.youth, r = rng(S, 7), out = [], old = leaving(S); for (const p of old) drop(S, p.id); if (old.length) out.push(`Zu alt für die A-Jugend und verabschiedet: ${old.map(p => p.last).join(', ')}.`);
   for (const p of Y.list) { p.age++; p.start = Z.main(p); p.g = p.goals = 0; delete p.lastMin; if (p.s) Object.assign(p, Z.seasonal(p)); } for (const p of dual(S)) T.number(Z.mine(S), p, dual(S)); delete Y.over; Y.rec = [0, 0, 0]; Y.last = null; Y.cand = []; const now = [], lack = pos => !Y.list.some(p => p.pos === pos);

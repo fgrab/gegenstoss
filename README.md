@@ -31,7 +31,7 @@ Lokal starten: `npm start`, dann http://localhost:8080 öffnen. Keine Abhängigk
 | `js/crest.js` | Wappen, Trikots, Trikotfarben im Spiel |
 | `js/clubs.js` | eigene Vereinsdaten prüfen und mischen, Kaderlisten lesen |
 | `js/transfer.js` | Verträge, Verhandlungen, Angebote, Wechsel anderer Vereine; Stellschrauben in `DEAL` |
-| `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Doppelspielrecht, Aufrücken; Stellschrauben in `YOUTH` und `DUAL` |
+| `js/youth.js` | A-Jugend: Talente, Sichtung, Entwicklung, Doppelspielrecht, Aufrücken sofort oder mit Vertrag ab Sommer; Stellschrauben in `YOUTH` und `DUAL` |
 | `js/arena.js` | Ausbau der Halle, Werbeflächen, VIP-Bereich, Anfahrt, Auflagen und Unterhalt |
 | `js/reporter.js`, `js/noten.js`, `js/analyse.js` | Spielbericht: Mitschrift und Zeitungsartikel, Noten mit Begründung, Spielverlauf und Wurfbild |
 | `js/eigen.js`, `js/spross.js` | Eigengewächse: Laufbahn, Herz der Fans, Meilensteine; das Zeichen und die Szene mit dem Spruchband |

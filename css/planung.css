@@ -21,7 +21,7 @@
 .kp .spa{display:flex;flex-direction:column;min-height:0;border-left:2px solid #ffffff55}
 .kp .spa:first-child{border:0}
 .kp .spa h2{display:flex;justify-content:space-between;align-items:center;padding:5px 7px;color:#fff;background:#17456a;font-size:20px}
-.kp .spa h2 span{font:700 13px/1.35 Saira,sans-serif;padding:0 6px;border-radius:4px}
+.kp .spa h2 span{font:700 15px/1.25 "Saira Condensed",sans-serif;padding:0 5px;border-radius:4px;white-space:nowrap}
 .kp .l-gut{background:#1f7a4d}
 .kp .l-schwach,.kp .l-eng{background:#ffd34a;color:#1b1315}
 .kp .l-leer{background:#e2452f}

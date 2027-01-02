@@ -4,7 +4,7 @@ import { isOwn } from './eigen.js';
 import * as Z from './season.js';
 import { SLOTS } from './engine.js';
 import * as F from './fans.js';
-import { fill, dual } from './youth.js';
+import { fill, dual, rise } from './youth.js';
 import { reg, pace } from './leagues.js';
 import { makeRng } from './rng.js';
 
@@ -46,15 +46,18 @@ export function interest(S, p, t) { // will der Spieler überhaupt, und zu welch
   if (q > 7 && p.age < 32) return { why: 'Er sucht einen stärkeren Verein.' }; if (t && mine > his && p.age < 30 && q > 2) return { why: `Er will nicht in die ${Z.leagueName(S, mine)} wechseln.` };
   return { f: 1 + Math.max(0, q) * .025 + (t && mine > his ? .12 : 0) - (t && mine < his ? .06 : 0) };
 }
-const count = S => Z.mine(S).players.length;
+const count = S => Z.mine(S).players.length, ALT = 35; // wer so alt ist, hört im Sommer auf
+// Freie Plätze im Kader der nächsten Saison: Zusagen von außen und aus der A-Jugend zählen schon mit
+export const seats = S => DEAL.max - Z.mine(S).players.filter(p => p.till > S.year && !p.gone && p.age < ALT).length - S.tm.coming.length - (S.youth?.list || []).filter(p => p.zu).length;
+const NEXT = 'Für die nächste Saison ist dein Kader schon voll.';
 // Was ist mit diesem Spieler gerade möglich? kind: renew, free, buy, pre
 export function can(S, id) {
   const x = find(S, id); if (!x) return { why: 'Dieser Spieler ist nicht mehr zu haben.' }; const { p, t } = x, own = t?.id === S.me, shut = S.tm.no[id] > week(S);
   if (S.tm.coming.some(c => c.id === id)) return { why: `Er kommt im ${summer(S.year)} zu euch.` };
-  if (own) return p.gone ? { why: `Er wechselt im ${summer(S.year)} zu ${Z.team(S, p.gone).short}.` } : shut ? { why: 'Er will erst einmal nicht weiterreden.' } : till(S, p) >= S.year + 2 ? { why: 'Sein Vertrag läuft noch lange.' } : { kind: 'renew' };
+  if (own) return p.gone ? { why: `Er wechselt im ${summer(S.year)} zu ${Z.team(S, p.gone).short}.` } : shut ? { why: 'Er will erst einmal nicht weiterreden.' } : till(S, p) >= S.year + 2 ? { why: 'Sein Vertrag läuft noch lange.' } : till(S, p) === S.year && p.age < ALT && seats(S) < 1 ? { why: NEXT } : { kind: 'renew' };
   const w = win(S), i = interest(S, p, t); if (i.why) return i; if (shut) return { why: 'Die Gespräche sind gescheitert.' };
-  if (!t || w) { if (!w) return { why: 'Das Transferfenster ist geschlossen.' }; if (count(S) >= DEAL.max) return { why: `Dein Kader ist mit ${DEAL.max} Spielern voll.` }; return { kind: t ? 'buy' : 'free' }; }
-  if (till(S, p) === S.year && early(S)) return S.tm.coming.length >= 5 ? { why: 'Mehr als fünf Zusagen für den Sommer sind nicht möglich.' } : { kind: 'pre' };
+  if (!t || w) { if (!w) return { why: 'Das Transferfenster ist geschlossen.' }; if (count(S) >= DEAL.max) return { why: `Dein Kader ist mit ${DEAL.max} Spielern voll.` }; return seats(S) < 1 ? { why: NEXT } : { kind: t ? 'buy' : 'free' }; }
+  if (till(S, p) === S.year && early(S)) return p.age >= ALT ? { why: 'Er hört im Sommer auf.' } : S.tm.coming.length >= 5 ? { why: 'Mehr als fünf Zusagen für den Sommer sind nicht möglich.' } : seats(S) < 1 ? { why: NEXT } : { kind: 'pre' };
   return { why: `Das Transferfenster ist geschlossen.${till(S, p) === S.year ? ' Sein Vertrag läuft aus: Ab der Winterpause kannst du mit ihm verhandeln.' : ''}` };
 }
 
@@ -155,13 +158,17 @@ export function promises(S) {
 // ---------- Auslaufende Verträge ----------
 export const expiring = S => Z.mine(S).players.filter(p => p.till === S.year && !p.gone).sort((a, b) => Z.main(b) - Z.main(a));
 const quick = (S, p) => r10(Z.base(p) * DEAL.wish * home(S, p));
-export const renewCost = S => expiring(S).reduce((n, p) => n + quick(S, p) - p.pay, 0);
-export function renewAll(S) { const l = expiring(S); for (const p of l) { p.pay = quick(S, p); p.till = S.year + (p.age >= 32 ? 1 : 2); p.role = 'rot'; delete S.tm.deals[p.id]; } S.rev++; return l.length; } // der Co-Trainer zahlt, was gefordert wird
+// Wen der Co-Trainer verlängern kann: die Stärksten zuerst, solange in der nächsten Saison Platz ist
+export const renewable = S => { let n = seats(S); return expiring(S).filter(p => p.age >= ALT || n-- > 0); };
+export const renewCost = S => renewable(S).reduce((n, p) => n + quick(S, p) - p.pay, 0);
+export function renewAll(S) { const l = renewable(S); for (const p of l) { p.pay = quick(S, p); p.till = S.year + (p.age >= 32 ? 1 : 2); p.role = 'rot'; delete S.tm.deals[p.id]; } S.rev++; return l.length; } // der Co-Trainer zahlt, was gefordert wird
 // Saisonwechsel, noch vor dem Älterwerden: wer geht, wer kommt
 export function turn(S, r) {
-  const me = Z.mine(S), out = [], left = me.players.filter(p => p.till <= S.year && p.age < 35);
+  const me = Z.mine(S), out = [], left = me.players.filter(p => p.till <= S.year && p.age < ALT), voll = () => me.players.filter(p => p.age < ALT).length >= DEAL.max;
   for (const p of left) { me.players = me.players.filter(x => x !== p); const t = p.gone && Z.team(S, p.gone); out.push(`${p.name} ${p.last} verlässt den Verein${t ? ` zu ${t.short}` : ', sein Vertrag war ausgelaufen'}.`); if (t) toClub(S, t, p); }
-  for (const c of S.tm.coming) { const { p, t } = find(S, c.id) || {}; if (!p || !t || me.players.length >= DEAL.max - 1) continue; fillGap(S, t, p, r); me.players.push(p); Object.assign(p, { till: c.till, pay: c.pay, role: c.role, since: S.year + 1 }); number(me, p); out.push(`${p.name} ${p.last} kommt ablösefrei von ${t.short}.`); }
+  for (const c of S.tm.coming) { const { p, t } = find(S, c.id) || {}; if (!p || !t || voll()) continue; fillGap(S, t, p, r); me.players.push(p); Object.assign(p, { till: c.till, pay: c.pay, role: c.role, since: S.year + 1 }); number(me, p); out.push(`${p.name} ${p.last} kommt ablösefrei von ${t.short}.`); }
+  for (const p of (S.youth?.list || []).filter(p => p.zu)) { if (voll()) continue; out.push(`${p.name} ${p.last} rückt aus der A-Jugend auf.`); rise(S, p.id, S.year + 1); }
+  while (me.players.length > DEAL.max) { const p = me.players.find(x => x.age >= ALT); if (!p) break; me.players = me.players.filter(x => x !== p); out.push(`${p.name} ${p.last} beendet seine Karriere.`); }
   S.extra = (S.extra || []).filter(id => me.players.some(p => p.id === id)); return out;
 }
 export function start(S, r) { // nach dem Saisonwechsel: Verträge für Aufgerückte, Kader auffüllen, neuer Markt
